@@ -1007,10 +1007,26 @@ def build_coins_page(fam):
         + f'<script>window.STRATOS_GAMES={gj};</script><script src="../assets/coins-page.js?v={hashlib.sha1(open(os.path.join(ROOT, "assets", "coins-page.js"), "rb").read()).hexdigest()[:8]}" defer></script>')
     write("coins/index.html", head("Stratos Coins: your balance, rewards and history | Stratos Games", "See your Stratos Coins, what you can earn today, what you can spend them on, and your history. One wallet for every Stratos game.", SITE["url"] + "/coins/", base="../") + pk_body("../", inner, active="coins", after=after))
 
+# Pages written by hand. Each has its own copy of the menu, and the build keeps that copy the same as everyone else's.
+FIXED_PAGES = ("about", "press", "for-publishers", "games-bloxplode", "privacy-policy", "terms-of-use")
+
+def refresh_menus():
+    """Without this, hiding a category leaves a dead link on the hand-written pages, and a new one never shows there (#76)."""
+    nav = re.compile(r'<nav class="pk-side".*?</nav>', re.S)
+    fresh = nav.search(pk_side("../")).group(0)
+    for slug in FIXED_PAGES:
+        p = os.path.join(ROOT, slug, "index.html")
+        if not os.path.exists(p): continue
+        with open(p, encoding="utf-8", newline="") as f: old = f.read()
+        new = nav.sub(lambda m: fresh, old, count=1)
+        if new != old:
+            with open(p, "w", encoding="utf-8", newline="") as f: f.write(new)
+            print("  menu refreshed:", f"{slug}/")
+
 def build_extras(fam, studio):
     real = [g for g in fam if not g.get("soon")]; soon = [g for g in fam if g.get("soon")]
     urls = [SITE["url"] + "/"] + [f"{SITE['url']}/{g['url']}" for g in real] + [f"{SITE['url']}/c/{c['id']}/" for c in SITE["categories"]]
-    for slug in ("about", "press", "for-publishers", "games-bloxplode", "privacy-policy", "terms-of-use"):
+    for slug in FIXED_PAGES:
         if os.path.exists(os.path.join(ROOT, slug, "index.html")): urls.append(f"{SITE['url']}/{slug}/")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{esc(u)}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}/sitemap.xml\n")
@@ -1030,8 +1046,9 @@ def prune(fam):
         for slug in (os.listdir(base) if os.path.isdir(base) else []):
             if slug not in keep: shutil.rmtree(os.path.join(base, slug)); print("  pruned:", f"{d}/{slug}/")
     cbase = os.path.join(ROOT, "c")
+    shown = {c["id"] for c in SITE["categories"]}   # main() has already left out the empty categories
     for cid in (os.listdir(cbase) if os.path.isdir(cbase) else []):
-        if cid not in CATS and os.path.isdir(os.path.join(cbase, cid)): shutil.rmtree(os.path.join(cbase, cid)); print("  pruned:", f"c/{cid}/")
+        if cid not in shown and os.path.isdir(os.path.join(cbase, cid)): shutil.rmtree(os.path.join(cbase, cid)); print("  pruned:", f"c/{cid}/")
     gbase = os.path.join(ROOT, "assets", "covers", "generated")
     used = {os.path.basename(g["thumb"]) for g in fam if g["thumb"].startswith("assets/covers/generated/")}
     for f in (os.listdir(gbase) if os.path.isdir(gbase) else []):
@@ -1042,17 +1059,22 @@ def main():
     problems += [f"{g['slug']}: coming soon, not shown on the site yet" for g in fam if g["soon"]]
     fam = [g for g in fam if not g["soon"]]   # unfinished boxes stay off the public site
     studio = studio_games(fam)
-    prune(fam)
     by_cat = {}
     for g in fam + [s for s in studio if not s.get("family")]:   # a studio game that is also a family game counts once (#100)
         if not g.get("soon"): by_cat.setdefault(g["category"], []).append(g)
     # game counts on the category cards (#92), counted like the category pages; "new" = how many games are marked NEW
     CAT_COUNTS.update({c["id"]: len(by_cat.get(c["id"], [])) for c in SITE["categories"]})
     CAT_COUNTS.update(new=sum(1 for g in fam if is_new(g)), studio=len(studio))
+    # a category with no games stays off the site (its page, the menus and the sitemap) until it has one: Google sees
+    # an empty page as low value (#76). Games hidden on live don't count there, so staging can still show the category.
+    problems += [f'category {c["id"]}: no games, so it is not shown' for c in SITE["categories"] if c["id"] != "new" and not CAT_COUNTS[c["id"]]]
+    SITE["categories"] = [c for c in SITE["categories"] if c["id"] == "new" or CAT_COUNTS[c["id"]]]
+    prune(fam)
     build_home(fam, studio)
     for c in SITE["categories"]: build_category(c["id"], by_cat.get(c["id"], []), fam, studio)
     for g in fam: build_play(g, fam, studio)
     build_extras(fam, studio)
+    refresh_menus()
     build_coins_page(fam)
     write("assets/stratos.js", STRATOS_JS)
     print(f"built: home, {len(fam)} play page(s), {len(SITE['categories'])} category pages, sitemap, robots, llms.txt, 404")

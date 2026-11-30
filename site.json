@@ -95,7 +95,7 @@
         "Sports games reward practice more than luck. The rules are usually quick to learn. The hard part is doing it well every time, with a steady aim, good timing and a calm head when the score is close.",
         "Archery is a good example. An arrow starts to drop as soon as it leaves the bow, so the further away the target is, the higher you need to aim. Wind pushes the arrow sideways, so you aim a little towards the side the wind is coming from. Then comes the release. Letting go at the same point each time makes your shots easier to repeat.",
         "A few habits help in most sports games. Change one thing at a time, so you know what made the difference. After a miss, look at where the shot landed before you adjust your aim, and use small corrections instead of big ones. On a phone, rest your hands on a table if you can, because it helps keep your aim steady. Try to beat your best score by a little each time. If your scores start to fall, take a short break, because tired hands are less steady.",
-        "If you would rather go fast, you will find motorbikes, trucks and planes in the Arcade section."
+        "If you would rather go fast, you will find motorbikes and trucks in the Arcade section."
       ]
     },
     {
@@ -137,7 +137,7 @@
       "intro": "Games made by the Stratos studio: Bloxplode and Arrow Rush. AI writes the code, and a person plays every build on a real phone before it ships.",
       "about": [
         "Arrow Rush is a quiet puzzle about doing things in the right order. Tap an arrow, and it flies the way it points until it hits a wall or another arrow. Fire them in the right order and clear the whole board to win. There are 100 Classic levels, 10 Adventure worlds and a new Daily board every day. You can play it here in your browser, and it is also on Google Play and the App Store.",
-        "Bloxplode is about making space. Drop blocks onto a 9 by 9 grid and fill a row, a column or a 3 by 3 square to clear it. If one block clears two or more at once, you start a combo. Classic has no end, so you keep trying to beat your best score, while Adventure has ten levels with different goals. Bloxplode is on Google Play for Android, and its page on this site explains how to play.",
+        "Bloxplode is about making space. Drop blocks onto a 9 by 9 grid and fill a row, a column or a 3 by 3 square to clear it. If one block clears two or more at once, you start a combo. Classic has no end, so you keep trying to beat your best score, while Adventure has ten levels with different goals. Bloxplode is on Google Play and the App Store, and its page on this site explains how to play.",
         "In Arrow Rush, start by looking for arrows with a clear path, because each one you clear can open the way for another. In Bloxplode, keep room for big pieces and try not to leave single empty squares, because they are hard to fill.",
         "When something goes wrong in a test, the play-tester writes down what happened and on which phone. AI makes the smallest fix it can, automatic checks run, and a person reviews it and plays the new build before players get it."
       ]
@@ -217,7 +217,13 @@
     "saiqulmodi": "Fight for Right: no home screen, no tutorial, no clear goal",
     "saiqulmodi-domino-wonder-dash": "Domino Game: no menu, no goal, nothing to tap",
     "saiqulmodi-ecos-synthetica": "Ecos-Synthetica: blank on phone, scrolls on computer",
-    "saiqulmodi-stratos-poker": "Poker Arena: asks for email and phone; sign-in must come from Stratos centrally"
+    "saiqulmodi-stratos-poker": "Poker Arena: asks for email and phone; sign-in must come from Stratos centrally",
+    "saiqulmodi-failspan": "FAILSPAN: garbled text since the 25 Nov update",
+    "saiqulmodi-rama-bana": "Rama Bana: not phone friendly, graphics need work (#114)",
+    "saiqulmodi-ramana-nishana": "Ramana Nishana: not phone friendly, graphics need work (#114)",
+    "saiqulmodi-skyforge": "SkyForge: no home screen or goal on a phone (#109)",
+    "saiqulmodi-snake-ladder": "Snake Ladder: the rules are only symbols (#115)",
+    "sksarfarajali-stratos-blitz-arena": "Stratos BLITZ ARENA: no home screen on an upright phone, look needs work (#113)"
   },
   "links": {
     "Mdsadee527": "racing-mania",
