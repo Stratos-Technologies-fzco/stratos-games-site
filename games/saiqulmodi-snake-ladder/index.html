@@ -45,6 +45,14 @@
     .pill.emerald span.val { color: #6ee7b7; }
     .pill.dice-pill { border-color: #fbbf24; background: rgba(58, 34, 14, 0.95); }
     .pill.dice-pill span.val { color: #ffffff; font-size: 13px; }
+    .pill.team { transition: transform 0.2s, box-shadow 0.2s; }
+    .pill.team.p0 { border-color: rgba(239, 68, 68, 0.55); }
+    .pill.team.p1 { border-color: rgba(59, 130, 246, 0.55); }
+    .pill.team.p0 span.val { color: #fca5a5; }
+    .pill.team.p1 span.val { color: #93c5fd; }
+    .pill.team.turn { transform: scale(1.08); }
+    .pill.team.p0.turn { background: rgba(127, 29, 29, 0.95); box-shadow: 0 0 12px rgba(239, 68, 68, 0.75); }
+    .pill.team.p1.turn { background: rgba(30, 58, 138, 0.95); box-shadow: 0 0 12px rgba(59, 130, 246, 0.75); }
     .pill.combo {
       border-color: #fbbf24;
       background: rgba(120, 53, 15, 0.9);
@@ -160,6 +168,21 @@
     .lb-row:last-child { border-bottom: none; }
 
     .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    /* 🌐 online room: code to share / code to type */
+    #net-panel {
+      display: none; margin-top: 8px; padding: 8px 10px; border-radius: 12px; text-align: center;
+      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(147, 197, 253, 0.45);
+    }
+    #net-panel.show { display: block; }
+    #net-code { font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #fde68a; }
+    #net-join-row { display: none; gap: 8px; justify-content: center; align-items: center; }
+    #net-join-row.show { display: flex; }
+    #net-input {
+      width: 120px; font-size: 26px; font-weight: 900; letter-spacing: 6px; text-align: center;
+      padding: 4px 6px; border-radius: 10px; border: 2px solid #93c5fd;
+      background: rgba(0, 0, 0, 0.35); color: #fde68a;
+    }
+    #net-status { font-size: 22px; min-height: 28px; margin: 4px 0; }
     .btn-play {
       cursor: pointer; border: none; border-radius: 999px;
       padding: 11px 22px; font-size: 15px; font-weight: 800; letter-spacing: 0.4px;
@@ -193,6 +216,13 @@
       display: none; gap: 10px; align-items: center;
       z-index: 12; touch-action: manipulation;
     }
+    #mobile-swap {
+      height: 46px; padding: 0 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.25);
+      border: 2px solid rgba(253, 230, 138, 0.85);
+      color: var(--cream); font-weight: 800; font-size: 15px; white-space: nowrap;
+    }
+    @media (pointer: coarse) { #btn-swap { display: none !important; } }
     #mobile-dice, #mobile-hop {
       width: 58px; height: 58px; border-radius: 50%;
       background: rgba(245, 158, 11, 0.25);
@@ -263,17 +293,18 @@
 <body>
   <div id="hud">
     <div class="hud-group">
-      <div class="pill emerald">🐸 <span class="val" id="hud-tile">1/100</span></div>
+      <div class="pill team p0 turn" id="hud-p0">🔴🐸 <span class="val" id="hud-t0">1</span> ⭐ <span class="val" id="hud-s0">0</span></div>
+      <div class="pill team p1" id="hud-p1">🔵🐸 <span class="val" id="hud-t1">1</span> ⭐ <span class="val" id="hud-s1">0</span></div>
       <div class="pill dice-pill">🎲 <span class="val" id="hud-dice">-</span></div>
-      <div class="pill">⭐ <span class="val" id="hud-score">0</span></div>
       <div class="pill">🏆 <span class="val" id="hud-best">0</span></div>
       <div class="pill combo" id="hud-combo">🔗 <span class="val" id="hud-combo-val">x2</span></div>
     </div>
     <div class="hud-group">
-      <button class="btn-action" id="btn-roll" title="R">🎲 R</button>
-      <div class="pill" id="hop-pill">⤴ <span class="val" id="hud-hop">✅</span></div>
+      <button class="btn-action" id="btn-roll" title="R / Space">🔴 🎲 R</button>
       <div class="pill" id="flute-pill" style="display:none; border-color:#c084fc">🎶 <span class="val">1</span></div>
       <button class="btn-icon" id="btn-flute" style="display:none" title="Flute">🎶+</button>
+      <button class="btn-icon" id="btn-swap" style="display:none" title="Steer the next live snake (Q)">🐍⇄</button>
+      <button class="btn-icon" id="btn-reset" title="Reset: both frogs to 1 on a new board, scores kept">🔄</button>
       <button class="btn-icon" id="btn-home" title="Home (H)">🏠</button>
       <button class="btn-icon" id="btn-mute" title="Toggle Audio & Haptics (M)">🔊</button>
       <button class="btn-icon" id="btn-pause" title="Pause (P)">⏸</button>
@@ -282,7 +313,7 @@
 
   <div id="dice-badge">
     <div id="dice-num">🎲 -</div>
-    <div id="dice-sub">🐸 +1 … +6</div>
+    <div id="dice-sub">🎲🎲 🐸 +2 … +12</div>
   </div>
 
   <div id="toast"></div>
@@ -296,14 +327,18 @@
         <span class="badge" id="day-badge">🗓</span>
       </div>
       <h1 id="ov-title">🐍 🪜 🐸</h1>
-      <div class="goal">🐸 1 ➜ 🏁 100</div>
-      <p class="sub" id="ov-sub" style="font-size:20px">🎲 ➜ 🐸 ➜ 🏁 &nbsp; 🪜 ⬆ &nbsp; 🐍 ⬇</p>
+      <div class="goal">🔴🐸 🆚 🔵🐸 ➜ 🏁 100 ➜ 200 ➜ ♾️</div>
+      <p class="sub" id="ov-sub" style="font-size:20px">🎲 ➜ 🐸 ➜ 🏁 &nbsp; 🪜 ⬆ &nbsp; 🐍 ⬇ &nbsp; ⭐1…6 ➕</p>
       <div id="final-stats"></div>
       <div class="controls-grid" style="text-align:center;font-size:16px">
-        <div class="ctrl-card">🎲 = R</div>
-        <div class="ctrl-card">🐍 ➜ 🐸💤 = ⬇</div>
-        <div class="ctrl-card">👆 / ⬅ ⬆ ➡ ⬇</div>
-        <div class="ctrl-card">⤴ = ␣</div>
+        <div class="ctrl-card">🐸🎲 = R / ␣</div>
+        <div class="ctrl-card">🐍 = ⬅⬆➡⬇ / 👆</div>
+        <div class="ctrl-card">🔴🐸🎲 + 🔵🐍</div>
+        <div class="ctrl-card">🔵🐸🎲 + 🔴🐍</div>
+        <div class="ctrl-card">🪜 = ⬆ &nbsp; 🐍 = ⬇</div>
+        <div class="ctrl-card">🐍💥🐸 = ⬇10</div>
+        <div class="ctrl-card">🏁 100 = ⭐+1000 ➜ 101</div>
+        <div class="ctrl-card">🔄 = 🐸🐸 ➜ 1 &nbsp; ⭐ ✔</div>
       </div>
       <div class="lb-box">
         <div class="lb-title"><span>🏆 5</span><span>⭐ • 🐸</span></div>
@@ -313,13 +348,24 @@
         <button class="btn-play" id="btn-continue" style="display:none; background:linear-gradient(135deg,#6ee7b7,#10b981);">▶</button>
         <button class="btn-play" id="btn-start" title="Play">▶</button>
         <button class="btn-secondary" id="btn-test-av">🔔</button>
+        <button class="btn-secondary" id="btn-host" title="Online: make a room">🌐➕</button>
+        <button class="btn-secondary" id="btn-join" title="Online: join a room">🌐🔢</button>
+      </div>
+      <div id="net-panel">
+        <div id="net-code"></div>
+        <div id="net-join-row">
+          <input id="net-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="····" aria-label="Room code">
+          <button class="btn-secondary" id="btn-join-go" title="Join">▶</button>
+        </div>
+        <div id="net-status"></div>
+        <button class="btn-secondary" id="btn-net-cancel" title="Cancel">✖</button>
       </div>
     </div>
   </div>
 
   <div class="mobile-controls">
+    <button id="mobile-swap" style="display:none" title="Steer the next live snake">🐍⇄</button>
     <button id="mobile-dice" style="font-size:24px">🎲</button>
-    <button id="mobile-hop" style="font-size:24px">⤴</button>
   </div>
   <canvas id="game"></canvas>
 
@@ -328,15 +374,26 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
+  // Extra live snakes: for every LIVE_SNAKE_EVERY points the frog's team has, the hunting team gets one more
+  // live snake (500 = 2, 1000 = 3 …), never more than LIVE_SNAKE_MAX. Q / 🐍⇄ switches which one is steered.
+  const LIVE_SNAKE_EVERY = 500;
+  const LIVE_SNAKE_MAX = 5;
+
+  // 🌐 Online play (two phones): null = same-screen game. Otherwise { role: 'host' | 'guest', me: 0 (🔴 host) | 1 (🔵 guest), conn … }.
+  // The host's phone runs the whole game and sends the board ~20 times a second; the guest only sends its taps and steering.
+  let net = null;
+  function isHost() { return !!(net && net.role === 'host'); }
+  function isGuest() { return !!(net && net.role === 'guest'); }
+
   // Traditional board ladders: base tile -> top tile
   const BOARD_LADDERS = {
-    4: 25,
-    13: 46,
-    33: 49,
-    42: 63,
-    50: 69,
-    62: 81,
-    74: 92
+    4: 18,
+    13: 29,
+    33: 45,
+    42: 58,
+    50: 66,
+    62: 77,
+    74: 91
   };
   const LADDER_BASES = new Set(Object.keys(BOARD_LADDERS).map(Number));
   const LADDER_TOPS = new Set(Object.values(BOARD_LADDERS));
@@ -349,8 +406,11 @@
     56: 53,
     64: 19,
     87: 24,
-    98: 78
+    98: 78,
+    37: 21,
+    93: 68
   };
+  const IDLE_SNAKE_COUNT = 9;     // idle snakes on every board (was 7)
   const SNAKE_HEADS = new Set(Object.keys(STATIONARY_SNAKES).map(Number));
   const SNAKE_RISE = {};          // head tile -> 0..1 while a moved snake rises out of its new holes
   const SNAKE_MOVE_EVERY = 3;     // seconds between moves, one snake at a time
@@ -372,25 +432,28 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  (function makeDailyBoard() {
-    const rnd = seededRng(DAY_SEED);
+  // Endless hundreds: every new hundred (101-200, 201-300 …) gets its own snake and ladder layout
+  let boardLap = 0;
+  let boardSeed = DAY_SEED;   // today's date; 🔄 Reset picks a new random one (saved with the game)
+  function makeDailyBoard(lap = 0) {
+    const rnd = seededRng(boardSeed + lap * 7919);
     const used = new Set([1, 100]);
     const ladders = {}, snakes = {};
     let guard = 0;
     while (Object.keys(ladders).length < 7 && guard++ < 3000) {
       const base = 2 + Math.floor(rnd() * 88);          // 2..89
-      const top = base + 10 + Math.floor(rnd() * 26);  // 10..35 tiles up
+      const top = base + 10 + Math.floor(rnd() * 11);  // 10..20 tiles up: short ladders, 1-2 rows
       if (top > 98 || used.has(base) || used.has(top)) continue;
       ladders[base] = top; used.add(base); used.add(top);
     }
     guard = 0;
-    while (Object.keys(snakes).length < 7 && guard++ < 3000) {
+    while (Object.keys(snakes).length < IDLE_SNAKE_COUNT && guard++ < 3000) {
       const head = 12 + Math.floor(rnd() * 88);          // 12..99
       const tail = head - (8 + Math.floor(rnd() * 38));  // 8..45 tiles down
       if (tail < 2 || used.has(head) || used.has(tail)) continue;
       snakes[head] = tail; used.add(head); used.add(tail);
     }
-    if (Object.keys(ladders).length !== 7 || Object.keys(snakes).length !== 7) return; // keep the classic board
+    if (Object.keys(ladders).length !== 7 || Object.keys(snakes).length !== IDLE_SNAKE_COUNT) return; // keep the classic board
     for (const k of Object.keys(BOARD_LADDERS)) delete BOARD_LADDERS[k];
     for (const k of Object.keys(STATIONARY_SNAKES)) delete STATIONARY_SNAKES[k];
     Object.assign(BOARD_LADDERS, ladders);
@@ -398,14 +461,20 @@
     LADDER_BASES.clear(); LADDER_TOPS.clear(); SNAKE_HEADS.clear();
     for (const [b, t] of Object.entries(ladders)) { LADDER_BASES.add(Number(b)); LADDER_TOPS.add(t); }
     for (const h of Object.keys(snakes)) SNAKE_HEADS.add(Number(h));
-  })();
+  }
+  makeDailyBoard(0);
   const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  // Two dice, like Ludo / Snakes and Ladders: the frog moves the total of both
+  function diceSum(d) { return Array.isArray(d) ? d[0] + d[1] : 0; }
+  function diceText(d) { return Array.isArray(d) ? `${DICE_FACES[d[0] - 1]}${DICE_FACES[d[1] - 1]} ${d[0] + d[1]}` : '-'; }
 
   function trackEvent(name, data = {}) {
     try {
       let S = window.Stratos;
       try { if (!S && window.parent && window.parent !== window) S = window.parent.Stratos; } catch {}
       if (S && typeof S.track === 'function') {
+        // online games get their own event names, so they never pay Stratos Coins (Stratos rule: no coins in online play)
+        if (net) name = 'online_' + name;
         S.track(name, Object.assign({ game: 'saiqulmodi-snake-ladder' }, data));
       }
     } catch {}
@@ -431,6 +500,7 @@
   const coachQueue = [];
   let coachBusy = false;
   function coach(id, text) {
+    if (isHost()) netFx(['coach', id, text]);   // the other phone shows its own first-time tips
     if (tipsSeen[id]) return;
     tipsSeen[id] = 1;
     try { localStorage.setItem(TIPS_KEY, JSON.stringify(tipsSeen)); } catch {}
@@ -446,15 +516,17 @@
     setTimeout(() => { coachEl.classList.remove('show'); setTimeout(nextCoach, 350); }, 3800);
   }
 
-  const hudTile = document.getElementById('hud-tile');
+  const hudTeam = [0, 1].map((i) => ({
+    pill: document.getElementById(`hud-p${i}`),
+    tile: document.getElementById(`hud-t${i}`),
+    score: document.getElementById(`hud-s${i}`)
+  }));
   const hudDice = document.getElementById('hud-dice');
   const diceNumEl = document.getElementById('dice-num');
   const diceSubEl = document.getElementById('dice-sub');
-  const hudScore = document.getElementById('hud-score');
   const hudBest = document.getElementById('hud-best');
   const hudCombo = document.getElementById('hud-combo');
   const hudComboVal = document.getElementById('hud-combo-val');
-  const hudHop = document.getElementById('hud-hop');
   const toastEl = document.getElementById('toast');
   const overlay = document.getElementById('overlay');
   const ovTitle = document.getElementById('ov-title');
@@ -469,11 +541,16 @@
   const btnMute = document.getElementById('btn-mute');
   const btnPause = document.getElementById('btn-pause');
   const mobileDice = document.getElementById('mobile-dice');
-  const mobileHop = document.getElementById('mobile-hop');
+
+  // Two teams: red frog (player 1) and blue frog (player 2)
+  const TEAMS = [
+    { icon: '🔴', hue: 0, color: '#ef4444', light: '#fca5a5', tint: 'rgba(239, 68, 68, 0.26)' },
+    { icon: '🔵', hue: 215, color: '#3b82f6', light: '#93c5fd', tint: 'rgba(59, 130, 246, 0.26)' }
+  ];
 
   const SCORE_KEY = 'stratos_snake_ladder_top5_v2';
   const STREAK_KEY = 'stratos_snake_ladder_streak_v2';
-  const SAVE_KEY = 'stratos_snake_ladder_save_v2';
+  const SAVE_KEY = 'stratos_snake_ladder_save_v3';   // v3 = two frogs
 
   function loadTop5() {
     try {
@@ -482,10 +559,11 @@
     } catch { return []; }
   }
 
-  function saveScoreToTop5(newScore, reachedTile) {
+  // one row per frog per game: each new hundred updates that frog's row instead of adding another
+  function saveScoreToTop5(newScore, reachedTile, key = '') {
     if (newScore <= 0) return;
-    const list = loadTop5();
-    list.push({ score: newScore, tile: reachedTile, date: new Date().toLocaleDateString() });
+    const list = loadTop5().filter((item) => !key || item.key !== key);
+    list.push({ score: newScore, tile: reachedTile, key, date: new Date().toLocaleDateString() });
     list.sort((a, b) => b.score - a.score);
     try { localStorage.setItem(SCORE_KEY, JSON.stringify(list.slice(0, 5))); } catch {}
   }
@@ -518,8 +596,17 @@
   }
 
   function saveActiveRun() {
+    if (net) return;   // an online game is never saved, so it never overwrites the same-screen Continue
+    storeTurn();
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ score, boardTile, lastDice, flute: fluteCharge }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        frogs: frogs.map((f) => ({ tile: f.tile, lap: f.lap, score: f.score, flute: f.flute })),
+        runId,
+        boardSeed,
+        turn: turnEndPending ? 1 - turn : turn,   // a finished move means the dice already belongs to the other frog
+        lastDice,
+        stars: stars.map((s) => ({ tile: s.tile, value: s.value, hue: s.hue }))
+      }));
     } catch {}
   }
 
@@ -531,9 +618,12 @@
   function checkSavedRun() {
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (saved && saved.boardTile > 1 && saved.boardTile < 100) {
+      if (saved && Array.isArray(saved.frogs) && saved.frogs.length === 2 &&
+          saved.frogs.every((f) => f.tile >= 1 && f.tile < 100 && (f.lap || 0) >= 0) &&
+          saved.frogs.some((f) => f.tile > 1 || f.lap > 0 || f.score > 0)) {
+        const at = (f) => (f.lap || 0) * 100 + f.tile;
         btnContinue.style.display = 'inline-block';
-        btnContinue.textContent = `▶ 🐸 ${saved.boardTile}`;
+        btnContinue.textContent = `▶ 🔴 ${at(saved.frogs[0])} · 🔵 ${at(saved.frogs[1])}`;
         return saved;
       }
     } catch {}
@@ -601,6 +691,7 @@
   }
 
   function playTone(freq, duration, type = 'sine', vol = 0.08, slideTo = null) {
+    if (isHost()) netFx(['tone', freq, duration, type, vol, slideTo]);
     if (muted || !audioCtx) return;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -661,31 +752,202 @@
   let toastTimeout = null;
   let runStartedAt = 0;
   let fluteCharge = 0;              // 1 = the next snake head is harmless
-  let hunterSegments = 22;          // grows when it catches the frog, shrinks when hopped
-  const tensAwarded = new Set();
   const ovSubDefault = ovSub.innerHTML;
 
-  // Frog / Climber sprite
-  const player = {
-    x: 0, y: 0, vx: 0, vy: 0,
-    angle: 0, radius: 7,
-    hopTimer: 0, hopCooldown: 0,
-    anim: null, animQueue: [],
-    tailHistory: []
-  };
+  // Two frogs, one per team. `player` is the frog whose turn it is; boardTile / score / fluteCharge
+  // hold that frog's live values and are copied back into it when the turn passes.
+  function makeFrog() {
+    return {
+      x: 0, y: 0, vx: 0, vy: 0,
+      angle: 0, radius: 7,
+      hopTimer: 0, hopCooldown: 0,
+      anim: null, animQueue: [],
+      tailHistory: [],
+      tile: 1, lap: 0, score: 0, flute: 0   // tile 1..100 inside the current hundred; lap = hundreds finished
+    };
+  }
+  // the number the players see: 1 … 100, then 101 … 200, and on
+  function frogAt(f) { return f.lap * 100 + f.tile; }
+  let runId = '';
+  const frogs = [makeFrog(), makeFrog()];
+  let turn = 0;
+  let player = frogs[0];
+  let turnEndPending = false;     // the frog has finished its dice move; pass the dice when its animation ends
+  function storeTurn() {
+    player.tile = boardTile; player.score = score; player.flute = fluteCharge;
+  }
+  function loadTurn(i) {
+    turn = i;
+    player = frogs[i];
+    boardTile = player.tile; score = player.score; fluteCharge = player.flute;
+  }
+  function frogTiles() { storeTurn(); return frogs.map((f) => f.tile); }
+  // Where a frog stands inside a square: red on the left half, blue on the right, so both always show
+  function frogSpot(tile, idx = turn) {
+    const c = getTileCellRect(tile);
+    return { x: c.cx + (idx === 0 ? -1 : 1) * c.w * 0.2, y: c.cy + c.h * 0.1 };
+  }
+  // Dice buttons take the colour of the team whose turn it is
+  function paintTurnUi() {
+    const T = TEAMS[turn];
+    btnRoll.textContent = `${T.icon} 🎲 R`;
+    btnRoll.style.background = `linear-gradient(135deg, ${T.light}, ${T.color})`;
+    mobileDice.textContent = `${T.icon}🎲`;
+    mobileDice.style.fontSize = '20px';
+    mobileDice.style.borderColor = T.light;
+    mobileDice.style.background = T.tint;
+    diceBadgeEl.style.borderColor = T.color;
+    // online: the dice is bright only on the phone whose frog is to roll
+    const mine = !net || turn === net.me ? '' : '0.35';
+    btnRoll.style.opacity = mine;
+    mobileDice.style.opacity = mine;
+  }
+  function switchTurn() {
+    storeTurn();
+    loadTurn(1 - turn);
+    const T = TEAMS[turn];
+    paintTurnUi();
+    diceSubEl.textContent = `${T.icon}🐸 🎲🎲  ·  ${TEAMS[1 - turn].icon}🐍`;
+    showToast(`${T.icon}🐸 🎲   ${TEAMS[1 - turn].icon}🐍 ➜ ${T.icon}🐸`);
+    spawnHunterBehind();
+    coach('turns', '🔴🐸🎲 + 🔵🐍  ➜  🔵🐸🎲 + 🔴🐍');
+    saveActiveRun();
+    updateHud();
+  }
 
-  // Single slow-wandering live snake
-  const snake = {
-    x: 0, y: 0, angle: 0,
-    wanderAngle: 0,
-    wanderTimer: 0,
-    wavePhase: 0,
-    segments: [],
-    segmentCount: 22,
-    segmentSpacing: 5
-  };
+  // Live team snake. Each turn the OTHER team's snake hunts the frog whose turn it is, steered by the other
+  // player: 🔴 rolls for the red frog while 🔵 steers the blue snake, then the hands swap after every roll.
+  const teamSnakeLen = [22, 22];   // each team's snake grows by 3 for every catch
+  function snakeOwner() { return 1 - turn; }
+  // equal speed: the snake covers one square in the time a frog takes for one dice step (0.16 s)
+  function snakeSpeed() {
+    const c = getTileCellRect(1);
+    return ((c.w + c.h) * 0.5) / 0.16;
+  }
+  // How many live snakes hunt a frog: 1, plus 1 for every LIVE_SNAKE_EVERY points that frog's team has, up to LIVE_SNAKE_MAX
+  function liveSnakeCountFor(frogScore) {
+    return Math.min(LIVE_SNAKE_MAX, 1 + Math.floor(Math.max(0, frogScore) / LIVE_SNAKE_EVERY));
+  }
+  function liveSnakeCount() { return liveSnakeCountFor(score); }
+  const huntersShown = [1, 1];   // per hunting team: how many live snakes it has been shown, so each new one is announced once
+  function syncHuntersShown() {
+    storeTurn();
+    for (let o = 0; o < 2; o++) huntersShown[o] = liveSnakeCountFor(frogs[1 - o].score);
+  }
+  // Where extra live snake k (1 …) starts, in squares from the frog: spread behind and ahead of it
+  const HUNTER_OFFSETS = [-2, -6, 8, -10, 14];
+  // Put one live snake with its head on a board point, tail trailing back away from the frog
+  function placeHunter(s, hx, hy) {
+    const c = getTileCellRect(1);
+    hx = Math.max(BOARD.left + 6, Math.min(BOARD.right - 6, hx));
+    hy = Math.max(BOARD.top + 6, Math.min(BOARD.bottom - 6, hy));
+    s.x = hx; s.y = hy;
+    s.angle = Math.atan2(player.y - hy, player.x - hx);
+    s.segmentSpacing = Math.max(4, Math.min(c.w, c.h) * 0.09);
+    s.segments = [];
+    for (let i = 0; i < teamSnakeLen[snakeOwner()]; i++) {
+      s.segments.push({   // the tail trails back from the head but always stays on the board
+        x: Math.max(BOARD.left + 4, Math.min(BOARD.right - 4, hx - Math.cos(s.angle) * i * s.segmentSpacing)),
+        y: Math.max(BOARD.top + 4, Math.min(BOARD.bottom - 4, hy - Math.sin(s.angle) * i * s.segmentSpacing))
+      });
+    }
+    spawnBurst(hx, hy, TEAMS[snakeOwner()].light, 12);
+  }
+  // Extra snake k starts a few squares behind or ahead of the frog (flipped to the other side near 1 or 100)
+  function placeExtraHunter(s, k) {
+    const off = HUNTER_OFFSETS[k % HUNTER_OFFSETS.length];
+    let t = boardTile + off;
+    if (t < 1 || t > 100) t = boardTile - off;
+    t = Math.max(1, Math.min(100, t));
+    const p = getTileCenter(t);
+    placeHunter(s, p.x, p.y);
+  }
+  // Put the opponent's snakes on the board around the frog whose turn it is (the first one just behind it)
+  function spawnHunterBehind(quiet = false) {
+    const c = getTileCellRect(1);
+    const behind = Math.max(1, boardTile - 2);
+    let hx, hy;
+    if (behind < boardTile) {
+      const p = getTileCenter(behind);
+      hx = p.x; hy = p.y;
+    } else {
+      hx = player.x - c.w * 1.4; hy = player.y + c.h * 0.6;
+    }
+    const n = liveSnakeCount();
+    hunters.length = 0;
+    for (let k = 0; k < n; k++) {
+      const s = makeHunter();
+      if (k === 0) placeHunter(s, hx, hy); else placeExtraHunter(s, k);
+      hunters.push(s);
+    }
+    activeHunter = 0;
+    snake = hunters[0];
+    pointerActive = false;
+    bumpCooldown = 1.2;   // a short head start for the frog at the start of its turn
+    if (quiet) syncHuntersShown(); else announceNewHunters();
+    paintSwapButtons();
+  }
+  // A frog's team score crossed the next 500 during its move: the hunting team gets its new snake straight away
+  function addHuntersIfDue() {
+    const n = liveSnakeCount();
+    if (n <= hunters.length) return;
+    while (hunters.length < n) {
+      const s = makeHunter();
+      placeExtraHunter(s, hunters.length);
+      hunters.push(s);
+    }
+    announceNewHunters();
+    paintSwapButtons();
+  }
+  // "🔴🐍 ➕1 ➜ 🐍×3": shown once each time a team gets a new live snake
+  function announceNewHunters() {
+    const owner = snakeOwner();
+    const n = hunters.length;
+    if (n > huntersShown[owner]) {
+      const T = TEAMS[owner];
+      showToast(`${T.icon}🐍 ➕${n - huntersShown[owner]}  ➜  ${T.icon}🐍×${n}`);
+      const h = hunters[n - 1];
+      addPopup(h.x, h.y - 14, `${T.icon}🐍 ➕`, T.light);
+      sfxLadderBoost();
+      coach('morehunters', `⭐${LIVE_SNAKE_EVERY} ➜ 🐍➕   Q / 🐍⇄`);
+    }
+    huntersShown[owner] = n;
+  }
+  // Q key / 🐍⇄ button: steer the next live snake
+  function switchHunter() {
+    if (state !== 'PLAYING' || hunters.length < 2) return;
+    activeHunter = (activeHunter + 1) % hunters.length;
+    snake = hunters[activeHunter];
+    spawnBurst(snake.x, snake.y, TEAMS[snakeOwner()].light, 10);
+  }
+  function paintSwapButtons() {
+    const show = hunters.length > 1 && (!net || snakeOwner() === net.me) ? '' : 'none';   // online: only on the hunting phone
+    const T = TEAMS[snakeOwner()];
+    for (const b of [btnSwap, mobileSwap]) {
+      if (!b) continue;
+      b.style.display = show;
+      b.textContent = `${T.icon}🐍⇄ ${hunters.length}`;
+    }
+    if (mobileSwap) { mobileSwap.style.borderColor = T.light; mobileSwap.style.background = T.tint; }
+  }
+  function makeHunter() {
+    return {
+      x: 0, y: 0, angle: 0,
+      wanderAngle: 0,
+      wanderTimer: 0,
+      wavePhase: 0,
+      segments: [],
+      segmentCount: 22,
+      segmentSpacing: 5
+    };
+  }
+  const hunters = [makeHunter()];   // the hunting team's live snakes this turn
+  let activeHunter = 0;
+  let snake = hunters[0];           // the one being steered
+  const btnSwap = document.getElementById('btn-swap');
+  const mobileSwap = document.getElementById('mobile-swap');
 
-  let gems = [];
+  let stars = [];   // ⭐ 1-6 bonus stars: { tile, value, hue }
   let particles = [];
   let floatingPopups = [];
   gameObjectsReady = true;
@@ -696,17 +958,19 @@
 
   const GAME_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
   window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;   // typing a room code
     if (GAME_KEYS.has(e.code)) e.preventDefault(); // no page scroll, no re-clicking a focused button
     keys[e.code] = true;
     if (e.repeat) return;
     if (e.code === 'KeyR' && state === 'PLAYING') {
-      rollDice();
+      requestRoll();
     }
-    if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-      if (state === 'PLAYING') triggerHop();
+    if (e.code === 'Space') {
+      if (state === 'PLAYING') requestRoll();
       else if ((state === 'MENU' || state === 'GAMEOVER') && !overlay.classList.contains('hidden')) startGame(state === 'MENU' && btnContinue.style.display !== 'none');
     }
-    if (e.code === 'KeyP') togglePause();
+    if (e.code === 'KeyQ') requestSwap();
+    if (e.code === 'KeyP' && !net) togglePause();
     if (e.code === 'KeyH' || e.code === 'Escape') goHome();
     if (e.code === 'KeyM') btnMute.click();
   });
@@ -715,40 +979,52 @@
   // buttons drop keyboard focus after a click, so Space/Enter can't re-trigger them
   document.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => b.blur()));
 
+  // Frogs move only with the dice. A finger on the board steers the opponent's live snake.
+  let steerPointerId = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (state !== 'PLAYING') return;
     e.preventDefault();
+    steerPointerId = e.pointerId;
     pointerActive = true;
     pointerX = e.clientX;
     pointerY = e.clientY;
   });
   window.addEventListener('pointermove', (e) => {
-    if (pointerActive) {
+    if (pointerActive && e.pointerId === steerPointerId) {
       pointerX = e.clientX;
       pointerY = e.clientY;
     }
   });
-  window.addEventListener('pointerup', () => { pointerActive = false; });
-  window.addEventListener('pointercancel', () => { pointerActive = false; });
+  const endSteer = (e) => { if (e.pointerId === steerPointerId) { pointerActive = false; steerPointerId = null; } };
+  window.addEventListener('pointerup', endSteer);
+  window.addEventListener('pointercancel', endSteer);
 
   btnRoll.addEventListener('click', () => {
-    if (state === 'PLAYING') rollDice();
+    if (state === 'PLAYING') requestRoll();
   });
   mobileDice.addEventListener('touchstart', (e) => {
     e.preventDefault();
-    if (state === 'PLAYING') rollDice();
+    if (state === 'PLAYING') requestRoll();
   }, { passive: false });
   mobileDice.addEventListener('click', () => {
-    if (state === 'PLAYING') rollDice();
+    if (state === 'PLAYING') requestRoll();
   });
-
-  mobileHop.addEventListener('touchstart', (e) => {
-    e.preventDefault();
-    if (state === 'PLAYING') triggerHop();
-  }, { passive: false });
-  mobileHop.addEventListener('click', () => {
-    if (state === 'PLAYING') triggerHop();
-  });
+  btnSwap.addEventListener('click', requestSwap);
+  mobileSwap.addEventListener('touchstart', (e) => { e.preventDefault(); requestSwap(); }, { passive: false });
+  mobileSwap.addEventListener('click', requestSwap);
+  // Roll: same screen = always; online = only the phone whose frog is to move (the guest asks the host)
+  function requestRoll() {
+    if (state !== 'PLAYING') return;
+    if (!net) { rollDice(); return; }
+    if (turn !== net.me) return;
+    if (isHost()) rollDice(); else netSend({ t: 'roll' });
+  }
+  // Switch snake: online only on the phone whose team is hunting
+  function requestSwap() {
+    if (!net) { switchHunter(); return; }
+    if (snakeOwner() !== net.me) return;
+    if (isHost()) switchHunter(); else netSend({ t: 'swap' });
+  }
 
   function togglePause() {
     if (state === 'OFFER') return;
@@ -780,24 +1056,35 @@
     };
   }
 
-  // keep frog, gems and snake on the board after a resize / phone rotation
+  // Which numbered square (1..100) a point on the board is in; 0 when off the board
+  function tileAt(x, y) {
+    const { left, top, right, bottom } = BOARD;
+    if (x < left || x >= right || y < top || y >= bottom) return 0;
+    const col = Math.min(9, Math.floor((x - left) / ((right - left) / 10)));
+    const drawRow = Math.min(9, Math.floor((y - top) / ((bottom - top) / 10)));
+    const rowFromBottom = 9 - drawRow;
+    const colInRow = rowFromBottom % 2 === 0 ? col : 9 - col;
+    return rowFromBottom * 10 + colInRow + 1;
+  }
+
+  // keep frogs and snake on the board (stars sit on squares, so they follow by themselves) after a resize / phone rotation
   function onBoardResized() {
     if (state === 'MENU') return;
-    player.anim = null;
-    player.animQueue = [];
-    const pos = getTileCenter(boardTile);
-    player.x = pos.x; player.y = pos.y;
-    player.tailHistory = player.tailHistory.map(() => ({ x: pos.x, y: pos.y }));
-    for (const g of gems) {
-      if (g.x < BOARD.left + 14 || g.x > BOARD.right - 14 || g.y < BOARD.top + 14 || g.y > BOARD.bottom - 14) {
-        const p = safeSpawnCoords(90); g.x = p.x; g.y = p.y;
-      }
+    frogTiles().forEach((tile, i) => {
+      const f = frogs[i];
+      f.anim = null;
+      f.animQueue = [];
+      const pos = frogSpot(tile, i);
+      f.x = pos.x; f.y = pos.y;
+      f.tailHistory = f.tailHistory.map(() => ({ x: pos.x, y: pos.y }));
+    });
+    for (const h of hunters) {
+      const sx = Math.max(BOARD.left + 20, Math.min(BOARD.right - 20, h.x));
+      const sy = Math.max(BOARD.top + 20, Math.min(BOARD.bottom - 20, h.y));
+      const ddx = sx - h.x, ddy = sy - h.y;
+      h.x = sx; h.y = sy;
+      for (const seg of h.segments) { seg.x += ddx; seg.y += ddy; }
     }
-    const sx = Math.max(BOARD.left + 20, Math.min(BOARD.right - 20, snake.x));
-    const sy = Math.max(BOARD.top + 20, Math.min(BOARD.bottom - 20, snake.y));
-    const ddx = sx - snake.x, ddy = sy - snake.y;
-    snake.x = sx; snake.y = sy;
-    for (const seg of snake.segments) { seg.x += ddx; seg.y += ddy; }
   }
 
   function getTileCenter(tileNum) {
@@ -810,12 +1097,12 @@
       const destTile = Math.min(100, BOARD_LADDERS[tileNum]);
       boardTile = destTile;
       score += 200;
-      const pos = getTileCenter(boardTile);
+      const pos = frogSpot(boardTile);
       animateFrogTo(pos.x, pos.y, 0.55);
       sfxLadderBoost();
       spawnBurst(pos.x, pos.y, '#fde68a', 20);
       addPopup(pos.x, pos.y - 12, `🪜 ${boardTile}  +200`, '#fde68a');
-      showToast(`🪜 ${tileNum} ➜ ${boardTile}  ⭐ +200`);
+      showToast(`${TEAMS[turn].icon}🐸 🪜 ${player.lap * 100 + tileNum} ➜ ${player.lap * 100 + boardTile}  ⭐ +200`);
       coach('ladder', '🪜 = ⬆ ⬆   +200');
       return true;
     }
@@ -838,8 +1125,8 @@
       const scoreBefore = score;
       boardTile = tailTile;
       score -= penalty;
-      const headPos = getTileCenter(tileNum);
-      const pos = getTileCenter(boardTile);
+      const headPos = frogSpot(tileNum);
+      const pos = frogSpot(boardTile);
       // slide along the drawn snake body (same curve the board draws)
       animateFrogTo(pos.x, pos.y, 0.6, {
         x: (headPos.x + pos.x) * 0.5 + Math.sin(timeElapsed * 2.2 + tileNum) * 14,
@@ -850,7 +1137,7 @@
       addPopup(pos.x, pos.y - 12, `🐍 ⬇${tilesDown}  -${penalty}`, '#fca5a5');
       coach('snakesq', '🐍 = ⬇   −25 × ▦');
       offerSecondChance(tileNum, scoreBefore);
-      showToast(`🐍 ${tileNum} ➜ ${boardTile}  ⭐ -${penalty}`);
+      showToast(`${TEAMS[turn].icon}🐸 🐍 ${player.lap * 100 + tileNum} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
       return true;
     }
 
@@ -863,7 +1150,7 @@
     const oldBase = bases[Math.floor(Math.random() * bases.length)];
     const oldTop = BOARD_LADDERS[oldBase];
     const len = oldTop - oldBase;
-    const used = new Set([1, 100, boardTile]);
+    const used = new Set([1, 100, ...frogTiles()]);
     for (const [b, t] of Object.entries(BOARD_LADDERS)) {
       if (Number(b) !== oldBase) { used.add(Number(b)); used.add(t); }
     }
@@ -886,24 +1173,13 @@
     }
   }
 
-  // 5. Counting tiles: landing on 10, 20, 30 ... pays a +10 star burst once per climb
-  function checkTens() {
-    if (boardTile % 10 !== 0 || boardTile >= 100 || tensAwarded.has(boardTile)) return;
-    tensAwarded.add(boardTile);
-    score += 10;
-    const pos = getTileCenter(boardTile);
-    spawnBurst(pos.x, pos.y, '#fde047', 22);
-    addPopup(pos.x, pos.y - 16, `⭐ ${boardTile}  +10`, '#fde047');
-    playTone(880, 0.12, 'triangle', 0.09, 1320);
-    coach('tens', '10 · 20 · 30 …  =  ⭐ +10');
-  }
 
   function moveRandomIdleSnake() {
     const heads = Object.keys(STATIONARY_SNAKES).map(Number);
     if (!heads.length) return;
     const oldHead = heads[Math.floor(Math.random() * heads.length)];
     const drop = oldHead - STATIONARY_SNAKES[oldHead];
-    const used = new Set([1, 100, boardTile]);
+    const used = new Set([1, 100, ...frogTiles(), ...stars.map((s) => s.tile)]);   // never onto a star
     for (const [b, t] of Object.entries(BOARD_LADDERS)) { used.add(Number(b)); used.add(t); }
     for (const [h, t] of Object.entries(STATIONARY_SNAKES)) {
       if (Number(h) !== oldHead) { used.add(Number(h)); used.add(t); }
@@ -926,21 +1202,25 @@
   }
 
   function rollDice() {
-    if (stepQueue > 0) return;
+    if (stepQueue > 0 || turnEndPending || player.anim) return;   // one roll per turn; wait for the move to land
     initAudio();
     btnRoll.classList.remove('pulse');
     mobileDice.classList.remove('pulse');
-    const rolled = 1 + Math.floor(Math.random() * 6);
-    lastDice = rolled;
+    const d1 = 1 + Math.floor(Math.random() * 6);
+    const d2 = 1 + Math.floor(Math.random() * 6);
+    const rolled = d1 + d2;
+    lastDice = [d1, d2];
     stepQueue = rolled;
     stepTimer = 0.04;
     score += rolled * 25;
-    playTone(440 + rolled * 45, 0.14, 'triangle', 0.1, 660 + rolled * 50);
+    playTone(440 + d1 * 45, 0.12, 'triangle', 0.09, 660 + d1 * 50);
+    setTimeout(() => playTone(440 + d2 * 45, 0.12, 'triangle', 0.09, 660 + d2 * 50), 110);
     haptic(15);
 
-    diceNumEl.textContent = `${DICE_FACES[rolled - 1]} ${rolled}`;
-    diceSubEl.textContent = `🐸 +${rolled} ➜`;
-    showToast(`🎲 ${rolled}  ➜  🐸 +${rolled}`);
+    const T = TEAMS[turn];
+    diceNumEl.textContent = diceText(lastDice);
+    diceSubEl.textContent = `${T.icon} ${d1} + ${d2} = 🐸 +${rolled} ➜`;
+    showToast(`${T.icon} ${DICE_FACES[d1 - 1]} ${d1} + ${DICE_FACES[d2 - 1]} ${d2}  ➜  🐸 +${rolled}`);
     updateHud();
   }
 
@@ -950,49 +1230,50 @@
       return;
     }
     boardTile = Math.min(100, boardTile + 1);
-    const pos = getTileCenter(boardTile);
+    const pos = frogSpot(boardTile);
     animateFrogTo(pos.x, pos.y, 0.13);
     playTone(500 + boardTile * 4, 0.05, 'sine', 0.05);
-    addPopup(pos.x, pos.y - 8, `${boardTile}`, '#6ee7b7');
+    addPopup(pos.x, pos.y - 8, `${player.lap * 100 + boardTile}`, TEAMS[turn].light);
+    collectStarAt(boardTile);   // ⭐ landed on or hopped over
 
     if (stepQueue === 0 || boardTile >= 100) {
-      coach('steer', isTouch ? '👆 🐸  ➜  💎 = +1' : '⬅ ⬆ ➡ ⬇  ➜  💎 = +1');
-      checkTileBoardEffect(boardTile);
-      checkTens();
-      saveActiveRun();
+      stepQueue = 0;
+      if (checkTileBoardEffect(boardTile)) collectStarAt(boardTile);   // a ladder top / snake tail star counts too
       if (boardTile >= 100) {
         score += 1000;
-        finishSummitRun();
+        reachHundred();
       }
+      turnEndPending = true;   // the dice passes to the other frog once this move has landed
+      saveActiveRun();
     }
     updateHud();
   }
 
   // Frog moves land on a felt beat: tween position (straight or along a curve), chained in order
-  function animateFrogTo(x, y, dur, curve = null) {
-    player.animQueue.push({ tx: x, ty: y, dur, cx: curve ? curve.x : null, cy: curve ? curve.y : null });
-    if (!player.anim) startNextFrogAnim();
+  function animateFrogTo(x, y, dur, curve = null, f = player) {
+    f.animQueue.push({ tx: x, ty: y, dur, cx: curve ? curve.x : null, cy: curve ? curve.y : null });
+    if (!f.anim) startNextFrogAnim(f);
   }
-  function startNextFrogAnim() {
-    const n = player.animQueue.shift();
-    player.anim = n ? Object.assign({ fx: player.x, fy: player.y, t: 0 }, n) : null;
+  function startNextFrogAnim(f = player) {
+    const n = f.animQueue.shift();
+    f.anim = n ? Object.assign({ fx: f.x, fy: f.y, t: 0 }, n) : null;
   }
-  function stepFrogAnim(dt) {
-    const a = player.anim;
+  function stepFrogAnim(dt, f = player) {
+    const a = f.anim;
     if (!a) return;
     a.t += dt;
     const k = Math.min(1, a.t / a.dur);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     if (a.cx !== null) {
       const u = 1 - e;
-      player.x = u * u * a.fx + 2 * u * e * a.cx + e * e * a.tx;
-      player.y = u * u * a.fy + 2 * u * e * a.cy + e * e * a.ty;
+      f.x = u * u * a.fx + 2 * u * e * a.cx + e * e * a.tx;
+      f.y = u * u * a.fy + 2 * u * e * a.cy + e * e * a.ty;
     } else {
-      player.x = a.fx + (a.tx - a.fx) * e;
-      player.y = a.fy + (a.ty - a.fy) * e;
+      f.x = a.fx + (a.tx - a.fx) * e;
+      f.y = a.fy + (a.ty - a.fy) * e;
     }
-    player.vx = 0; player.vy = 0;
-    if (k >= 1) startNextFrogAnim();
+    f.vx = 0; f.vy = 0;
+    if (k >= 1) startNextFrogAnim(f);
   }
 
   // Second chance (Stratos Coins 'continue'): offered once per climb after a big drop; the player chooses
@@ -1005,9 +1286,10 @@
     pendingRevert = null;
   }
   function offerSecondChance(fromTile, scoreBefore) {
+    if (net) return;   // no Stratos Coins in online play
     if (secondChanceUsed || fromTile - boardTile < 10 || !SC()) return;
-    pendingRevert = { tile: fromTile, score: scoreBefore };
-    secondChanceBtn.textContent = `↩ 🐸 ${fromTile}`;
+    pendingRevert = { idx: turn, tile: fromTile, score: scoreBefore };
+    secondChanceBtn.textContent = `↩ ${TEAMS[turn].icon}🐸 ${player.lap * 100 + fromTile}`;
     secondChanceBtn.classList.add('show');
     trackEvent('reward_offered', { item: 'continue', tile: fromTile });
     clearTimeout(secondChanceTimer);
@@ -1023,22 +1305,26 @@
     const done = () => {
       clearTimeout(fallback);
       secondChanceUsed = true;
-      boardTile = r.tile;
-      score = r.score;
-      const pos = getTileCenter(boardTile);
-      animateFrogTo(pos.x, pos.y, 0.5);
+      // the frog that fell goes back up (it may no longer be its turn)
+      storeTurn();
+      const f = frogs[r.idx];
+      f.tile = r.tile;
+      f.score = r.score;
+      loadTurn(turn);
+      const pos = frogSpot(r.tile, r.idx);
+      animateFrogTo(pos.x, pos.y, 0.5, null, f);
       spawnBurst(pos.x, pos.y, '#6ee7b7', 18);
       sfxLadderBoost();
-      showToast(`↩ 🐸 ${boardTile}`);
+      showToast(`↩ ${TEAMS[r.idx].icon}🐸 ${f.lap * 100 + r.tile}`);
       saveActiveRun();
-      trackEvent('reward_taken', { item: 'continue', tile: boardTile });
+      trackEvent('reward_taken', { item: 'continue', tile: r.tile });
       resume();
       updateHud();
     };
     const coins = SC();
     try {
       if (coins && typeof coins.offer === 'function') {
-        coins.offer('continue', done, { title: '↩ 🐸 ?', what: `↩ 🐸 ${r.tile}`, onCancel: () => { clearTimeout(fallback); resume(); } });
+        coins.offer('continue', done, { title: '↩ 🐸 ?', what: `↩ ${TEAMS[r.idx].icon}🐸 ${r.tile}`, onCancel: () => { clearTimeout(fallback); resume(); } });
         return;
       }
     } catch {}
@@ -1050,7 +1336,7 @@
   function updateFluteHud() {
     const showPill = fluteCharge > 0 ? '' : 'none';
     if (flutePill.style.display !== showPill) flutePill.style.display = showPill;
-    const showBtn = (fluteCharge === 0 && state === 'PLAYING' && SC()) ? '' : 'none';
+    const showBtn = (fluteCharge === 0 && state === 'PLAYING' && !net && SC()) ? '' : 'none';   // no coins online
     if (btnFlute.style.display !== showBtn) btnFlute.style.display = showBtn;
   }
   btnFlute.addEventListener('click', () => {
@@ -1084,12 +1370,12 @@
   // Home: saves the climb and goes back to the home screen (Continue resumes it)
   function goHome() {
     if (state !== 'PLAYING' && state !== 'PAUSED') return;
+    if (net) { leaveOnline(); return; }   // 🏠 in an online game leaves the room
     hideSecondChance();
     stepQueue = 0;
-    player.anim = null;
-    player.animQueue = [];
+    for (const f of frogs) { f.anim = null; f.animQueue = []; }
     saveActiveRun();
-    trackEvent('game_over', { level: 1, seconds: runSeconds(), score, tile: boardTile });
+    trackEvent('game_over', { level: player.lap + 1, seconds: runSeconds(), score, tile: frogAt(player) });
     state = 'MENU';
     ovTitle.textContent = '🐍 🪜 🐸';
     ovSub.innerHTML = ovSubDefault;
@@ -1102,38 +1388,51 @@
   }
   btnHome.addEventListener('click', goHome);
 
-  function nudgeSnakeAway(dist = 42) {
-    const awayAngle = Math.atan2(snake.y - player.y, snake.x - player.x);
-    snake.x = Math.max(BOARD.left + 20, Math.min(BOARD.right - 20, snake.x + Math.cos(awayAngle) * dist));
-    snake.y = Math.max(BOARD.top + 20, Math.min(BOARD.bottom - 20, snake.y + Math.sin(awayAngle) * dist));
-    snake.wanderAngle = awayAngle + (Math.random() - 0.5) * 1.2;
-    for (let i = 0; i < snake.segments.length; i++) {
-      snake.segments[i].x -= Math.cos(awayAngle) * dist * (1 - i / snake.segments.length);
-      snake.segments[i].y -= Math.sin(awayAngle) * dist * (1 - i / snake.segments.length);
+  // 🔄 Reset: a fresh game on a new snake and ladder board, both frogs back on square 1, scores kept.
+  // First tap arms it (🔄❓ for 2.5 s), the second tap resets, so a stray tap never wipes the board.
+  const btnReset = document.getElementById('btn-reset');
+  let resetArmed = 0;
+  btnReset.addEventListener('click', () => {
+    if (state !== 'PLAYING' && state !== 'PAUSED') return;
+    if (!resetArmed) {
+      btnReset.textContent = '🔄❓';
+      resetArmed = setTimeout(() => { resetArmed = 0; btnReset.textContent = '🔄'; }, 2500);
+      return;
     }
-  }
-
-  function triggerHop() {
-    if (player.hopCooldown <= 0 && player.hopTimer <= 0) {
-      player.hopTimer = 0.45;
-      player.hopCooldown = 0.85;
-      sfxHop();
-      spawnBurst(player.x, player.y, '#fde68a', 12);
-
-      const distToSnake = Math.hypot(snake.x - player.x, snake.y - player.y);
-      if (distToSnake < 90) {
-        nudgeSnakeAway(48);
-        score += 120;
-        sfxLadderBoost();
-        showToast('⤴ 🐍  ⭐ +120');
-        hunterSegments = Math.max(10, hunterSegments - 3);
-        coach('grow', '🐍💥🐸 = 🐍➕     ⤴ = 🐍➖');
-        addPopup(snake.x, snake.y - 12, '⤴ +120', '#fde68a');
-      }
-    }
+    clearTimeout(resetArmed); resetArmed = 0; btnReset.textContent = '🔄';
+    if (isGuest()) netSend({ t: 'reset' }); else resetGameKeepScores();
+  });
+  function resetGameKeepScores() {
+    hideSecondChance();
+    storeTurn();
+    stepQueue = 0;
+    turnEndPending = false;
+    for (const f of frogs) { f.tile = 1; f.lap = 0; f.anim = null; f.animQueue = []; }
+    loadTurn(0);   // red rolls first; scores stay in the frogs
+    boardSeed = (Math.random() * 1e9) >>> 0;
+    newHundredBoard(0);
+    teamSnakeLen[0] = 22; teamSnakeLen[1] = 22;
+    chainCount = 0; chainTimer = 0;
+    stars = [];
+    while (stars.length < STAR_COUNT) spawnStar();
+    frogs.forEach((f, i) => {
+      const pos = frogSpot(1, i);
+      animateFrogTo(pos.x, pos.y, 0.6, { x: (f.x + pos.x) / 2, y: Math.min(f.y, pos.y) - getTileCellRect(1).h * 2 }, f);
+      spawnBurst(pos.x, pos.y, TEAMS[i].light, 18);
+    });
+    spawnHunterBehind(true);
+    paintTurnUi();
+    diceSubEl.textContent = `${TEAMS[0].icon}🐸 🎲🎲  ·  ${TEAMS[1].icon}🐍`;
+    sfxLadderBoost();
+    showToast(`🔄 🔴🐸 1 · 🔵🐸 1   ⭐ ${frogs[0].score} · ${frogs[1].score}`);
+    if (state === 'PAUSED') { state = 'PLAYING'; btnPause.textContent = '⏸'; }
+    trackEvent('level_start', { level: 1, players: 2, tile: 1, reset: true });
+    saveActiveRun();
+    updateHud();
   }
 
   function showToast(text) {
+    if (isHost()) netFx(['toast', text]);
     toastEl.textContent = text;
     toastEl.classList.add('show');
     clearTimeout(toastTimeout);
@@ -1141,11 +1440,13 @@
   }
 
   function triggerShake(duration = 0.16, intensity = 3) {
+    if (isHost()) netFx(['shake', duration, intensity]);
     shakeTimer = duration;
     shakeIntensity = intensity;
   }
 
   function spawnBurst(x, y, color, count = 14) {
+    if (isHost()) netFx(['burst', nX(x), nY(y), color, count]);
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
       const spd = 50 + Math.random() * 140;
@@ -1162,47 +1463,64 @@
   }
 
   function addPopup(x, y, text, color = '#fde68a') {
+    if (isHost()) netFx(['pop', nX(x), nY(y), text, color]);
     floatingPopups.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
   }
 
-  function safeSpawnCoords(minDistFromPlayer = 90) {
-    const pad = 18;
-    const bw = Math.max(20, BOARD.right - BOARD.left - pad * 2);
-    const bh = Math.max(20, BOARD.bottom - BOARD.top - pad * 2);
-    const minD = Math.min(minDistFromPlayer, Math.min(bw, bh) * 0.35);
-    for (let attempt = 0; attempt < 25; attempt++) {
-      const x = BOARD.left + pad + Math.random() * bw;
-      const y = BOARD.top + pad + Math.random() * bh;
-      if (Math.hypot(x - player.x, y - player.y) >= minD) {
-        return { x, y };
-      }
+  // ⭐ Bonus stars: colourful stars worth 1 to 6 sit on random squares. A frog that lands on or hops over
+  // a star during its dice move scores value x 100 (more stars in one move = 🔗 chain bonus); a new star appears.
+  const STAR_COUNT = 8;
+  function spawnStar() {
+    const busy = new Set([1, 100, ...frogTiles(), ...stars.map((s) => s.tile)]);
+    for (let tries = 0; tries < 200; tries++) {
+      const tile = 2 + Math.floor(Math.random() * 98);   // 2..99
+      if (busy.has(tile)) continue;
+      stars.push({ tile, value: 1 + Math.floor(Math.random() * 6), hue: Math.floor(Math.random() * 360), born: timeElapsed });
+      return;
     }
-    return { x: (BOARD.left + BOARD.right) * 0.5, y: (BOARD.top + BOARD.bottom) * 0.5 };
   }
-
-  function spawnGem() {
-    const pos = safeSpawnCoords(90);
-    gems.push({
-      x: pos.x, y: pos.y,
-      pulse: Math.random() * Math.PI * 2,
-      ladder: Math.random() < 0.28
-    });
-    const g = gems[gems.length - 1];
-    if (fluteCharge === 0 && !gems.some((o) => o.flute) && Math.random() < 0.12) {
-      g.flute = true;
-      g.ladder = false;
-    }
+  function collectStarAt(tile) {
+    const i = stars.findIndex((s) => s.tile === tile);
+    if (i < 0) return;
+    const s = stars[i];
+    stars.splice(i, 1);
+    if (chainTimer > 0) chainCount++;
+    else chainCount = 1;
+    chainTimer = 1.4;
+    const mult = 1 + (chainCount - 1) * 0.25;
+    const pts = Math.round(s.value * 100 * mult);
+    score += pts;
+    const pos = getTileCenter(tile);
+    const col = `hsl(${s.hue}, 95%, 65%)`;
+    sfxGem(s.value);
+    spawnBurst(pos.x, pos.y, col, 12 + s.value * 3);
+    addPopup(pos.x, pos.y - 14, chainCount >= 2 ? `⭐${s.value} 🔗x${chainCount} +${pts}` : `⭐${s.value} +${pts}`, col);
+    if (chainCount >= 3) triggerShake(0.14, 2.5);
+    coach('stars', '⭐1 … ⭐6  =  +100 … +600');
+    spawnStar();
   }
 
   function startGame(resumeSaved = false) {
+    if (!net) cancelNetWait();   // ▶ on this phone while a room was waiting: drop the room
     initAudio();
     const saved = resumeSaved ? checkSavedRun() : null;
-    score = saved ? saved.score : 0;
-    boardTile = saved ? saved.boardTile : 1;
-    lastDice = saved && saved.lastDice ? saved.lastDice : null;
-    fluteCharge = saved && saved.flute ? 1 : 0;
-    hunterSegments = 22;
-    tensAwarded.clear();
+    lastDice = saved && Array.isArray(saved.lastDice) ? saved.lastDice : null;
+    turnEndPending = false;
+    frogs.forEach((f, i) => {
+      const s = saved ? saved.frogs[i] : null;
+      f.tile = s ? s.tile : 1;
+      f.lap = s && s.lap > 0 ? Math.floor(s.lap) : 0;
+      f.score = s ? s.score : 0;
+      f.flute = s && s.flute ? 1 : 0;
+    });
+    runId = saved && saved.runId ? saved.runId : Date.now().toString(36);
+    // the board belongs to the furthest hundred either frog has reached
+    const lapNow = Math.max(frogs[0].lap, frogs[1].lap);
+    boardSeed = saved && Number.isFinite(saved.boardSeed) ? saved.boardSeed : DAY_SEED;
+    boardLap = lapNow;
+    makeDailyBoard(lapNow);
+    loadTurn(saved && saved.turn === 1 ? 1 : 0);
+    teamSnakeLen[0] = 22; teamSnakeLen[1] = 22;
     snakeMoveTimer = SNAKE_MOVE_EVERY;
     ladderMoveTimer = LADDER_MOVE_EVERY;
     stepQueue = 0;
@@ -1214,44 +1532,35 @@
     timeElapsed = 0;
     particles = [];
     floatingPopups = [];
-    gems = [];
-
-    const startPos = getTileCenter(boardTile);
-    player.x = startPos.x;
-    player.y = startPos.y;
-    player.vx = 0;
-    player.vy = 0;
-    player.angle = 0;
-    player.hopTimer = 0;
-    player.hopCooldown = 0;
-    player.anim = null;
-    player.animQueue = [];
-    player.tailHistory = [];
-    for (let i = 0; i < 20; i++) {
-      player.tailHistory.push({ x: player.x - i * 3, y: player.y });
-    }
+    // stars: the saved ones come back on Continue, otherwise 8 new ones
+    stars = saved && Array.isArray(saved.stars)
+      ? saved.stars.filter((s) => s && s.tile > 1 && s.tile < 100 && s.value >= 1 && s.value <= 6)
+        .map((s) => ({ tile: s.tile, value: s.value, hue: s.hue || 0, born: -1 }))
+      : [];
+    while (stars.length < STAR_COUNT) spawnStar();
 
     layoutBoard();
-    snake.x = BOARD.left + (BOARD.right - BOARD.left) * 0.78;
-    snake.y = BOARD.top + (BOARD.bottom - BOARD.top) * 0.54;
-    snake.wanderAngle = Math.PI * 0.75;
-    snake.angle = snake.wanderAngle;
-    snake.wanderTimer = 1.5;
-    snake.segmentCount = 22;
-    snake.segments = [];
-    for (let i = 0; i < snake.segmentCount; i++) {
-      snake.segments.push({ x: snake.x + i * snake.segmentSpacing, y: snake.y });
-    }
+    frogs.forEach((f, i) => {
+      const startPos = frogSpot(f.tile, i);
+      f.x = startPos.x;
+      f.y = startPos.y;
+      f.vx = 0;
+      f.vy = 0;
+      f.angle = -Math.PI / 2;   // facing up the board
+      f.hopTimer = 0;
+      f.hopCooldown = 0;
+      f.anim = null;
+      f.animQueue = [];
+      f.tailHistory = [];
+      for (let k = 0; k < 20; k++) f.tailHistory.push({ x: f.x, y: f.y + k * 2 });
+    });
 
-    for (let i = 0; i < 5; i++) spawnGem();
+    // the opponent's live snakes start around the frog whose turn it is
+    spawnHunterBehind(true);
 
-    if (lastDice) {
-      diceNumEl.textContent = `${DICE_FACES[lastDice - 1]} ${lastDice}`;
-      diceSubEl.textContent = `🎲 ${lastDice} • 🐸 ${boardTile}`;
-    } else {
-      diceNumEl.textContent = '🎲 -';
-      diceSubEl.textContent = '🐸 +1 … +6';
-    }
+    paintTurnUi();
+    diceNumEl.textContent = lastDice ? diceText(lastDice) : '🎲 -';
+    diceSubEl.textContent = `${TEAMS[turn].icon}🐸 🎲🎲  ·  ${TEAMS[1 - turn].icon}🐍`;
 
     overlay.classList.add('hidden');
     finalStats.style.display = 'none';
@@ -1261,67 +1570,72 @@
     secondChanceUsed = false;
     hideSecondChance();
     runStartedAt = Date.now();
-    trackEvent('level_start', { level: 1, tile: boardTile, resumed: Boolean(saved) });
-    if (!tipsSeen.roll) {
+    trackEvent('level_start', { level: lapNow + 1, players: 2, tile: frogAt(player), resumed: Boolean(saved) });
+    if (!tipsSeen.roll2p) {
       btnRoll.classList.add('pulse');
       mobileDice.classList.add('pulse');
     }
-    coach('roll', isTouch ? '👉 🎲  =  +1 … +6' : 'R  /  🎲  =  +1 … +6');
+    const me = TEAMS[turn].icon, rival = TEAMS[1 - turn].icon;
+    coach('roll2p', isTouch ? `${me}🐸 👉 🎲  =  🎲🎲  +2 … +12` : `${me}🐸  R / ␣ / 🎲  =  🎲🎲  +2 … +12`);
+    coach('steer2p', isTouch ? `${rival}🐍 = 👆 ➜ ${me}🐸` : `${rival}🐍 = ⬅ ⬆ ➡ ⬇ / W A S D ➜ ${me}🐸`);
   }
 
   btnStart.addEventListener('click', () => startGame(false));
   btnContinue.addEventListener('click', () => startGame(true));
 
-  function finishSummitRun() {
-    state = 'GAMEOVER';
-    hideSecondChance();
-    clearSavedRun();
-    sfxLadderBoost();
+  // Endless: a frog on 100 gets +1000, celebrates, and starts the next hundred on square 1 (101, 201 …).
+  // The first frog into a new hundred brings a fresh snake and ladder board for both frogs. No game over.
+  function reachHundred() {
+    const T = TEAMS[turn];
     const top = getTileCenter(100);
+    const done = (player.lap + 1) * 100;
+    sfxLadderBoost();
     spawnBurst(top.x, top.y, '#fbbf24', 36);
-    setTimeout(() => spawnBurst(top.x, top.y, '#6ee7b7', 30), 350);
+    setTimeout(() => spawnBurst(top.x, top.y, T.light, 30), 350);
     setTimeout(() => spawnBurst(top.x, top.y, '#fde68a', 30), 700);
     triggerShake(0.3, 3);
-    addPopup(top.x + 40, top.y + 10, '🏁 100!', '#fde68a');
-    ovTitle.textContent = '🏁 100 🎉';
-    ovSub.textContent = '🐸 🏆';
-    trackEvent('level_complete', { level: 1, seconds: runSeconds(), score, tile: boardTile });
-    saveScoreToTop5(score, boardTile);
+    addPopup(top.x, top.y + 10, `${T.icon} 🏁 ${done}  +1000`, '#fde68a');
+    showToast(`${T.icon}🐸 🏁 ${done} 🎉  ➜  ${done + 1}`);
+    coach('hundreds', `🏁 100 ➜ 101 … 200 ➜ 201 … ♾️`);
+    player.lap += 1;
+    boardTile = 1;
+    storeTurn();
+    trackEvent('level_complete', { level: player.lap, players: 2, team: turn + 1, seconds: runSeconds(), score, tile: frogAt(player) });
+    saveScoreToTop5(score, frogAt(player) - 1, `${runId}-${turn}`);
     renderTop5();
-    const summitScore = score;
-    setTimeout(() => { if (state === 'GAMEOVER') showSummitCard(summitScore); }, 1400);
+    // the frog hops down from the top square to square 1 of the new hundred
+    const start = frogSpot(1);
+    const mid = getTileCenter(50);
+    animateFrogTo(start.x, start.y, 0.9, { x: mid.x, y: mid.y - getTileCellRect(1).h * 3 });
+    if (player.lap > boardLap) newHundredBoard(player.lap);
   }
-
-  function showSummitCard(summitScore) {
-    finalStats.style.display = 'flex';
-    finalStats.innerHTML = `<span>🐸 <strong style="color:#6ee7b7">${boardTile}/100</strong></span>
-                            <span>⭐ <strong style="color:#fde68a">${summitScore}</strong></span>`;
-    btnStart.textContent = '🔁';
-    overlay.classList.remove('hidden');
+  // swap in the next hundred's snakes and ladders; they grow in on the board
+  function newHundredBoard(lap) {
+    boardLap = lap;
+    makeDailyBoard(lap);
+    for (const k of Object.keys(SNAKE_RISE)) delete SNAKE_RISE[k];
+    for (const k of Object.keys(LADDER_RISE)) delete LADDER_RISE[k];
+    for (const h of SNAKE_HEADS) SNAKE_RISE[h] = 0;
+    for (const b of LADDER_BASES) LADDER_RISE[b] = 0;
+    snakeMoveTimer = SNAKE_MOVE_EVERY;
+    ladderMoveTimer = LADDER_MOVE_EVERY;
   }
 
   function updateHud() {
-    hudTile.textContent = `${boardTile}/100`;
+    storeTurn();
+    frogs.forEach((f, i) => {
+      if (hudTeam[i].tile.textContent !== String(frogAt(f))) hudTeam[i].tile.textContent = frogAt(f);
+      if (hudTeam[i].score.textContent !== String(f.score)) hudTeam[i].score.textContent = f.score;
+      hudTeam[i].pill.classList.toggle('turn', i === turn);
+    });
     updateFluteHud();
-    hudDice.textContent = lastDice ? `${DICE_FACES[lastDice - 1]} ${lastDice}` : '-';
-    hudScore.textContent = score;
+    hudDice.textContent = diceText(lastDice);
 
     if (chainCount >= 2 && chainTimer > 0) {
       hudCombo.classList.add('active');
       hudComboVal.textContent = `x${chainCount}`;
     } else {
       hudCombo.classList.remove('active');
-    }
-
-    if (player.hopTimer > 0) {
-      hudHop.textContent = '⤴';
-      hudHop.style.color = '#fde68a';
-    } else if (player.hopCooldown > 0) {
-      hudHop.textContent = `⏳${player.hopCooldown.toFixed(1)}`;
-      hudHop.style.color = '#d6c3b3';
-    } else {
-      hudHop.textContent = '✅';
-      hudHop.style.color = '#6ee7b7';
     }
   }
 
@@ -1350,6 +1664,7 @@
       return;
     }
     if (state !== 'PLAYING') return;
+    if (isGuest()) { guestUpdate(dt); return; }   // the guest only shows what the host's phone sends
     timeElapsed += dt;
 
     snakeMoveTimer -= dt;
@@ -1391,14 +1706,6 @@
       }
     }
 
-    const progressFactor = 1 + (boardTile - 1) * 0.003;
-    const baseSpeed = 165 * progressFactor;
-    const manualSteerSpeed = baseSpeed * 1.45;
-    const snakeSpeed = manualSteerSpeed / 20; // frog : live snake speed = 20 : 1
-    const hopMult = player.hopTimer > 0 ? 1.2 : 1.0;
-
-    if (player.hopTimer > 0) player.hopTimer = Math.max(0, player.hopTimer - dt);
-    if (player.hopCooldown > 0) player.hopCooldown = Math.max(0, player.hopCooldown - dt);
     if (bumpCooldown > 0) bumpCooldown = Math.max(0, bumpCooldown - dt);
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
@@ -1407,191 +1714,107 @@
       if (chainTimer === 0) chainCount = 0;
     }
 
+    // Frogs move only with the dice: each one just plays its own hop animation
+    for (const f of frogs) {
+      const fx = f.x, fy = f.y;
+      stepFrogAnim(dt, f);
+      if (Math.hypot(f.x - fx, f.y - fy) > 0.3) f.angle = Math.atan2(f.y - fy, f.x - fx);
+      f.tailHistory.unshift({ x: f.x, y: f.y });
+      while (f.tailHistory.length > 18) f.tailHistory.pop();
+    }
+
+    // The move has landed (steps, ladder or snake slide done): the dice passes to the other frog
+    if (turnEndPending && stepQueue === 0 && !player.anim) {
+      turnEndPending = false;
+      switchTurn();
+    }
+
+    // Live team snake: the OTHER player steers it (arrow keys / WASD, or drag on the board) to catch the frog
+    // whose turn it is. It moves at the frog's own speed: one square per dice step.
+    // Online, the steering comes from the phone whose team is hunting (the guest's arrives over the network)
+    const sin = steerInput();
     let ix = 0, iy = 0;
-    if (keys['ArrowLeft'] || keys['KeyA']) ix -= 1;
-    if (keys['ArrowRight'] || keys['KeyD']) ix += 1;
-    if (keys['ArrowUp'] || keys['KeyW']) iy -= 1;
-    if (keys['ArrowDown'] || keys['KeyS']) iy += 1;
-
-    if (player.anim) {
-      stepFrogAnim(dt);
-    } else if (ix !== 0 || iy !== 0) {
-      const len = Math.hypot(ix, iy);
-      ix /= len; iy /= len;
-      player.vx = ix * manualSteerSpeed * hopMult;
-      player.vy = iy * manualSteerSpeed * hopMult;
-      player.angle = Math.atan2(iy, ix);
-    } else if (pointerActive) {
-      const dx = pointerX - player.x;
-      const dy = pointerY - player.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 5) {
-        const factor = Math.min(1, dist / 36);
-        player.vx = (dx / dist) * manualSteerSpeed * hopMult * Math.max(0.45, factor);
-        player.vy = (dy / dist) * manualSteerSpeed * hopMult * Math.max(0.45, factor);
-        player.angle = Math.atan2(dy, dx);
-      } else {
-        player.vx *= 0.8;
-        player.vy *= 0.8;
-      }
-    } else {
-      player.vx *= 0.82;
-      player.vy *= 0.82;
+    if (sin.l) ix -= 1;
+    if (sin.r) ix += 1;
+    if (sin.u) iy -= 1;
+    if (sin.d) iy += 1;
+    if (ix === 0 && iy === 0 && sin.pa) {
+      const dx = sin.px - snake.x, dy = sin.py - snake.y;
+      if (Math.hypot(dx, dy) > 4) { ix = dx; iy = dy; }
     }
-
-    player.x += player.vx * dt;
-    player.y += player.vy * dt;
-
-    const margin = 8;
-    player.x = Math.max(BOARD.left + margin, Math.min(BOARD.right - margin, player.x));
-    player.y = Math.max(BOARD.top + margin, Math.min(BOARD.bottom - margin, player.y));
-
-    const desiredTailLen = Math.min(28, 16 + Math.floor(boardTile * 0.1));
-    player.tailHistory.unshift({ x: player.x, y: player.y });
-    while (player.tailHistory.length > desiredTailLen) player.tailHistory.pop();
-
-    // Only one snake moves: it always hunts the frog (20x slower than the frog)
-    snake.wanderAngle = Math.atan2(player.y - snake.y, player.x - snake.x);
-    if (Math.hypot(player.x - snake.x, player.y - snake.y) < 150) {
-      coach('hunter', '🐍 ➜ 🐸💤 = ⬇10    🐸🏃 / ⤴ = ✅');
-    }
-
-    let diff = snake.wanderAngle - snake.angle;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    snake.angle += Math.sign(diff) * Math.min(Math.abs(diff), 1.4 * dt);
-
     snake.wavePhase += dt * 4.2;
-    const moveAngle = snake.angle + Math.sin(snake.wavePhase) * 0.25;
-    snake.x += Math.cos(moveAngle) * snakeSpeed * dt;
-    snake.y += Math.sin(moveAngle) * snakeSpeed * dt;
-
-    const desiredSegments = hunterSegments;
-    while (snake.segments.length > desiredSegments) snake.segments.pop();
-    while (snake.segments.length < desiredSegments) {
-      const last = snake.segments[snake.segments.length - 1];
-      snake.segments.push({ x: last.x, y: last.y });
+    if (ix !== 0 || iy !== 0) {
+      const len = Math.hypot(ix, iy);
+      let stepLen = snakeSpeed() * dt;
+      if (sin.pa && !sin.l && !sin.r && !sin.u && !sin.d) {
+        stepLen = Math.min(stepLen, len);   // a finger target: stop on it, don't overshoot
+      }
+      snake.angle = Math.atan2(iy, ix);
+      const wiggle = Math.sin(snake.wavePhase) * 0.18;
+      snake.x += Math.cos(snake.angle + wiggle) * stepLen;
+      snake.y += Math.sin(snake.angle + wiggle) * stepLen;
+      snake.x = Math.max(BOARD.left + 6, Math.min(BOARD.right - 6, snake.x));
+      snake.y = Math.max(BOARD.top + 6, Math.min(BOARD.bottom - 6, snake.y));
     }
 
-    snake.segments[0].x = snake.x;
-    snake.segments[0].y = snake.y;
-    for (let i = 1; i < snake.segments.length; i++) {
-      const prev = snake.segments[i - 1];
-      const curr = snake.segments[i];
-      const dx = prev.x - curr.x;
-      const dy = prev.y - curr.y;
-      const d = Math.hypot(dx, dy) || 1;
-      if (d > snake.segmentSpacing) {
-        curr.x = prev.x - (dx / d) * snake.segmentSpacing;
-        curr.y = prev.y - (dy / d) * snake.segmentSpacing;
+    // a frog whose team just passed the next 500 points brings the hunting team one more live snake
+    if (state === 'PLAYING' && !turnEndPending) addHuntersIfDue();
+
+    const desiredSegments = teamSnakeLen[snakeOwner()];
+    for (const h of hunters) {
+      if (!h.segments.length) continue;
+      while (h.segments.length > desiredSegments) h.segments.pop();
+      while (h.segments.length < desiredSegments) {
+        const last = h.segments[h.segments.length - 1];
+        h.segments.push({ x: last.x, y: last.y });
+      }
+
+      h.segments[0].x = h.x;
+      h.segments[0].y = h.y;
+      for (let i = 1; i < h.segments.length; i++) {
+        const prev = h.segments[i - 1];
+        const curr = h.segments[i];
+        const dx = prev.x - curr.x;
+        const dy = prev.y - curr.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d > h.segmentSpacing) {
+          curr.x = prev.x - (dx / d) * h.segmentSpacing;
+          curr.y = prev.y - (dy / d) * h.segmentSpacing;
+        }
       }
     }
 
-    for (let i = gems.length - 1; i >= 0; i--) {
-      const g = gems[i];
-      g.pulse += dt * 4.5;
-      if (Math.hypot(player.x - g.x, player.y - g.y) < player.radius + 13) {
-        gems.splice(i, 1);
 
-        if (g.flute) {
-          fluteCharge = 1;
-          spawnBurst(g.x, g.y, '#c084fc', 18);
-          addPopup(g.x, g.y - 10, '🎶', '#e9d5ff');
-          [659.25, 783.99, 987.77].forEach((n, k) => setTimeout(() => playTone(n, 0.18, 'sine', 0.08), k * 110));
-          coach('flute', '🎶  ➜  🐍💤');
-          saveActiveRun();
-          spawnGem();
-          continue;
-        }
-
-        if (chainTimer > 0) chainCount++;
-        else chainCount = 1;
-        chainTimer = 1.4;
-
-        const mult = 1 + (chainCount - 1) * 0.25;
-        const basePts = g.ladder ? 250 : 100;
-        const pts = Math.round(basePts * mult);
-        score += pts;
-
-        const tileJump = g.ladder ? 4 : 1;
-        boardTile = Math.min(100, boardTile + tileJump);
-
-        if (g.ladder) {
-          sfxLadderBoost();
-          showToast(`🪜 🐸 +${tileJump}  ⭐ +${pts}`);
-          spawnBurst(g.x, g.y, '#f59e0b', 18);
-          addPopup(g.x, g.y - 10, `🪜 +${tileJump}`, '#fde68a');
-        } else {
-          sfxGem(chainCount);
-          spawnBurst(g.x, g.y, '#10b981', 14);
-          if (chainCount >= 2) {
-            addPopup(g.x, g.y - 10, `🔗x${chainCount} +${pts}`, '#fde68a');
-          } else {
-            addPopup(g.x, g.y - 10, `+${pts}`, '#6ee7b7');
-          }
-        }
-
-        checkTileBoardEffect(boardTile);
-        checkTens();
-        saveActiveRun();
-
-        if (chainCount >= 4) triggerShake(0.16, 3);
-
-        if (boardTile >= 100) {
-          score += 1000;
-          finishSummitRun();
-          return;
-        }
-
-        spawnGem();
-      }
-    }
-
-    // Hunting snake: its head occasionally catches a frog that is standing still (not moving, not hopping).
-    // A catch sends the frog down one row (10 tiles) and takes 25 points per tile lost; the run keeps going.
-    const frogMoving = Math.hypot(player.vx, player.vy) > 25;
-    if (bumpCooldown <= 0 && !frogMoving && !player.anim && stepQueue === 0 && player.hopTimer <= 0 && boardTile > 1 &&
-        Math.hypot(player.x - snake.x, player.y - snake.y) < player.radius + 5.5) {
+    // Catch: any of the opponent's live snake heads reaches the frog (standing or hopping). The frog drops one row
+    // (10 tiles, -25 points per tile), its move stops, the snake grows by 3 and the dice passes on.
+    const catchR = Math.max(10, Math.min(getTileCellRect(1).w, getTileCellRect(1).h) * 0.3);
+    const catcher = hunters.find((h) => h.segments.length && Math.hypot(player.x - h.x, player.y - h.y) < catchR);
+    if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher) {
+      const owner = snakeOwner();
       const fromTile = boardTile;
       const toTile = Math.max(1, boardTile - 10);
       const tilesDown = fromTile - toTile;
       const penalty = Math.min(score, tilesDown * 25);
       const scoreBefore = score;
+      stepQueue = 0;
+      player.anim = null;
+      player.animQueue = [];
       boardTile = toTile;
       score -= penalty;
       bumpCooldown = 2.5;
       sfxSnakeSlide();
       triggerShake(0.18, 3);
-      spawnBurst(player.x, player.y, '#fca5a5', 16);
-      const pos = getTileCenter(boardTile);
-      player.vx = 0; player.vy = 0;
-      nudgeSnakeAway(60);
+      spawnBurst(player.x, player.y, TEAMS[owner].light, 16);
+      addPopup(player.x, player.y - 12, `${TEAMS[owner].icon}🐍 ⬇${tilesDown}  -${penalty}`, TEAMS[owner].light);
+      const pos = frogSpot(boardTile);
       animateFrogTo(pos.x, pos.y, 0.5);
-      addPopup(player.x, player.y - 12, `🐍 ⬇${tilesDown}  -${penalty}`, '#fca5a5');
-      hunterSegments = Math.min(46, hunterSegments + 3);
-      addPopup(snake.x, snake.y - 14, '🐍 ➕', '#fca5a5');
-      coach('grow', '🐍💥🐸 = 🐍➕     ⤴ = 🐍➖');
-      showToast(`🐍💥🐸 ${fromTile} ➜ ${boardTile}  ⭐ -${penalty}`);
+      teamSnakeLen[owner] = Math.min(46, teamSnakeLen[owner] + 3);
+      addPopup(catcher.x, catcher.y - 14, '🐍 ➕', TEAMS[owner].light);
+      showToast(`${TEAMS[owner].icon}🐍💥${TEAMS[turn].icon}🐸 ${player.lap * 100 + fromTile} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
+      coach('grow', '🐍💥🐸 = ⬇10   🐍➕');
       saveActiveRun();
       offerSecondChance(fromTile, scoreBefore);
-    }
-
-    // Gentle stress-free bounce when the frog runs into the hunting snake
-    if (bumpCooldown <= 0) {
-      for (let i = 0; i < snake.segments.length; i++) {
-        const seg = snake.segments[i];
-        const segRadius = i === 0 ? 5.5 : Math.max(1.8, 4.2 * (1 - i / (snake.segments.length * 1.15)));
-        if (Math.hypot(player.x - seg.x, player.y - seg.y) < player.radius + segRadius) {
-          bumpCooldown = 0.9;
-          nudgeSnakeAway(36);
-          score += 50;
-          sfxGem(1);
-          spawnBurst(seg.x, seg.y, '#fde68a', 12);
-          addPopup(seg.x, seg.y - 10, '💫 +50', '#fde68a');
-          showToast('🐸💫🐍  ⭐ +50');
-          break;
-        }
-      }
+      turnEndPending = true;   // a caught frog's turn is over
     }
 
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -1654,8 +1877,8 @@
     drawHole(x, y, rx, ry, false);
 
     const n = 11;
-    const len = sz * (isHead ? 0.7 : 0.55) * Math.max(0.05, rise);
-    const baseR = sz * (isHead ? 0.085 : 0.075);
+    const len = sz * (isHead ? 0.36 : 0.72) * Math.max(0.05, rise);
+    const baseR = sz * (isHead ? 0.06 : 0.095);
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const k = i / n; // 0 = inside the hole, 1 = head / tail tip
@@ -1670,9 +1893,10 @@
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI);
     ctx.clip();
 
+    ctx.globalAlpha = isHead ? 0.45 : 1;   // a faint body under a clearly visible head
     for (let i = 0; i <= n; i++) {
       const p = pts[i];
-      const r = isHead ? baseR * (0.85 + 0.25 * p.k) : baseR * (1 - 0.7 * p.k) + 0.7;
+      const r = isHead ? baseR * (0.85 + 0.25 * p.k) : baseR * (1 - 0.55 * p.k) + 0.9;
       const hue = (seed * 40 + i * 32 + t * 140) % 360;
       const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, r * 0.1, p.x, p.y, r);
       g.addColorStop(0, `hsl(${hue}, 95%, 80%)`);
@@ -1693,9 +1917,10 @@
       ctx.stroke();
     }
 
+    ctx.globalAlpha = 1;
     const tip = pts[n];
     if (isHead) {
-      const hr = baseR * 1.55;
+      const hr = sz * 0.22 * Math.max(0.3, rise);   // big, clear head sitting on its square
       const hue = (seed * 40 + n * 32 + t * 140) % 360;
       ctx.translate(tip.x, tip.y - hr * 0.3);
       ctx.rotate(Math.sin(t * 2.6 + seed + 3.2) * 0.35);
@@ -1709,12 +1934,15 @@
       ctx.ellipse(0, 0, hr * 1.2, hr * 0.95, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = FX(0);
+      ctx.strokeStyle = 'rgba(20, 10, 4, 0.85)';   // dark outline so the head reads on every square
+      ctx.lineWidth = Math.max(1, hr * 0.1);
+      ctx.stroke();
 
-      // fangs
+      // small fangs (same small size as before, the head is just bigger)
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.moveTo(-hr * 0.42, hr * 0.62); ctx.lineTo(-hr * 0.22, hr * 0.62); ctx.lineTo(-hr * 0.32, hr * 1.15);
-      ctx.moveTo(hr * 0.22, hr * 0.62); ctx.lineTo(hr * 0.42, hr * 0.62); ctx.lineTo(hr * 0.32, hr * 1.15);
+      ctx.moveTo(-hr * 0.23, hr * 0.7); ctx.lineTo(-hr * 0.16, hr * 0.7); ctx.lineTo(-hr * 0.195, hr * 0.88);
+      ctx.moveTo(hr * 0.16, hr * 0.7); ctx.lineTo(hr * 0.23, hr * 0.7); ctx.lineTo(hr * 0.195, hr * 0.88);
       ctx.fill();
 
       // eyes with slit pupils
@@ -1746,12 +1974,18 @@
       }
     } else {
       // tail tip: small bright rattle beads
+      ctx.shadowBlur = FX(8);
+      ctx.shadowColor = '#fde68a';
       ctx.fillStyle = '#fde68a';
-      for (let b = 0; b < 2; b++) {
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 0.8;
+      for (let b = 0; b < 3; b++) {
         ctx.beginPath();
-        ctx.arc(tip.x, tip.y - 1.5 - b * 2.4, Math.max(0.8, baseR * 0.4 - b * 0.4), 0, Math.PI * 2);
+        ctx.arc(tip.x, tip.y - 2 - b * 3.2, Math.max(1.2, baseR * 0.62 - b * 0.5), 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
+      ctx.shadowBlur = FX(0);
     }
     ctx.restore();
 
@@ -1766,23 +2000,28 @@
     const bw = right - left, bh = bottom - top;
     const cols = 10, rows = 10;
     const cw = bw / cols, ch = bh / rows;
+    const cellRef = getTileCellRect(1);
+    const tilesNow = state === 'MENU' ? [0, 0] : frogTiles();
 
-    // 1-100 numbered squares
+    // numbered squares: 1-100, then 101-200 … for the hundred the frog whose turn it is stands in
     ctx.save();
-    const fontSize = Math.max(9, Math.min(13, Math.floor(Math.min(cw, ch) * 0.24)));
+    const lapBase = state === 'MENU' ? 0 : player.lap * 100;
+    const fontSize = Math.max(9, Math.min(13, Math.floor(Math.min(cw, ch) * (lapBase >= 900 ? 0.2 : 0.24))));
     ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
 
     for (let tileNum = 1; tileNum <= 100; tileNum++) {
       const cell = getTileCellRect(tileNum);
-      const isCurrent = tileNum === boardTile;
+      // a frog's square is tinted in its team colour (the frog whose turn it is wins a shared square)
+      const frogHere = tilesNow[turn] === tileNum ? turn : (tilesNow[1 - turn] === tileNum ? 1 - turn : -1);
+      const isCurrent = frogHere >= 0;
       const isLadderBase = LADDER_BASES.has(tileNum);
       const isLadderTop = LADDER_TOPS.has(tileNum);
       const isSnakeHead = SNAKE_HEADS.has(tileNum);
 
       if (isCurrent) {
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.24)';
+        ctx.fillStyle = TEAMS[frogHere].tint;
       } else if (isLadderBase) {
         ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
       } else if (isSnakeHead) {
@@ -1795,7 +2034,7 @@
       ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
 
       if (isCurrent) {
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = TEAMS[frogHere].light;
       } else if (isLadderBase) {
         ctx.fillStyle = 'rgba(110, 231, 183, 0.78)';
       } else if (isSnakeHead) {
@@ -1805,13 +2044,7 @@
       } else {
         ctx.fillStyle = 'rgba(214, 195, 179, 0.36)';
       }
-      ctx.fillText(String(tileNum), cell.x + 4, cell.y + 3);
-      if (tileNum % 10 === 0 && tileNum < 100 && !tensAwarded.has(tileNum)) {
-        ctx.save();
-        ctx.globalAlpha = 0.55 + Math.sin(timeElapsed * 3 + tileNum) * 0.2;
-        ctx.fillText('⭐', cell.x + cell.w - fontSize - 6, cell.y + 3);
-        ctx.restore();
-      }
+      ctx.fillText(String(lapBase + tileNum), cell.x + 4, cell.y + 3);
     }
     ctx.restore();
 
@@ -1826,10 +2059,16 @@
       const b = { x: a.x + (bFull.x - a.x) * lr + wob, y: a.y + (bFull.y - a.y) * lr };
       const angle = Math.atan2(b.y - a.y, b.x - a.x);
       const perp = angle + Math.PI / 2;
-      const halfW = 5;
+      const halfW = Math.max(3, Math.min(cellRef.w, cellRef.h) * 0.07);   // narrow ladder
 
-      ctx.strokeStyle = 'rgba(253, 230, 138, 0.36)';
-      ctx.lineWidth = 1.8;
+      // dark outline under the ladder so it reads on every square
+      ctx.lineCap = 'round';
+      for (const pass of [1]) {
+      // a faint pencil sketch: one hairline, mostly see-through, so the board shows through
+      ctx.strokeStyle = 'rgba(245, 193, 108, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = '#fbbf24';
       ctx.beginPath();
       ctx.moveTo(a.x + Math.cos(perp) * halfW, a.y + Math.sin(perp) * halfW);
       ctx.lineTo(b.x + Math.cos(perp) * halfW, b.y + Math.sin(perp) * halfW);
@@ -1837,7 +2076,7 @@
       ctx.lineTo(b.x - Math.cos(perp) * halfW, b.y - Math.sin(perp) * halfW);
 
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
-      const rungs = Math.max(3, Math.floor(dist / 16));
+      const rungs = Math.max(3, Math.floor(dist / 30));
       for (let r = 1; r < rungs; r++) {
         const t = r / rungs;
         const rx = a.x + (b.x - a.x) * t;
@@ -1846,35 +2085,33 @@
         ctx.lineTo(rx - Math.cos(perp) * halfW, ry - Math.sin(perp) * halfW);
       }
       ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      // green foot ring with an up arrow: step here to climb
+      const pulse = 0.35 + Math.sin(timeElapsed * 4 + baseTile) * 0.15;
+      ctx.strokeStyle = `rgba(52, 211, 153, ${pulse})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, halfW * 2.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(110, 231, 183, 0.7)';
+      ctx.font = `700 ${Math.round(halfW * 2.6)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⬆', a.x + halfW * 3.4, a.y);
     }
     ctx.restore();
 
-    // Idle snakes in 3D: half of each body is underground; the head (with fangs) twists out of a hole
-    // on the head square and the tail twists out of a hole on the tail square
-    const cellRef = getTileCellRect(1);
+    // Idle snakes in 3D: an enemy of both frogs. Only the head (small fangs) twists out of a hole on the head square
     const snakeSz = Math.max(18, Math.min(cellRef.w, cellRef.h));
-    for (const [headStr, tailTile] of Object.entries(STATIONARY_SNAKES)) {
+    for (const headStr of Object.keys(STATIONARY_SNAKES)) {
       const headTile = Number(headStr);
       const hp = getTileCenter(headTile);
-      const tp = getTileCenter(tailTile);
-      const midX = (hp.x + tp.x) * 0.5 + Math.sin(timeElapsed * 2.2 + headTile) * 14;
-      const midY = (hp.y + tp.y) * 0.5 + Math.cos(timeElapsed * 2.2 + headTile) * 14;
 
-      // underground tunnel (dotted soil line) shows where a slide goes
-      ctx.save();
-      ctx.setLineDash([3, 6]);
-      ctx.strokeStyle = 'rgba(190, 130, 85, 0.32)';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(hp.x, hp.y);
-      ctx.quadraticCurveTo(midX, midY, tp.x, tp.y);
-      ctx.stroke();
-      ctx.restore();
-
+      // Step 2: only the small head shows, on its own square; the body and tail stay hidden underground.
+      // Either frog landing here slides down to the tail square.
       const rise = SNAKE_RISE[headTile] !== undefined ? SNAKE_RISE[headTile] : 1;
-      drawSnakeFromHole(tp.x, tp.y + snakeSz * 0.2, snakeSz, headTile * 1.7, false, rise);
-      drawSnakeFromHole(hp.x, hp.y + snakeSz * 0.2, snakeSz, headTile, true, rise);
+      drawSnakeFromHole(hp.x, hp.y + snakeSz * 0.2, snakeSz * 0.72, headTile, true, rise);
     }
 
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
@@ -1882,75 +2119,81 @@
     ctx.strokeRect(left, top, bw, bh);
   }
 
-  function drawGems() {
-    const ladderGlowBoost = Math.min(12, boardTile * 0.1);
-    for (const g of gems) {
-      const r = 7 + Math.sin(g.pulse) * 1.4;
+  // ⭐ Bonus stars: a glowing 5-point star in its own colour with its value (1-6) in the middle;
+  // a bigger value draws a bigger star. New stars pop in with a little grow.
+  function drawStars() {
+    if (state === 'MENU') return;
+    const cellNow = getTileCellRect(1);
+    const base = Math.max(8, Math.min(cellNow.w, cellNow.h) * 0.26);
+    for (const s of stars) {
+      const c = getTileCellRect(s.tile);
+      const grow = s.born < 0 ? 1 : Math.min(1, (timeElapsed - s.born) / 0.4);
+      const R = base * (0.8 + s.value * 0.06) * grow * (1 + Math.sin(timeElapsed * 3 + s.tile) * 0.06);
+      if (R < 1) continue;
+      const x = c.cx, y = c.cy - c.h * 0.08;
       ctx.save();
-      ctx.translate(g.x, g.y);
-
-      if (g.flute) {
-        ctx.rotate(-0.6 + Math.sin(g.pulse) * 0.12);
-        ctx.shadowBlur = FX(16);
-        ctx.shadowColor = '#c084fc';
-        const fg = ctx.createLinearGradient(0, -3, 0, 3);
-        fg.addColorStop(0, '#fcd34d');
-        fg.addColorStop(1, '#92400e');
-        ctx.fillStyle = fg;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(-12, -2.8, 24, 5.6, 2.8); else ctx.rect(-12, -2.8, 24, 5.6);
-        ctx.fill();
-        ctx.shadowBlur = FX(0);
-        ctx.fillStyle = '#3b1d0a';
-        for (let h = 0; h < 4; h++) {
-          ctx.beginPath();
-          ctx.arc(-5 + h * 4.2, 0, 1.1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#e9d5ff';
-        ctx.font = '700 10px system-ui, sans-serif';
-        ctx.fillText('♪', 9, -6 - Math.abs(Math.sin(g.pulse)) * 3);
-      } else if (g.ladder) {
-        const rungScale = 1 + Math.min(0.25, boardTile * 0.002);
-        ctx.scale(rungScale, rungScale);
-        ctx.shadowBlur = FX(14 + ladderGlowBoost);
-        ctx.shadowColor = '#fbbf24';
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(-4.5, -8); ctx.lineTo(-4.5, 8);
-        ctx.moveTo(4.5, -8); ctx.lineTo(4.5, 8);
-        ctx.moveTo(-4.5, -4); ctx.lineTo(4.5, -4);
-        ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0);
-        ctx.moveTo(-4.5, 4); ctx.lineTo(4.5, 4);
-        ctx.stroke();
-      } else {
-        ctx.shadowBlur = FX(12 + ladderGlowBoost * 0.5);
-        ctx.shadowColor = '#10b981';
-        ctx.fillStyle = '#34d399';
-        ctx.beginPath();
-        ctx.moveTo(0, -r);
-        ctx.lineTo(r * 0.85, 0);
-        ctx.lineTo(0, r);
-        ctx.lineTo(-r * 0.85, 0);
-        ctx.closePath();
-        ctx.fill();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(timeElapsed * 1.5 + s.tile) * 0.15);
+      ctx.shadowBlur = FX(14);
+      ctx.shadowColor = `hsl(${s.hue}, 95%, 60%)`;
+      const g = ctx.createRadialGradient(-R * 0.25, -R * 0.3, R * 0.1, 0, 0, R);
+      g.addColorStop(0, `hsl(${s.hue}, 100%, 85%)`);
+      g.addColorStop(0.6, `hsl(${s.hue}, 92%, 58%)`);
+      g.addColorStop(1, `hsl(${(s.hue + 30) % 360}, 88%, 38%)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 === 0 ? R : R * 0.47;
+        const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       }
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.stroke();
+      ctx.fillStyle = '#1b0f08';
+      ctx.font = `900 ${Math.max(8, Math.round(R * 0.82))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(s.value), 0, R * 0.08);
       ctx.restore();
     }
   }
 
+  // live snake colours stay close to its team colour (red team = reds, blue team = blues), with a gentle shimmer
   function getSnakeHue(index) {
-    return Math.round((timeElapsed * 24 + boardTile * 3 + index * 5) % 360);
+    const base = TEAMS[snakeOwner()].hue;
+    return Math.round((base + Math.sin(timeElapsed * 2 + index * 0.5) * 18 + 360) % 360);
   }
 
+  // all the hunting team's live snakes; the steered one is drawn on top with a ring when there are several
   function drawSnake() {
+    if (state === 'MENU') return;
+    for (const h of hunters) if (h !== snake) drawOneHunter(h, false);
+    drawOneHunter(snake, hunters.length > 1);
+  }
+  function drawOneHunter(snake, marked) {
     if (!snake.segments.length) return;
+    const cellNow = getTileCellRect(1);
+    const sk = Math.max(1.2, Math.min(2.4, Math.min(cellNow.w, cellNow.h) / 26));   // grows with the squares
+    if (marked) {   // the snake you steer now: a pulsing ring around its head
+      ctx.save();
+      ctx.strokeStyle = TEAMS[snakeOwner()].light;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(timeElapsed * 6);
+      ctx.beginPath();
+      ctx.arc(snake.x, snake.y, 10 * sk, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.save();
     for (let i = snake.segments.length - 1; i >= 0; i--) {
       const seg = snake.segments[i];
       const ratio = 1 - i / snake.segments.length;
-      const radius = i === 0 ? 5.5 : Math.max(1.8, 4.2 * ratio);
+      const radius = (i === 0 ? 5.5 : Math.max(1.8, 4.2 * ratio)) * sk;
 
       ctx.beginPath();
       ctx.arc(seg.x, seg.y, radius, 0, Math.PI * 2);
@@ -1965,6 +2208,7 @@
     const head = snake.segments[0];
     ctx.translate(head.x, head.y);
     ctx.rotate(snake.angle);
+    ctx.scale(sk, sk);
 
     const tongueLen = 8 + Math.sin(timeElapsed * 18) * 3;
     ctx.strokeStyle = '#fde68a';
@@ -1990,13 +2234,31 @@
     ctx.restore();
   }
 
-  function drawPlayer() {
-    const hopScale = player.hopTimer > 0
-      ? 1 + Math.sin((player.hopTimer / 0.45) * Math.PI) * 0.45
-      : 1;
+  // Both frogs, each in its team colour; the frog whose turn it is wears a pulsing ring
+  function drawFrogs() {
+    if (state === 'MENU') return;
+    frogs.forEach((f, i) => { if (i !== turn) drawPlayer(f, i); });
+    drawPlayer(frogs[turn], turn);   // the frog to move is drawn on top
+  }
+  function drawPlayer(player, idx) {
+    const isTurn = idx === turn && state === 'PLAYING';
+    const hopScale = player.anim ? 1.18 : 1;   // a frog in mid-hop looks a little bigger
 
-    const climberHue = (38 + boardTile * 1.4 + timeElapsed * 12) % 360;
-    const eyeGlowing = player.hopTimer > 0 || boardTile >= 10;
+    const climberHue = TEAMS[idx].hue;
+    const eyeGlowing = true;
+
+    if (isTurn) {
+      ctx.save();
+      ctx.strokeStyle = TEAMS[idx].light;
+      ctx.globalAlpha = 0.55 + Math.sin(timeElapsed * 6) * 0.35;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const ringCell = getTileCellRect(1);
+      const ringR = Math.max(13, Math.min(ringCell.w, ringCell.h) * 0.36);
+      ctx.arc(player.x, player.y, ringR + Math.sin(timeElapsed * 6) * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.save();
     for (let i = player.tailHistory.length - 1; i >= 1; i--) {
@@ -2017,7 +2279,10 @@
 
     ctx.save();
     ctx.translate(player.x, player.y);
-    ctx.scale(hopScale, hopScale);
+    // frogs grow with the square size so both are easy to spot on a phone and a laptop
+    const cellNow = getTileCellRect(1);
+    const sizeK = Math.max(1.3, Math.min(2.6, Math.min(cellNow.w, cellNow.h) / 26));
+    ctx.scale(hopScale * sizeK, hopScale * sizeK);
 
     if (player.hopTimer > 0) {
       ctx.beginPath();
@@ -2092,12 +2357,345 @@
     ctx.restore();
   }
 
+  // ───────────── 🌐 Online play: two phones, one room code ─────────────
+  // PeerJS (peerjs.min.js in this folder, MIT licence) connects the two phones directly. Its free public server
+  // is only used to find the other phone by the room code. No account, no key, no sign-up.
+  const PEER_PREFIX = 'stratosgames-snakeladder-';
+  const NET_SEND_EVERY = 0.05;                 // seconds: board updates host ➜ guest, inputs guest ➜ host
+  const netPanel = document.getElementById('net-panel');
+  const netCodeEl = document.getElementById('net-code');
+  const netJoinRow = document.getElementById('net-join-row');
+  const netInput = document.getElementById('net-input');
+  const netStatus = document.getElementById('net-status');
+  const lbBox = document.querySelector('.lb-box');
+  const rulesGrid = document.querySelector('.controls-grid');   // hidden while the room panel is open, so it fits small phones
+  let netWait = null;                          // a room being made or joined, not connected yet
+  let netFxQueue = [];
+  let netSendTimer = 0;
+  let remoteIn = { l: 0, r: 0, u: 0, d: 0, pa: 0, px: 0, py: 0 };
+
+  // positions travel as 0..1 of the board, because the two phones have different screen sizes
+  function nX(x) { return Math.round(((x - BOARD.left) / Math.max(1, BOARD.right - BOARD.left)) * 10000) / 10000; }
+  function nY(y) { return Math.round(((y - BOARD.top) / Math.max(1, BOARD.bottom - BOARD.top)) * 10000) / 10000; }
+  function dX(n) { return BOARD.left + n * (BOARD.right - BOARD.left); }
+  function dY(n) { return BOARD.top + n * (BOARD.bottom - BOARD.top); }
+
+  function netSend(msg) {
+    try { if (net && net.conn && net.conn.open) net.conn.send(msg); } catch (e) {}
+  }
+  function netFx(ev) {
+    if (netFxQueue.length < 300) netFxQueue.push(ev);
+  }
+  // this phone's own keys / finger, for steering the snake
+  function localSteer() {
+    return {
+      l: !!(keys['ArrowLeft'] || keys['KeyA']), r: !!(keys['ArrowRight'] || keys['KeyD']),
+      u: !!(keys['ArrowUp'] || keys['KeyW']), d: !!(keys['ArrowDown'] || keys['KeyS']),
+      pa: pointerActive, px: pointerX, py: pointerY
+    };
+  }
+  // who steers the snake now: same screen = this phone; online = the phone whose team is hunting
+  function steerInput() {
+    if (!isHost() || snakeOwner() === net.me) return localSteer();
+    const r = remoteIn;
+    return { l: !!r.l, r: !!r.r, u: !!r.u, d: !!r.d, pa: !!r.pa, px: dX(r.px), py: dY(r.py) };
+  }
+
+  function loadPeerLib(onReady, onFail) {
+    if (window.Peer) { onReady(); return; }
+    const s = document.createElement('script');
+    s.src = 'peerjs.min.js';
+    s.onload = () => (window.Peer ? onReady() : onFail());
+    s.onerror = onFail;
+    document.head.appendChild(s);
+  }
+  function showNetPanel(mode) {
+    netPanel.classList.add('show');
+    lbBox.style.display = 'none';
+    rulesGrid.style.display = 'none';
+    netJoinRow.classList.toggle('show', mode === 'join');
+    netCodeEl.textContent = mode === 'host' ? '🌐 ⏳' : '🌐🔢';
+    netStatus.textContent = mode === 'host' ? '🔴🐸 = 📱 · 🔵🐸 = 📱 ⏳' : '🔵🐸 = 📱';
+  }
+  function hideNetPanel() {
+    netPanel.classList.remove('show');
+    lbBox.style.display = '';
+    rulesGrid.style.display = '';
+  }
+  function cancelNetWait() {
+    if (netWait && netWait.peer) { try { netWait.peer.destroy(); } catch (e) {} }
+    netWait = null;
+    hideNetPanel();
+  }
+  function netFail(sym) {
+    if (netWait && netWait.peer) { try { netWait.peer.destroy(); } catch (e) {} }
+    netWait = null;
+    netStatus.textContent = sym || '📶❌';
+  }
+
+  // 🌐➕ make a room: this phone is 🔴 and shows a 4-digit code for the other phone
+  function hostRoom(tries = 0) {
+    initAudio();
+    cancelNetWait();
+    showNetPanel('host');
+    loadPeerLib(() => {
+      const code = String(1000 + Math.floor(Math.random() * 9000));
+      const peer = new window.Peer(PEER_PREFIX + code, { debug: 0 });
+      const wait = netWait = { role: 'host', peer, code };
+      peer.on('open', () => { if (netWait === wait) netCodeEl.textContent = `🌐 ${code}`; });
+      peer.on('connection', (conn) => {
+        if (net || netWait !== wait) { try { conn.close(); } catch (e) {} return; }
+        conn.on('open', () => beginOnline('host', peer, conn, code));
+      });
+      peer.on('error', (err) => {
+        if (netWait !== wait) return;
+        if (err && err.type === 'unavailable-id' && tries < 5) { try { peer.destroy(); } catch (e) {} hostRoom(tries + 1); return; }
+        netFail();
+      });
+    }, () => netFail());
+  }
+  // 🌐🔢 join a room: this phone is 🔵
+  function joinRoom() {
+    const code = (netInput.value || '').replace(/\D/g, '').slice(0, 4);
+    if (code.length !== 4) { netStatus.textContent = '🔢 ····'; netInput.focus(); return; }
+    initAudio();
+    if (netWait && netWait.peer) { try { netWait.peer.destroy(); } catch (e) {} }
+    netStatus.textContent = `🌐 ${code} ⏳`;
+    loadPeerLib(() => {
+      const peer = new window.Peer({ debug: 0 });
+      const wait = netWait = { role: 'guest', peer, code };
+      const giveUp = setTimeout(() => { if (netWait === wait) netFail(); }, 15000);
+      peer.on('open', () => {
+        if (netWait !== wait) return;
+        const conn = peer.connect(PEER_PREFIX + code, { serialization: 'json', reliable: true });
+        conn.on('open', () => { clearTimeout(giveUp); if (netWait === wait) beginOnline('guest', peer, conn, code); });
+      });
+      peer.on('error', (err) => {
+        if (netWait !== wait) return;
+        clearTimeout(giveUp);
+        netFail(err && err.type === 'peer-unavailable' ? `🌐 ${code} ❌` : '📶❌');
+      });
+    }, () => netFail());
+  }
+  document.getElementById('btn-host').addEventListener('click', () => hostRoom());
+  document.getElementById('btn-join').addEventListener('click', () => {
+    cancelNetWait();
+    showNetPanel('join');
+    netInput.value = '';
+    setTimeout(() => netInput.focus(), 50);
+  });
+  document.getElementById('btn-join-go').addEventListener('click', joinRoom);
+  netInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom(); });
+  netInput.addEventListener('input', () => {
+    netInput.value = netInput.value.replace(/\D/g, '').slice(0, 4);
+    if (netInput.value.length === 4) joinRoom();
+  });
+  document.getElementById('btn-net-cancel').addEventListener('click', cancelNetWait);
+
+  // both phones are connected: the host starts a fresh game, the guest waits for the first board
+  function beginOnline(role, peer, conn, code) {
+    netWait = null;
+    net = { role, peer, conn, code, me: role === 'host' ? 0 : 1, got: false };
+    netFxQueue = [];
+    remoteIn = { l: 0, r: 0, u: 0, d: 0, pa: 0, px: 0, py: 0 };
+    conn.on('data', onNetData);
+    conn.on('close', () => netLost());
+    conn.on('error', () => netLost());
+    // once connected, the phones talk directly: a hiccup with the PeerJS lookup server does not end the game
+    peer.on('error', () => {});
+    hideNetPanel();
+    btnPause.style.display = 'none';
+    if (role === 'host') {
+      startGame(false);
+      showToast(`🌐 ${code}   🔴🐸 = 📱  ·  🔵🐸 = 📱`);
+    } else {
+      startGuest();
+    }
+  }
+  function startGuest() {
+    hideSecondChance();
+    overlay.classList.add('hidden');
+    finalStats.style.display = 'none';
+    layoutBoard();
+    particles = []; floatingPopups = [];
+    hunters.length = 0;
+    snake = makeHunter();
+    lastDice = null;
+    diceNumEl.textContent = '🎲 -';
+    state = 'PLAYING';
+    paintTurnUi();
+    paintSwapButtons();
+    updateHud();
+    showToast(`🌐 ${net.code}   🔵🐸 = 📱`);
+  }
+
+  // host ➜ guest: the whole board, ~20 times a second (positions as 0..1 of the board)
+  function netSnapshot() {
+    storeTurn();
+    return {
+      t: 's', turn,
+      f: frogs.map((f) => [f.tile, f.lap, f.score, nX(f.x), nY(f.y), Math.round(f.angle * 100) / 100, f.anim ? 1 : 0]),
+      d: lastDice, dn: diceNumEl.textContent, ds: diceSubEl.textContent,
+      h: hunters.map((h) => [nX(h.x), nY(h.y), Math.round(h.angle * 100) / 100, h.segments.map((s) => [nX(s.x), nY(s.y)])]),
+      a: activeHunter, sl: teamSnakeLen,
+      sn: STATIONARY_SNAKES, ld: BOARD_LADDERS, sr: SNAKE_RISE, lr: LADDER_RISE,
+      st: stars.map((s) => [s.tile, s.value, s.hue]),
+      bl: boardLap, cc: chainCount, ct: chainTimer,
+      fx: netFxQueue.splice(0)
+    };
+  }
+  function replaceMap(target, src, numVals = true) {
+    for (const k of Object.keys(target)) delete target[k];
+    for (const [k, v] of Object.entries(src || {})) target[k] = numVals ? Number(v) : v;
+  }
+  // guest: show the host's board
+  function applySnapshot(s) {
+    const first = !net.got;
+    net.got = true;
+    frogs.forEach((f, i) => {
+      const a = s.f[i];
+      f.tile = a[0]; f.lap = a[1]; f.score = a[2];
+      f.tx = dX(a[3]); f.ty = dY(a[4]); f.angle = a[5];
+      f.anim = a[6] ? { remote: true } : null;
+      if (first) { f.x = f.tx; f.y = f.ty; f.tailHistory = []; }
+    });
+    const turnChanged = s.turn !== turn;
+    loadTurn(s.turn);
+    lastDice = s.d;
+    if (diceNumEl.textContent !== s.dn) diceNumEl.textContent = s.dn;
+    if (diceSubEl.textContent !== s.ds) diceSubEl.textContent = s.ds;
+    const countChanged = s.h.length !== hunters.length;
+    while (hunters.length > s.h.length) hunters.pop();
+    s.h.forEach((a, i) => {
+      let h = hunters[i];
+      const fresh = !h || h.segments.length !== a[3].length;
+      if (!h) { h = makeHunter(); hunters.push(h); }
+      h.tx = dX(a[0]); h.ty = dY(a[1]); h.angle = a[2];
+      h.tsegs = a[3].map((p) => ({ x: dX(p[0]), y: dY(p[1]) }));
+      if (fresh || turnChanged || first) {
+        h.x = h.tx; h.y = h.ty;
+        h.segments = h.tsegs.map((p) => ({ x: p.x, y: p.y }));
+      }
+    });
+    activeHunter = Math.min(s.a, Math.max(0, hunters.length - 1));
+    snake = hunters[activeHunter] || makeHunter();
+    teamSnakeLen[0] = s.sl[0]; teamSnakeLen[1] = s.sl[1];
+    replaceMap(STATIONARY_SNAKES, s.sn);
+    replaceMap(BOARD_LADDERS, s.ld);
+    SNAKE_HEADS.clear(); for (const k of Object.keys(STATIONARY_SNAKES)) SNAKE_HEADS.add(Number(k));
+    LADDER_BASES.clear(); LADDER_TOPS.clear();
+    for (const [b, t] of Object.entries(BOARD_LADDERS)) { LADDER_BASES.add(Number(b)); LADDER_TOPS.add(t); }
+    replaceMap(SNAKE_RISE, s.sr);
+    replaceMap(LADDER_RISE, s.lr);
+    const oldStars = new Map(stars.map((x) => [x.tile, x]));
+    stars = s.st.map(([tile, value, hue]) => {
+      const o = oldStars.get(tile);
+      return { tile, value, hue, born: o && o.value === value ? o.born : (first ? -1 : timeElapsed) };
+    });
+    boardLap = s.bl; chainCount = s.cc; chainTimer = s.ct;
+    for (const ev of s.fx || []) playNetFx(ev);
+    if (turnChanged || first) paintTurnUi();
+    if (turnChanged || countChanged || first) paintSwapButtons();
+    updateHud();
+  }
+  function playNetFx(ev) {
+    switch (ev[0]) {
+      case 'toast': showToast(ev[1]); break;
+      case 'pop': addPopup(dX(ev[1]), dY(ev[2]), ev[3], ev[4]); break;
+      case 'burst': spawnBurst(dX(ev[1]), dY(ev[2]), ev[3], ev[4]); break;
+      case 'shake': triggerShake(ev[1], ev[2]); break;
+      case 'tone': playTone(ev[1], ev[2], ev[3], ev[4], ev[5]); break;
+      case 'coach': coach(ev[1], ev[2]); break;
+    }
+  }
+  // guest's frame: glide frogs and snakes towards the host's latest positions
+  function guestUpdate(dt) {
+    timeElapsed += dt;
+    const k = Math.min(1, dt * 16);
+    for (const f of frogs) {
+      if (f.tx === undefined) continue;
+      f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k;
+      f.tailHistory.unshift({ x: f.x, y: f.y });
+      while (f.tailHistory.length > 18) f.tailHistory.pop();
+    }
+    for (const h of hunters) {
+      if (h.tx === undefined) continue;
+      h.x += (h.tx - h.x) * k; h.y += (h.ty - h.y) * k;
+      if (h.tsegs && h.tsegs.length === h.segments.length) {
+        h.segments.forEach((p, i) => { p.x += (h.tsegs[i].x - p.x) * k; p.y += (h.tsegs[i].y - p.y) * k; });
+      }
+    }
+    if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+    updateFx(dt);
+  }
+  // messages between the phones
+  function onNetData(m) {
+    if (!net || !m || typeof m !== 'object') return;
+    if (m.t === 'bye') { netLost(); return; }
+    if (isGuest()) {
+      if (m.t === 's' && state === 'PLAYING') applySnapshot(m);
+      return;
+    }
+    // host: what the guest's phone asks for
+    if (m.t === 'in') remoteIn = m;
+    else if (m.t === 'roll' && state === 'PLAYING' && turn === 1) rollDice();
+    else if (m.t === 'swap' && snakeOwner() === 1) switchHunter();
+    else if (m.t === 'reset' && (state === 'PLAYING' || state === 'PAUSED')) resetGameKeepScores();
+  }
+  // every frame: the host sends the board, the guest sends its steering
+  function netTick(dt) {
+    if (!net || state !== 'PLAYING') return;
+    netSendTimer -= dt;
+    if (netSendTimer > 0) return;
+    netSendTimer = NET_SEND_EVERY;
+    if (isHost()) netSend(netSnapshot());
+    else {
+      const s = localSteer();
+      netSend({ t: 'in', l: s.l ? 1 : 0, r: s.r ? 1 : 0, u: s.u ? 1 : 0, d: s.d ? 1 : 0, pa: s.pa ? 1 : 0, px: nX(s.px), py: nY(s.py) });
+    }
+  }
+  // the other phone left or the link broke: back to the home screen (same-screen ▶ still there)
+  function netLost() {
+    if (!net) return;
+    leaveOnline(true);
+    showNetPanel('lost');
+    netCodeEl.textContent = '🌐';
+    netStatus.textContent = '📶❌';
+  }
+  function leaveOnline(lost = false) {
+    if (!net) return;
+    if (!lost) netSend({ t: 'bye' });
+    trackEvent('game_over', { level: player.lap + 1, seconds: runSeconds(), score, tile: frogAt(player), role: net.role });
+    const n = net;
+    setTimeout(() => { try { n.conn.close(); } catch (e) {} try { n.peer.destroy(); } catch (e) {} }, 300);
+    net = null;
+    hideSecondChance();
+    stepQueue = 0;
+    turnEndPending = false;
+    for (const f of frogs) { f.anim = null; f.animQueue = []; }
+    hunters.length = 0;
+    snake = makeHunter();
+    hunters.push(snake);
+    btnPause.style.display = '';
+    btnRoll.style.opacity = ''; mobileDice.style.opacity = '';
+    paintSwapButtons();
+    state = 'MENU';
+    ovTitle.textContent = '🐍 🪜 🐸';
+    ovSub.innerHTML = ovSubDefault;
+    finalStats.style.display = 'none';
+    btnPause.textContent = '⏸';
+    renderTop5();
+    checkSavedRun();
+    overlay.classList.remove('hidden');
+  }
+
   let lastTime = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
     update(dt);
+    netTick(dt);
 
     ctx.save();
     if (shakeTimer > 0) {
@@ -2106,9 +2704,9 @@
       ctx.translate(sx, sy);
     }
     drawBoard();
-    drawGems();
+    drawStars();
     drawSnake();
-    drawPlayer();
+    drawFrogs();
     drawParticlesAndPopups();
     ctx.restore();
 

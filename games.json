@@ -1,20 +1,7 @@
 {
  "site": "https://stratos.games",
- "count": 31,
+ "count": 28,
  "games": [
-  {
-   "slug": "saiqulmodi-snake-ladder",
-   "title": "Snake Ladder",
-   "maker": "Saiqul Modi",
-   "one_line": null,
-   "category": "arcade",
-   "url": "play/snake-ladder/",
-   "thumb": "games/saiqulmodi-snake-ladder/thumbnail.png",
-   "added": "2026-11-21",
-   "github": "saiqulmodi",
-   "kind": "family",
-   "soon": false
-  },
   {
    "slug": "nikhatenglish89-stratos-farm",
    "title": "STRATOS FARM \u2014 MY DREAM VILLAGE",
@@ -168,32 +155,6 @@
    "thumb": "games/im-mohua-liza-wordbloom/thumbnail.png",
    "added": "2026-11-01",
    "github": "im-mohua-liza",
-   "kind": "family",
-   "soon": false
-  },
-  {
-   "slug": "saiqulmodi-failspan",
-   "title": "FAILSPAN: Structural Mayhem",
-   "maker": "Md. Saiqul Haque Modi",
-   "one_line": "Build real-physics bridges in 2D or 3D, from Class 8 to Expert Engineer: answer your class's questions to earn parts, then test the bridge with traffic. Build. Stress. Snap.",
-   "category": "kids",
-   "url": "play/failspan/",
-   "thumb": "games/saiqulmodi-failspan/thumbnail.png",
-   "added": "2026-11-01",
-   "github": "saiqulmodi",
-   "kind": "family",
-   "soon": false
-  },
-  {
-   "slug": "saiqulmodi-skyforge",
-   "title": "SkyForge",
-   "maker": "Md. Saiqul Haque Modi",
-   "one_line": "A 3D flight simulator on real flight physics: take off, fly and land at 29 real South India airports while you learn the basics pilots train on.",
-   "category": "arcade",
-   "url": "play/skyforge/",
-   "thumb": "games/saiqulmodi-skyforge/thumbnail.png",
-   "added": "2026-11-01",
-   "github": "saiqulmodi",
    "kind": "family",
    "soon": false
   },

@@ -128,6 +128,126 @@
    "soil": "field_plowed"
   },
   {
+   "id": "field_d",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_e",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_f",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_g",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_h",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_i",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_j",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_k",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_l",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_m",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_n",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
+   "id": "field_o",
+   "kind": "field",
+   "gx": -10,
+   "gy": -10,
+   "w": 1,
+   "h": 1,
+   "soil": "field_plowed",
+   "extra": true
+  },
+  {
    "id": "well",
    "kind": "decor",
    "atlas": "atlas_decor",
