@@ -18,7 +18,12 @@
       "mood": "Just landed this week", "color": "#B6FF3B",
       "emoji": "✨",
       "hue": 190,
-      "intro": "The newest games on Stratos Games, freshest first. Family makers send their games to a test site during the week; the ones that pass the checks (a real cover, a game that fits the screen, no crashes) go live at the weekly release and show up here first."
+      "intro": "The newest games on Stratos Games, freshest first. Family makers send their games to a test site during the week; the ones that pass the checks (a real cover, a game that fits the screen, no crashes) go live at the weekly release and show up here first.",
+      "about": [
+        "Every family game on Stratos Games is listed here in the order it arrived, with the latest one first. A game keeps its New badge for two weeks, so you can quickly see what has been added since your last visit.",
+        "Not sure which one to open? On a computer, rest your mouse on a game's picture to see a few seconds of real play, with no sound. Each game's page also has a section below the game that says what it is, lists the controls and gives a few tips from the person who made it.",
+        "New games keep changing after they arrive. Makers fix the problems players find, improve how the game looks and add more to do. If something goes wrong, tap the flag on the game's page. It starts an email to us with the game's name already in the subject, so you only need to say what happened and which phone or computer you were using. If you enjoy a game, tap the heart to add it to your favourites, and it will be easy to find on the home page next time."
+      ]
     },
     {
       "id": "arcade",
@@ -27,7 +32,13 @@
       "mood": "Fast hands, big scores", "color": "#FF5A6E",
       "emoji": "🕹️",
       "hue": 335,
-      "intro": "Quick action games: dodge, jump, fly and race. Rounds are short, so you can play one in a minute or chase a high score for longer. Every game runs in your browser and fits a phone screen."
+      "intro": "Quick action games: dodge, jump, fly and race. Rounds are short, so you can play one in a minute or chase a high score for longer. Every game runs in your browser and fits a phone screen.",
+      "about": [
+        "Most games in this section start quickly: one tap and you are running, riding, flying or dodging. A few go deeper. You can raise a dinosaur and take it through wilder and wilder lands, or build a kingdom on a floating island and lead its army.",
+        "On a phone, many of these games use your left thumb to move and your right thumb to aim or press the buttons. Others need only a swipe or two big buttons. On a computer, you usually play with the arrow keys or WASD, plus the mouse or the space bar. Each game's page lists its exact controls, so have a quick look before your first round. Some games look best with the phone held sideways.",
+        "These tips help in almost every game here. Look ahead at what is coming, not at your own character. Use the first round to learn how the controls feel, and don't worry about the score. When you drive or ride, slow down before a bend, not in the middle of it. In a shooter, keep moving, because standing still makes you an easy target. If the same spot keeps beating you, take a short break and try again.",
+        "Some games in this section are shooters. If you are choosing for a younger child, start with the Kids section instead."
+      ]
     },
     {
       "id": "puzzle",
@@ -36,7 +47,12 @@
       "mood": "Think it through", "color": "#33C9F0",
       "emoji": "🧩",
       "hue": 180,
-      "intro": "Games that make you think: clear the board, find the right order, plan a few moves ahead. Many start easy and get harder level by level, so there is always one more puzzle to solve."
+      "intro": "Games that make you think: clear the board, find the right order, plan a few moves ahead. Many start easy and get harder level by level, so there is always one more puzzle to solve.",
+      "about": [
+        "There are many kinds of puzzle in this section. You can pour colours into the right bottles, match crystals, merge falling snacks, find pairs of cards, spot what changed between two pictures, play dominoes, draw a road for a car or clear a board of arrows in the right order. If you like a short puzzle every day, you can also find daily ones that are the same for everyone.",
+        "Different puzzles need different habits. In a pouring puzzle, try to keep one bottle empty, because it gives you room to move the colours around. In a matching game, read the goal first, then look for matches near the bottom, because they often move the most pieces. In a merging game, keep your biggest pieces together on one side, so small ones don't get trapped between them. When you compare two pictures, check one corner at a time. When you look for pairs, say where each card is as you turn it over. When the order matters, first look for the piece that can leave without touching anything.",
+        "If you are stuck, take a break before you use a hint. When you come back, the move you missed is often easy to see. Several of these games save your progress on your device, so you can stop and carry on later."
+      ]
     },
     {
       "id": "word",
@@ -45,7 +61,13 @@
       "mood": "Play with letters", "color": "#5B8CFF",
       "emoji": "🔤",
       "hue": 45,
-      "intro": "Games for word lovers: find words in a letter grid, build words from letters, and test your vocabulary. Good for a short break."
+      "intro": "Games for word lovers: find words in a letter grid, build words from letters, and test your vocabulary. Good for a short break.",
+      "about": [
+        "Word games don't have to be about spelling. In some of them, you decide what a word really means, even when it comes from German, French or Spanish. You don't need to speak those languages to start, because many of their words look like the English ones and mean the same thing.",
+        "The tricky ones are called false friends. They look like English words but mean something else. In German, Gift means poison, so be careful what you write on a birthday card. In French, a librairie is a bookshop, not a library. In Spanish, éxito means success, not exit. They are fun to learn, and knowing them helps if you travel or study a language.",
+        "If a word looks very easy, stop and check it again. Say it out loud too, because the sound can remind you of a word you already know. When you get one wrong, make up a short, silly sentence with its real meaning, and you will find it easier to remember. A few minutes on most days helps more than one long session a week.",
+        "If you prefer to make words from letters, look in the Puzzle section too."
+      ]
     },
     {
       "id": "party",
@@ -54,7 +76,12 @@
       "mood": "Better together", "color": "#FFA530",
       "emoji": "🎉",
       "hue": 140,
-      "intro": "Games to play with friends and family: card games and quick party rounds that run in the browser on any phone, with no install."
+      "intro": "Games to play with friends and family: card games and quick party rounds that run in the browser on any phone, with no install.",
+      "about": [
+        "You don't need a full table to start playing. Computer players can take the empty seats, so you can learn a game on your own before you invite anyone. When you want to play with friends who are somewhere else, one person opens an online room and shares its code. The others open the same game on their own phone or computer and enter the code to join. Nobody has to sign up or install anything. Some games also let you pass one phone around the room.",
+        "There are two main kinds of card game to try. In a matching game, you play a card with the same colour, number or symbol as the card on top, and the first person to play all their cards wins. In a trick-taking game, everyone plays one card, and the strongest card wins the round, which is called a trick. Some of these games start with bidding: you say how many points you think your team can win before anyone plays a card.",
+        "Before a game night, agree how many rounds you will play. Give new players a practice round against the computer first. If you are sharing one phone, look away until it is your turn, so everyone's cards stay secret."
+      ]
     },
     {
       "id": "sports",
@@ -63,7 +90,13 @@
       "mood": "Race, kick, score", "color": "#33DD88",
       "emoji": "⚽",
       "hue": 25,
-      "intro": "Sports and racing games you can play in a few minutes: matches, stunts and races, right in your browser."
+      "intro": "Sports and racing games you can play in a few minutes: matches, stunts and races, right in your browser.",
+      "about": [
+        "Sports games reward practice more than luck. The rules are usually quick to learn. The hard part is doing it well every time, with a steady aim, good timing and a calm head when the score is close.",
+        "Archery is a good example. An arrow starts to drop as soon as it leaves the bow, so the further away the target is, the higher you need to aim. Wind pushes the arrow sideways, so you aim a little towards the side the wind is coming from. Then comes the release. Letting go at the same point each time makes your shots easier to repeat.",
+        "A few habits help in most sports games. Change one thing at a time, so you know what made the difference. After a miss, look at where the shot landed before you adjust your aim, and use small corrections instead of big ones. On a phone, rest your hands on a table if you can, because it helps keep your aim steady. Try to beat your best score by a little each time. If your scores start to fall, take a short break, because tired hands are less steady.",
+        "If you would rather go fast, you will find motorbikes, trucks and planes in the Arcade section."
+      ]
     },
     {
       "id": "adventure",
@@ -72,7 +105,13 @@
       "mood": "Explore and discover", "color": "#E8A33D",
       "emoji": "🧭",
       "hue": 38,
-      "intro": "Games about exploring: wander new places, find hidden things, solve little mysteries and follow a story. Take your time, every game runs in your browser and fits a phone screen."
+      "intro": "Games about exploring: wander new places, find hidden things, solve little mysteries and follow a story. Take your time, every game runs in your browser and fits a phone screen.",
+      "about": [
+        "Some adventures let you build a place as well as explore one. You might begin with a few empty fields and slowly turn them into a busy village. You plant and harvest crops, look after animals, make things like bread and cheese, deliver what your neighbours order and clear new land as you grow.",
+        "These are games to come back to, not ones you finish in one go. Your village can carry on while you are away, so crops and other goods may be ready when you return. Your progress is saved on the device you play on. To carry on, use the same phone or computer and the same browser. If you clear the browser's data for this site, your progress goes too.",
+        "Start with crops that grow quickly, so you earn coins early. Check what people have ordered before you sell anything, in case you need it. Before you stop playing, start the jobs that take the longest, because they can keep going while you are away. Leave some empty space as well, because you will want room for new buildings.",
+        "If you want more stories, you can raise a dinosaur or go on a rescue mission in the Arcade section, or explore a cosy island in the Kids section."
+      ]
     },
     {
       "id": "kids",
@@ -81,7 +120,12 @@
       "mood": "Safe, simple fun", "color": "#FF6EC7",
       "emoji": "🧸",
       "hue": 95,
-      "intro": "Simple, friendly games for younger players. Games in the kids section run with no ads and no analytics."
+      "intro": "Simple, friendly games for younger players. Games in the kids section run with no ads and no analytics.",
+      "about": [
+        "This section has games for learning and games for exploring. In the learning games, you answer school questions on subjects such as maths, physics, geography and economics, and right answers earn you parts for a bridge. Then you build the bridge and send traffic across it. If a beam snaps or bends, you can see where it failed, change your design and try again.",
+        "The learning games start at Class 8 level and go beyond Class 12, so they suit older students best. If they feel too hard, try the island adventure. You help villagers, plant trees, clean up a lake and make friends with shy creatures. Some shadowy creatures get in the way, and you can dodge them or fight back.",
+        "For parents: there is no sign-up, and no game in this section asks for an email address, phone number or password. Progress stays on the device, so it won't appear on another phone, and clearing the browser's data for this site removes it. When you try a learning game together, ask why the bridge held or fell. Explaining it in their own words can help children understand the science behind it. Short sessions with breaks work well too."
+      ]
     },
     {
       "id": "studio",
@@ -90,7 +134,13 @@
       "mood": "Made by Stratos", "color": "#8B5CF6",
       "emoji": "🚀",
       "hue": 265,
-      "intro": "Games made by the Stratos studio: Bloxplode and Arrow Rush. AI writes the code, and a person plays every build on a real phone before it ships."
+      "intro": "Games made by the Stratos studio: Bloxplode and Arrow Rush. AI writes the code, and a person plays every build on a real phone before it ships.",
+      "about": [
+        "Arrow Rush is a quiet puzzle about doing things in the right order. Tap an arrow, and it flies the way it points until it hits a wall or another arrow. Fire them in the right order and clear the whole board to win. There are 100 Classic levels, 10 Adventure worlds and a new Daily board every day. You can play it here in your browser, and it is also on Google Play and the App Store.",
+        "Bloxplode is about making space. Drop blocks onto a 9 by 9 grid and fill a row, a column or a 3 by 3 square to clear it. If one block clears two or more at once, you start a combo. Classic has no end, so you keep trying to beat your best score, while Adventure has ten levels with different goals. Bloxplode is on Google Play for Android, and its page on this site explains how to play.",
+        "In Arrow Rush, start by looking for arrows with a clear path, because each one you clear can open the way for another. In Bloxplode, keep room for big pieces and try not to leave single empty squares, because they are hard to fill.",
+        "When something goes wrong in a test, the play-tester writes down what happened and on which phone. AI makes the smallest fix it can, automatic checks run, and a person reviews it and plays the new build before players get it."
+      ]
     }
   ],
   "featured": ["sksarfarajali-stratos-drop-zone", "im-mohua-liza-momo-run", "im-mohua-liza-chroma-clash", "im-mohua-liza-plot-twist", "sksarfarajali-moto-rush"],
