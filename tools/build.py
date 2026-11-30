@@ -235,8 +235,12 @@ def topbar(base=""):
             f'<label class="search">{icon("search")}<input id="q" type="search" placeholder="Search games and categories" autocomplete="off" aria-label="Search"></label>'
             f'{coin_chip(base)}<a class="add" href="{JOIN}" target="_blank" rel="noopener">+ Add your game</a></header>')
 
+def foot_href(base, href):
+    """A footer link from this page. Full addresses (mailto:, https:) stay as they are; with the page's "../../" in front, Contact was a 404 (#76)."""
+    return href if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", href) else base + href
+
 def footer(base=""):
-    links = "".join(f'<a href="{base}{esc(f["href"])}">{esc(f["label"])}</a>' for f in SITE["footer"])
+    links = "".join(f'<a href="{esc(foot_href(base, f["href"]))}">{esc(f["label"])}</a>' for f in SITE["footer"])
     return f'<footer class="foot"><div>{links}</div><div class="fine">© {YEAR} Stratos Games · {esc(SITE["tagline"])} · {esc(SITE["contact"])}</div></footer>'
 
 # Stratos analytics: one shared script on every page. The Firebase web settings come from the FIREBASE_* repo
@@ -571,7 +575,7 @@ def pk_side(base="", active=""):
 PK_MINE = '<template id="pk-mine"></template>'   # filled in the browser: favourites + continue playing
 
 def pk_foot(base=""):
-    links = "".join(f'<a href="{base}{esc(f["href"])}">{esc(f["label"])}</a>' for f in SITE["footer"])
+    links = "".join(f'<a href="{esc(foot_href(base, f["href"]))}">{esc(f["label"])}</a>' for f in SITE["footer"])
     return f'<footer class="pk-foot">{links}<span class="fine">© {YEAR} Stratos Games · {esc(SITE["tagline"])}</span></footer>'
 
 PK_JS = """<script>(function(){
@@ -743,7 +747,8 @@ def build_category(cid, items, fam, studio):
         names = [f'{g["title"]} by {g["maker"]}' for g in pool if not g.get("soon")]
         listing = (f'<h3>Games in this section</h3>{pk_list(names)}' if names else "")
         title = {"new": "About new games", "studio": "About Stratos studio titles"}.get(cid, f'About {c["label"].lower()} games')
-        about = pk_about(title, pk_paras(c.get("intro")), listing, ident=f"ab-{cid}", lead=cat_badge(c, "md"))
+        # the short intro (the home page lists it too), then the page's own text: "about" in site.json (#76)
+        about = pk_about(title, pk_paras(c.get("intro")) + c.get("about", []), listing, ident=f"ab-{cid}", lead=cat_badge(c, "md"))
         grid = f'<div class="hm-grid">{"".join(h_card(g, base, q=True) for g in pool)}</div>' if pool else ""
         more = f'<section class="h-sec h-catsec">{h_title("More categories")}<div class="h-cats">{pk_cats(base, skip=cid)}</div></section>'
         body = pk_body(base, headcard + grid + more, active=cid, after=about, nav=SN_ASSETS, cls=" poki",
