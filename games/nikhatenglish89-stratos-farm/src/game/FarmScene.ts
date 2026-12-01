@@ -10,7 +10,7 @@ import { farm } from './controller';
 import { cropStage } from '../services/types';
 import { BuildingsLayer } from './BuildingsLayer';
 import { ObstaclesLayer } from './ObstaclesLayer';
-import { initAudio } from './audio';
+import { currentTrack, initAudio } from './audio';
 import { effectsOn } from './fx';
 import { watchFrameRate } from './perf';
 
@@ -638,6 +638,7 @@ export class FarmScene extends Phaser.Scene {
       /** The picture a ground tile and a crop show right now, for tests. */
       tileFrame: (gx: number, gy: number) => this.tiles.get(`${gx},${gy}`)?.frame.name ?? null,
       crop: (id: string) => { const c = this.plotSprites.get(id)?.crop; return c && c.visible ? { frame: c.frame.name, scale: c.scale, depth: c.depth } : null; },
+      music: () => currentTrack(),
       zoom: () => this.cameras.main.zoom,
       scroll: () => ({ x: this.cameras.main.scrollX, y: this.cameras.main.scrollY }),
       canvasSize: () => ({ w: this.scale.width, h: this.scale.height }),

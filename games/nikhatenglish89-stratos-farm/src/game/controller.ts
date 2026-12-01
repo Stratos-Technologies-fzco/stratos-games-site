@@ -6,7 +6,7 @@ import { bus } from './eventBus';
 import { farmLayout, fieldAtCell, obstacleList, worldConfig } from './layout';
 import { QUEST_BY_ID } from '../services/quests';
 import { offerCoins, track } from './stratos';
-import { playSfx, setMusicTrack } from './audio';
+import { playSfx, refreshMusic } from './audio';
 import type { SpeedKind } from '../services/types';
 
 const MESSAGES: Record<ErrorCode, string> = {
@@ -500,13 +500,13 @@ class FarmController {
     st.setScreen('game');
     st.setInfoPanel(null);
     track('level_start', { level: st.player.level });
-    setMusicTrack('music_farm_day');
+    refreshMusic();   // the farm tune (or the evening tune at night)
   }
 
   goHome() {
     const st = useFarm.getState();
     st.setInfoPanel(null); st.setScreen('home');
-    setMusicTrack('music_title');
+    refreshMusic();   // back on the title tune
   }
 
   /** Download the farm as a file: a backup the player keeps. */

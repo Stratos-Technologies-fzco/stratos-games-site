@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useFarm } from '../state/store';
 import { bus } from '../game/eventBus';
 import { farm } from '../game/controller';
+import { setAllSound } from '../game/audio';
 import { Icon } from './Icon';
 import { farmLayout } from '../game/layout';
 import { useClaimable } from './EconomyPanels';
@@ -133,9 +134,20 @@ export function Toast() {
   return <div className="toast" role="status" data-testid="toast">{toast.text}</div>;
 }
 
+/** Mute or unmute everything, any time, from the farm. */
+export function SoundButton() {
+  const on = useFarm((s) => s.prefs.music || s.prefs.sfx);
+  return (
+    <button className={`round-btn zoom-btn sound-btn ${on ? '' : 'off'}`} onClick={() => setAllSound(!on)} aria-pressed={on} aria-label={on ? 'Sound on: tap to mute' : 'Sound off: tap to turn on'} data-testid="sound-toggle">
+      <Icon name={on ? 'sound_on' : 'sound_off'} size={26} />
+    </button>
+  );
+}
+
 export function RecenterButton() {
   return (
     <>
+      <SoundButton />
       <button className="round-btn zoom-btn zoom-in" onClick={() => bus.emit('camera:zoom', { dir: 1 })} aria-label="Zoom in" data-testid="zoom-in">+</button>
       <button className="round-btn zoom-btn zoom-out" onClick={() => bus.emit('camera:zoom', { dir: -1 })} aria-label="Zoom out" data-testid="zoom-out">−</button>
     <button className="round-btn recenter" onClick={() => bus.emit('camera:reset')} aria-label="Recenter farm" data-testid="recenter">

@@ -311,7 +311,7 @@ test('expand land, build on it, move and remove a building, claim a quest', asyn
   expect(errors).toEqual([]);
 });
 
-test('home screen: logo, how to play, tips, about, sound off by default, Continue after progress', async ({ page }) => {
+test('home screen: logo, how to play, tips, about, sound on by default, Continue after progress', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -319,8 +319,8 @@ test('home screen: logo, how to play, tips, about, sound off by default, Continu
   await expect(page.getByTestId('home')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('.home img.logo')).toBeVisible();
   await expect(page.getByTestId('play')).toHaveText('Play'); // nothing to continue yet
-  await expect(page.getByTestId('home-music')).toHaveAttribute('aria-pressed', 'false'); // sound is off by default
-  await expect(page.getByTestId('home-sfx')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('home-music')).toHaveAttribute('aria-pressed', 'true'); // sound is on by default (it starts after the first tap)
+  await expect(page.getByTestId('home-sfx')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('home-tip')).toContainText('Tip:');
   await page.getByTestId('home-how').click();
   await expect(page.getByTestId('how-panel')).toContainText('Your first five steps');
@@ -344,9 +344,10 @@ test('home screen: logo, how to play, tips, about, sound off by default, Continu
   // settings: toggles and back to the home screen
   await page.getByTestId('settings').click();
   await expect(page.getByTestId('settings-panel')).toBeVisible();
+  await page.getByTestId('set-sfx').click();   // effects start on: the first tap turns them off
+  await expect(page.getByTestId('set-sfx')).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('set-sfx').click();
   await expect(page.getByTestId('set-sfx')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('set-sfx').click();
   await page.getByTestId('set-how').click();
   await expect(page.getByTestId('how-panel')).toBeVisible();
   await page.getByTestId('how-panel-close').click();
@@ -414,25 +415,26 @@ test('Stratos Coins: first-play and level events, balance chip, paid speed-up an
   await expect(page.getByTestId('hint-text-1')).toContainText('plant it in a field');
 });
 
-test('sound stays silent and undownloaded until the player turns it on, and the choice is remembered', async ({ page }) => {
+test('sound is silent and undownloaded until the first tap, and a mute choice is remembered', async ({ page }) => {
   const audio: string[] = [];
   page.on('request', (r) => { if (/\.(ogg|mp3)(\?|$)/.test(r.url())) audio.push(r.url()); });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/app.html?debug=1');
-  await page.getByTestId('play').click({ timeout: 30000 });
-  await page.getByTestId('top-bar').waitFor();
+  await page.getByTestId('play').waitFor({ timeout: 30000 });
   await page.waitForTimeout(1500);
-  expect(audio).toEqual([]); // nothing downloaded by default
+  expect(audio).toEqual([]); // nothing downloaded before the player has tapped
+  await page.getByTestId('play').click();
+  await page.getByTestId('top-bar').waitFor();
+  await expect.poll(() => audio.length, { timeout: 15000 }).toBeGreaterThan(5); // the files load after the first tap
+  expect(audio.some((u) => u.includes('music_farm_day') || u.includes('music_evening'))).toBe(true);
   await page.getByTestId('settings').click();
   await page.getByTestId('set-music').click();
-  await expect(page.getByTestId('set-music')).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => audio.length, { timeout: 15000 }).toBeGreaterThan(5); // the files load only now
-  expect(audio.some((u) => u.includes('music_farm_day'))).toBe(true);
+  await expect(page.getByTestId('set-music')).toHaveAttribute('aria-pressed', 'false'); // switched off here
   await page.reload();
   await page.getByTestId('home-music').waitFor({ timeout: 30000 });
-  await expect(page.getByTestId('home-music')).toHaveAttribute('aria-pressed', 'true'); // remembered
+  await expect(page.getByTestId('home-music')).toHaveAttribute('aria-pressed', 'false'); // remembered
   expect(errors).toEqual([]);
 });
 
