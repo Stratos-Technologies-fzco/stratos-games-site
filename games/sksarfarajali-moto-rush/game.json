@@ -17,7 +17,7 @@
     "Do the Daily Run every day to keep your streak going."
   ],
   "resume": {
-    "supported": false,
-    "why": "an endless run: a half-finished run is not worth resuming, progress and best score are already kept"
+    "native": true,
+    "how": "an unfinished endless or daily ride is saved with Stratos Resume and the game offers to continue it from the main menu; Lap Race restarts from the grid"
   }
 }
