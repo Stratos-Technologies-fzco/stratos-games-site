@@ -1,6 +1,6 @@
 {
  "site": "https://stratos.games",
- "count": 40,
+ "count": 41,
  "games": [
   {
    "slug": "saiqulmodi-ramana-nishana",
@@ -38,6 +38,19 @@
    "thumb": "games/sksarfarajali-stratos-blitz-arena/thumbnail.png",
    "added": "2026-11-24",
    "github": "sksarfarajali",
+   "kind": "family",
+   "soon": false
+  },
+  {
+   "slug": "saiqulmodi-snake-ladder",
+   "title": "Snake Ladder",
+   "maker": "Saiqul Modi",
+   "one_line": null,
+   "category": "arcade",
+   "url": "play/snake-ladder/",
+   "thumb": "games/saiqulmodi-snake-ladder/thumbnail.png",
+   "added": "2026-11-21",
+   "github": "saiqulmodi",
    "kind": "family",
    "soon": false
   },
