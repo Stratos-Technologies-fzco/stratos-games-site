@@ -1,14 +1,27 @@
 {
  "site": "https://stratos.games",
- "count": 39,
+ "count": 40,
  "games": [
   {
+   "slug": "saiqulmodi-ramana-nishana",
+   "title": "Ramana Nishana",
+   "maker": "Md. Saiqul Haque Modi",
+   "one_line": "A calm first-person target range in a golden temple courtyard: aim, steady your hands, fire in the gold and follow the bullet to the target.",
+   "category": "sports",
+   "url": "play/ramana-nishana/",
+   "thumb": "games/saiqulmodi-ramana-nishana/thumbnail.png",
+   "added": "2026-12-02",
+   "github": "saiqulmodi",
+   "kind": "family",
+   "soon": false
+  },
+  {
    "slug": "saiqulmodi-rama-bana",
-   "title": "RAMA_BANA 3D Archery",
+   "title": "Rama Bana",
    "maker": "Md. Saiqul Haque Modi",
    "one_line": "A 3D archery range with real arrow drop and wind: set your sights, draw to the gold sweet spot and clear five hits to move the target 25 m further back.",
    "category": "sports",
-   "url": "play/rama-bana-3d-archery/",
+   "url": "play/rama-bana/",
    "thumb": "games/saiqulmodi-rama-bana/thumbnail.png",
    "added": "2026-11-24",
    "github": "saiqulmodi",
