@@ -898,16 +898,48 @@ function lapMapBuild() {
 }
 function lapMapAt(frac) { var P = lap.mapPts, f = ((frac % 1) + 1) % 1 * P.length, i = Math.floor(f), t = f - i, a = P[i % P.length], b = P[(i + 1) % P.length]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
 function lapRivalZ(rv) { rv.z = (((START_Z + rv.d) % L) + L) % L; }
+/* the rivals are the real thing: each one is the same detailed rider and bike as yours, posed once and baked into one mesh (one draw call each) */
+var rivalMat = null;
+function lapBakeModel(m, helmCol) {
+  var inv = new THREE.Matrix4().copy(m.w.matrixWorld).invert(), tmp = new THREE.Matrix4(), pos = [], nor = [], col = [], hc = new THREE.Color(helmCol), c = new THREE.Color();
+  m.w.traverse(function (o) {
+    if (!o.isMesh || !o.geometry.attributes.normal) return;
+    for (var p = o; p && p !== m.w.parent; p = p.parent) if (!p.visible) return;
+    var mt = o.material; if (mt.transparent || mt.blending !== THREE.NormalBlending || (mt.map && mt !== RM.helm)) return;   /* no glows, no number plates */
+    var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    tmp.multiplyMatrices(m.w.matrix, tmp.copy(inv).multiply(o.matrixWorld)); g.applyMatrix4(tmp);
+    g.computeBoundingSphere(); if (g.boundingSphere.radius < 0.075) { g.dispose(); return; }   /* bolts, mirrors and other tiny parts: not visible at racing distance */
+    var pa = g.attributes.position, na = g.attributes.normal, ca = (g.attributes.color && mt.vertexColors) ? g.attributes.color : null, i; c.copy(mt === RM.helm ? hc : mt.color);
+    for (i = 0; i < pa.count; i++) {
+      pos.push(pa.getX(i), pa.getY(i), pa.getZ(i)); nor.push(na.getX(i), na.getY(i), na.getZ(i));
+      if (ca) col.push(ca.getX(i) * c.r * 1.2, ca.getY(i) * c.g * 1.2, ca.getZ(i) * c.b * 1.2); else col.push(c.r * 1.2, c.g * 1.2, c.b * 1.2);
+    }
+    g.dispose();
+  });
+  var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return G;
+}
+function lapDisposeRivals() { if (lap && lap.rm) lap.rm.forEach(function (r) { scene.remove(r.mesh); r.mesh.geometry.dispose(); }); if (lap) lap.rm = []; }
+function lapBuildRivals() {
+  lapDisposeRivals(); if (!rivalMat) rivalMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  var keepSel = save.sel, keepFl = riderFl, keepYaw = 0; riderFl = 0; save.sel = 0; lap.rm = [];   /* factory paint for the rivals */
+  lap.rivals.forEach(function (rv) {
+    applyRider(rv.ri); applyLook(rv.bike);
+    var m = models[rv.bike]; keepYaw = m.fg.rotation.y; m.fg.rotation.y = 0; poseRider(m, 0, 0.8, 0); m.w.updateWorldMatrix(true, true);
+    var mesh = new THREE.Mesh(lapBakeModel(m, RIDERS[rv.ri].helm.base), rivalMat); mesh.frustumCulled = false; mesh.visible = false; mesh.rotation.order = 'YXZ'; scene.add(mesh);
+    lap.rm.push({ mesh: mesh, sc: BIKES[rv.bike].look.sc }); m.fg.rotation.y = keepYaw;
+  });
+  save.sel = keepSel; riderFl = keepFl; applyRider(save.rider); applyLook(save.bike);   /* back to your own rider and bike */
+}
 function lapInit(ti) {
   var ids = [], i; for (i = 0; i < RIDERS.length; i++) if (i !== save.rider) ids.push(i);   /* the five riders you did not choose */
-  var slots = [0, 1, 2, 4, 5], rr = rng(LAP_SEEDS[ti] ^ 0x77);
-  lap = { on: true, phase: 'count', ti: ti, d: -700, countT: 3.0, cn: 4, t0: 0, lapT0: 0, secT0: 0, lapNo: 1, secNo: 0, laps: [], bestSec: [0, 0, 0], rivals: [], finT: 0, finAuto: 0, hudT: 0, chipT: 0, crashes: 0, res: null };
+  var slots = [0, 1, 2, 3, 5], rr = rng(LAP_SEEDS[ti] ^ 0x77), keepRm = lap.rm;
+  lap = { on: true, phase: 'count', ti: ti, d: -1400, countT: 3.0, cn: 4, t0: 0, lapT0: 0, secT0: 0, lapNo: 1, secNo: 0, laps: [], bestSec: [0, 0, 0], rivals: [], finT: 0, finAuto: 0, hudT: 0, chipT: 0, crashes: 0, res: null };
   for (i = 0; i < ids.length && i < 5; i++) {
-    var sl = slots[i], row = sl >> 1, col = (sl & 1) ? 0.5 : -0.5, rv = { ri: ids[i], pace: LAP_PACE[ti][i] + (rr() - 0.5) * 0.012, d: -row * 700, x: col, tx: col, v: 0, off: (rr() - 0.5) * 0.3, lapT: [], lastT: 0, fin: 0, ovT: 0, z: 0 };
+    var sl = slots[i], row = sl >> 1, col = (sl & 1) ? 0.5 : -0.5, rv = { ri: ids[i], bike: (rr() * 5) | 0, pace: LAP_PACE[ti][i] + (rr() - 0.5) * 0.012, d: -row * 700, x: col, tx: col, v: 0, off: (rr() - 0.5) * 0.3, lapT: [], lastT: 0, fin: 0, ovT: 0, z: 0 };
     lapRivalZ(rv); lap.rivals.push(rv);
   }
-  pos = (((START_Z - 700) % L) + L) % L; playerX = 0.5;   /* the player starts in the second row, right side */
-  document.body.classList.add('lapmode'); lapMapBuild();
+  pos = (((START_Z - 1400) % L) + L) % L; playerX = -0.5;   /* the player starts in the last row, left side */
+  document.body.classList.add('lapmode'); lapMapBuild(); lapBuildRivals();
 }
 function lapOrder() {
   var a = [{ you: true, d: lap.d, fin: lap.finT, name: 'YOU · ' + (BIKES[save.bike] ? BIKES[save.bike].n : ''), v: speed }];
@@ -1040,7 +1072,7 @@ function placeCar(c, minA, maxA) {
 
 var runSeed = 0;
 function resetRun(m, trk, seedOv) {
-  mode = m; var seed; runTrack = ((m === 'free' || m === 'lap') && trk >= 0) ? trk : -1; lap = { on: false, phase: 'none', rivals: [], laps: [] }; document.body.classList.remove('lapmode');
+  mode = m; var seed; runTrack = ((m === 'free' || m === 'lap') && trk >= 0) ? trk : -1; lapDisposeRivals(); lap = { on: false, phase: 'none', rivals: [], laps: [], rm: [] }; document.body.classList.remove('lapmode');
   if (m === 'daily') seed = strSeed(todayStr()); else if (m === 'demo') seed = 2024; else seed = (Math.random() * 1e9) | 0;
   if (seedOv != null && m !== 'daily' && m !== 'demo') seed = seedOv;   /* resuming a run: the same track */
   runSeed = seed;
@@ -2413,21 +2445,19 @@ function render(dt) {
     var wantAdd = full2 ? THREE.AdditiveBlending : THREE.NormalBlending; if (padMat.blending !== wantAdd) { padMat.blending = wantAdd; padMat.needsUpdate = true; }
     padMat.opacity = 0.75 + 0.25 * Math.sin(time * 6);
     var nr = 0, rc = new THREE.Color();
-    if (lap.on && state !== 'menu') {
-      var rj, rv2, rd, rk, rl0, rf, rcx, rcz, rth, rlt, rcv;
-      dummy.rotation.order = 'YXZ';
+    if (lap.on && lap.rm && state !== 'menu') {
+      var rj, rv2, rd, rk, rl0, rf, rcx, rcz, rth, rlt, rcv, rmx, rrx;
       for (rj = 0; rj < lap.rivals.length; rj++) {
-        rv2 = lap.rivals[rj]; rd = wrapS(rv2.z - pos) * M; rk = (rd + frac) / SEGM + 4;
-        if (rk >= 0 && rk < nseg - 1) {
-          rl0 = Math.floor(rk); rf = rk - rl0; rcx = lerp(Px[rl0], Px[rl0 + 1], rf); rcz = lerp(Pz[rl0], Pz[rl0 + 1], rf); rth = lerp(Th[rl0], Th[rl0 + 1], rf); rlt = rv2.x * ROADM; rcv = segs[segIdx(rv2.z)].curve;
-          dummy.position.set(rcx + rlt * Math.cos(rth), 0, -(rcz - rlt * Math.sin(rth))); dummy.rotation.set(0, -rth, -clamp(rcv * 0.22 + (rv2.tx - rv2.x) * 0.5, -0.55, 0.55)); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
-          rivalMesh.setMatrixAt(nr, dummy.matrix); rivalMesh.setColorAt(nr, rc.set(RIDERS[rv2.ri].suit)); nr++;
+        rv2 = lap.rivals[rj]; rmx = lap.rm[rj]; if (!rmx) continue; rd = wrapS(rv2.z - pos) * M; rk = (rd + frac) / SEGM + 4; rmx.mesh.visible = false;
+        if (rk >= 0 && rk < nseg - 1 && rd > -4.5) {
+          rl0 = Math.floor(rk); rf = rk - rl0; rcx = lerp(Px[rl0], Px[rl0 + 1], rf); rcz = lerp(Pz[rl0], Pz[rl0 + 1], rf); rth = lerp(Th[rl0], Th[rl0 + 1], rf); rlt = rv2.x * ROADM; rcv = segs[segIdx(rv2.z)].curve; rrx = -clamp(rcv * 0.22 + (rv2.tx - rv2.x) * 0.5, -0.55, 0.55);
+          if (rd < 40) { rmx.mesh.position.set(rcx + rlt * Math.cos(rth), 0, -(rcz - rlt * Math.sin(rth))); rmx.mesh.rotation.set(0, -rth, rrx); rmx.mesh.scale.set(rmx.sc, rmx.sc, rmx.sc); rmx.mesh.visible = true; }   /* close: the real rider and bike */
+          else { dummy.rotation.order = 'YXZ'; dummy.position.set(rcx + rlt * Math.cos(rth), 0, -(rcz - rlt * Math.sin(rth))); dummy.rotation.set(0, -rth, rrx); dummy.scale.set(rmx.sc, rmx.sc, rmx.sc); dummy.updateMatrix(); dummy.rotation.order = 'XYZ'; rivalMesh.setMatrixAt(nr, dummy.matrix); rivalMesh.setColorAt(nr, rc.set(RIDERS[rv2.ri].suit)); nr++; }   /* far away: a cheap look-alike in the same colours */
         }
       }
-      dummy.rotation.order = 'XYZ';
       var gd = wrapS(START_Z - pos), gk2 = (gd * M + frac) / SEGM + 4;
       if (gk2 >= 0 && gk2 < nseg - 1 && gd < DRAW * SEG - 400) { var gl0 = Math.floor(gk2), gf = gk2 - gl0; gantryG.position.set(lerp(Px[gl0], Px[gl0 + 1], gf), 0, -lerp(Pz[gl0], Pz[gl0 + 1], gf)); gantryG.rotation.y = -lerp(Th[gl0], Th[gl0 + 1], gf); gantryG.visible = true; } else gantryG.visible = false;
-    } else gantryG.visible = false;
+    } else { gantryG.visible = false; if (lap.rm) lap.rm.forEach(function (r) { r.mesh.visible = false; }); }
     rivalMesh.count = nr; rivalMesh.visible = nr > 0; rivalMesh.instanceMatrix.needsUpdate = true; if (rivalMesh.instanceColor) rivalMesh.instanceColor.needsUpdate = true;
     coinMesh.count = nc; coinMesh.visible = nc > 0; coinMesh.instanceMatrix.needsUpdate = true;
     fxRingMesh.visible = ringT >= 0 && state === 'play';
