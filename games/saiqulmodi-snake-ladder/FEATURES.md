@@ -31,7 +31,7 @@
 - **Catch:** if the head reaches the frog during its move, the frog **drops 10 squares** (−25 points per square). Its move stops and the dice passes on.
 - Each catch makes that team's snake **3 pieces longer** (it starts at 22 and can reach up to 46).
 - The snake takes its team's colour (a red or blue rainbow).
-- **More snakes with more points:** for every **500 points** the moving frog's team has, the hunting team gets **1 more live snake** (500 = 2, 1000 = 3 …, at most **5**). Extra snakes start a few squares behind and ahead of the frog. A new one shows **🔴🐍 ➕1 ➜ 🔴🐍×N**, even in the middle of a move.
+- **More snakes with more points:** for every **500 points** the moving frog's team has, the hunting team gets **1 more live snake** (500 = 2, 1000 = 3 …, at most **5**). Extra snakes start a few squares behind and ahead of the frog. A new one shows **"🔴🐍 Red got a new live snake! 🐍×N"**, even in the middle of a move.
 - **Steering several snakes:** one is steered at a time (a pulsing ring around its head). **Q** or the **🐍⇄** button switches to the next one. Any of them catches the frog.
 - The 500 and the 5 are `LIVE_SNAKE_EVERY` and `LIVE_SNAKE_MAX` at the top of the script.
 
@@ -61,6 +61,23 @@
 - Landing on a star **or hopping over it** during a dice move pays **value × 100** (⭐1 = +100 … ⭐6 = +600).
 - **🔗 Chain:** two or more stars in one move pay +25% extra for each further star.
 - A collected star bursts, and a new one appears somewhere else, so there are always 8.
+
+## 7b. 🪷 Shield lily pads
+- **3 lily pads** sit on free squares (no snake, ladder, star or frog).
+- **Landing** on one gives that frog **1 🛡 shield** (max 1), shown as a **glowing green ring** around the frog.
+- The shield **blocks the next snake hit**: an idle snake head, a live snake or the boss snake. Then the pad that gave it moves to a new free square.
+- `SHIELD_PAD_COUNT` and `SHIELD_MAX` at the top of the script.
+
+## 7c. 🟣⭐ Swap star
+- **Every 8 turns** a purple ⇄ star appears on a free square and stays **3 turns** (dots under it count down).
+- Landing on it **or hopping over it** swaps the two frogs' squares when the move lands, with a **Swap!** message. Scores and shields stay with each frog.
+- `SWAP_STAR_EVERY` and `SWAP_STAR_TURNS` at the top of the script.
+
+## 7d. 👑🐍 Boss snake
+- Lives on **squares 90 to 99** (tinted red), drawn like the idle snakes but bigger, with a crown and a red ring.
+- **Moves 1 to 2 squares by itself every turn**, back and forth.
+- If it lands on a frog, or a frog lands on it, that frog goes to **square 70** (−25 points per square). A 🛡 shield blocks it.
+- `BOSS_MIN`, `BOSS_MAX`, `BOSS_SEND_TO`, `BOSS_STEP_MIN`, `BOSS_STEP_MAX` at the top of the script.
 
 ## 8. Endless hundreds
 - Reaching **100 pays +1000** and fireworks. The frog then hops on to **101** (square 1 of the next hundred).
@@ -133,4 +150,5 @@
 | 22 Nov 2026 | `21f5d87` | Ladders short (10-20 squares) and faint thin lines; idle snake heads bigger, outlined and on the square centre with a faded body; new cover and clip |
 | 23 Nov 2026 | `a7b37f5` | 9 idle snakes instead of 7 (`IDLE_SNAKE_COUNT`); a moving snake never lands on a star |
 | 23 Nov 2026 | `a678262` | Extra live snakes: +1 per 500 points of the moving frog's team, max 5; Q / 🐍⇄ switches the steered snake |
-| 23 Nov 2026 | (this commit) | 🌐 Online on two phones with a 4-digit room code (PeerJS, no account); no coins and no save online; page text updated (9 snakes, extra snakes, online) |
+| 23 Nov 2026 | `f0bbcbb` | 🌐 Online on two phones with a 4-digit room code (PeerJS, no account); no coins and no save online; page text updated (9 snakes, extra snakes, online) |
+| 24 Nov 2026 | (published 2 Dec) | 🪷 shield lily pads, 🟣⭐ swap star, 👑🐍 boss snake (90-99 ➜ 70); "Red/Blue got a new live snake!" message; stars never on a snake square; `ONLINE-PLAN.md` (PeerJS vs Firebase vs Supabase) |

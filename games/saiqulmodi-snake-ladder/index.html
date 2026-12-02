@@ -379,6 +379,24 @@
   const LIVE_SNAKE_EVERY = 500;
   const LIVE_SNAKE_MAX = 5;
 
+  // 🪷 Shield lily pads: landing on one gives that frog 1 shield (never more than SHIELD_MAX). The shield blocks the
+  // next snake hit (idle snake head, live snake or the boss snake); then the pad that gave it moves to a new free square.
+  const SHIELD_PAD_COUNT = 3;
+  const SHIELD_MAX = 1;
+
+  // 🟣⭐ Swap star: one appears every SWAP_STAR_EVERY turns and stays for SWAP_STAR_TURNS turns.
+  // Landing on it or hopping over it swaps the two frogs' squares.
+  const SWAP_STAR_EVERY = 8;
+  const SWAP_STAR_TURNS = 3;
+
+  // 👑🐍 Boss snake: lives on squares BOSS_MIN … BOSS_MAX and moves BOSS_STEP_MIN … BOSS_STEP_MAX squares by itself
+  // every turn. A frog it meets (it lands on the frog, or the frog lands on it) goes to square BOSS_SEND_TO. A shield blocks it.
+  const BOSS_MIN = 90;
+  const BOSS_MAX = 99;
+  const BOSS_SEND_TO = 70;
+  const BOSS_STEP_MIN = 1;
+  const BOSS_STEP_MAX = 2;
+
   // 🌐 Online play (two phones): null = same-screen game. Otherwise { role: 'host' | 'guest', me: 0 (🔴 host) | 1 (🔵 guest), conn … }.
   // The host's phone runs the whole game and sends the board ~20 times a second; the guest only sends its taps and steering.
   let net = null;
@@ -544,8 +562,8 @@
 
   // Two teams: red frog (player 1) and blue frog (player 2)
   const TEAMS = [
-    { icon: '🔴', hue: 0, color: '#ef4444', light: '#fca5a5', tint: 'rgba(239, 68, 68, 0.26)' },
-    { icon: '🔵', hue: 215, color: '#3b82f6', light: '#93c5fd', tint: 'rgba(59, 130, 246, 0.26)' }
+    { icon: '🔴', name: 'Red', hue: 0, color: '#ef4444', light: '#fca5a5', tint: 'rgba(239, 68, 68, 0.26)' },
+    { icon: '🔵', name: 'Blue', hue: 215, color: '#3b82f6', light: '#93c5fd', tint: 'rgba(59, 130, 246, 0.26)' }
   ];
 
   const SCORE_KEY = 'stratos_snake_ladder_top5_v2';
@@ -600,12 +618,16 @@
     storeTurn();
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        frogs: frogs.map((f) => ({ tile: f.tile, lap: f.lap, score: f.score, flute: f.flute })),
+        frogs: frogs.map((f) => ({ tile: f.tile, lap: f.lap, score: f.score, flute: f.flute, shield: f.shield || 0, shieldPad: f.shieldPad })),
         runId,
         boardSeed,
         turn: turnEndPending ? 1 - turn : turn,   // a finished move means the dice already belongs to the other frog
         lastDice,
-        stars: stars.map((s) => ({ tile: s.tile, value: s.value, hue: s.hue }))
+        stars: stars.map((s) => ({ tile: s.tile, value: s.value, hue: s.hue })),
+        pads: pads.map((p) => ({ id: p.id, tile: p.tile })),
+        swapStar: swapStar ? { tile: swapStar.tile, left: swapStar.left } : null,
+        boss: { tile: boss.tile, dir: boss.dir },
+        turnCount
       }));
     } catch {}
   }
@@ -763,7 +785,8 @@
       hopTimer: 0, hopCooldown: 0,
       anim: null, animQueue: [],
       tailHistory: [],
-      tile: 1, lap: 0, score: 0, flute: 0   // tile 1..100 inside the current hundred; lap = hundreds finished
+      tile: 1, lap: 0, score: 0, flute: 0,  // tile 1..100 inside the current hundred; lap = hundreds finished
+      shield: 0, shieldPad: -1              // 🛡 from a lily pad (and which pad gave it)
     };
   }
   // the number the players see: 1 … 100, then 101 … 200, and on
@@ -809,6 +832,7 @@
     paintTurnUi();
     diceSubEl.textContent = `${T.icon}🐸 🎲🎲  ·  ${TEAMS[1 - turn].icon}🐍`;
     showToast(`${T.icon}🐸 🎲   ${TEAMS[1 - turn].icon}🐍 ➜ ${T.icon}🐸`);
+    turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
     spawnHunterBehind();
     coach('turns', '🔴🐸🎲 + 🔵🐍  ➜  🔵🐸🎲 + 🔴🐍');
     saveActiveRun();
@@ -899,13 +923,14 @@
     announceNewHunters();
     paintSwapButtons();
   }
-  // "🔴🐍 ➕1 ➜ 🐍×3": shown once each time a team gets a new live snake
+  // "Red got a new live snake! 🐍×3": shown once each time a team gets a new live snake
   function announceNewHunters() {
     const owner = snakeOwner();
     const n = hunters.length;
     if (n > huntersShown[owner]) {
       const T = TEAMS[owner];
-      showToast(`${T.icon}🐍 ➕${n - huntersShown[owner]}  ➜  ${T.icon}🐍×${n}`);
+      const more = n - huntersShown[owner];
+      showToast(more > 1 ? `${T.icon}🐍 ${T.name} got ${more} new live snakes!  🐍×${n}` : `${T.icon}🐍 ${T.name} got a new live snake!  🐍×${n}`);
       const h = hunters[n - 1];
       addPopup(h.x, h.y - 14, `${T.icon}🐍 ➕`, T.light);
       sfxLadderBoost();
@@ -948,6 +973,177 @@
   const mobileSwap = document.getElementById('mobile-swap');
 
   let stars = [];   // ⭐ 1-6 bonus stars: { tile, value, hue }
+  let pads = [];    // 🪷 shield lily pads: { id, tile, born }
+  let swapStar = null;   // 🟣⭐ { tile, left (turns still to show), born } or null
+  let turnCount = 0;     // turns played, for the swap star
+  let swapPending = false;   // the moving frog passed the swap star: swap when its move lands
+  const boss = { tile: BOSS_MAX, dir: -1, x: undefined, y: undefined };   // 👑🐍
+
+  // squares an idle snake or a ladder uses (head, tail, foot and top)
+  function featureTiles() {
+    const s = new Set();
+    for (const [b, t] of Object.entries(BOARD_LADDERS)) { s.add(Number(b)); s.add(Number(t)); }
+    for (const [h, t] of Object.entries(STATIONARY_SNAKES)) { s.add(Number(h)); s.add(Number(t)); }
+    return s;
+  }
+  // a free square: no snake, ladder, star, lily pad, swap star, boss or frog, and never 1 or 100
+  function freeTile() {
+    const busy = featureTiles();
+    for (const t of [1, 100, boss.tile, ...frogTiles(), ...stars.map((x) => x.tile), ...pads.map((p) => p.tile)]) busy.add(t);
+    if (swapStar) busy.add(swapStar.tile);
+    for (let tries = 0; tries < 300; tries++) {
+      const t = 2 + Math.floor(Math.random() * 98);   // 2..99
+      if (!busy.has(t)) return t;
+    }
+    for (let t = 2; t < 100; t++) if (!busy.has(t)) return t;
+    return 0;
+  }
+  function placePads() {
+    pads = [];
+    for (let i = 0; i < SHIELD_PAD_COUNT; i++) {
+      const tile = freeTile();
+      if (tile) pads.push({ id: i, tile, born: timeElapsed });
+    }
+  }
+  function movePad(id) {
+    const p = pads.find((x) => x.id === id);
+    if (!p) return;
+    const old = p.tile;
+    p.tile = 0;   // so freeTile can pick any other free square
+    const t = freeTile();
+    p.tile = t || old;
+    p.born = timeElapsed;
+    const a = getTileCenter(old), b = getTileCenter(p.tile);
+    spawnBurst(a.x, a.y, '#86efac', 8);
+    spawnBurst(b.x, b.y, '#86efac', 10);
+  }
+  // after a new board (new hundred, Continue): stars, pads and the swap star never share a square with a snake or ladder
+  function tidyItems() {
+    const feat = featureTiles();
+    const bad = (t) => feat.has(t) || t <= 1 || t >= 100;
+    const snakeSq = new Set();
+    for (const [h, t] of Object.entries(STATIONARY_SNAKES)) { snakeSq.add(Number(h)); snakeSq.add(Number(t)); }
+    for (const s of stars) if (snakeSq.has(s.tile)) { const old = s.tile; s.tile = 0; s.tile = freeTile() || old; }
+    for (const p of pads) if (bad(p.tile) || p.tile === boss.tile) { const old = p.tile; p.tile = 0; p.tile = freeTile() || old; }
+    if (swapStar && bad(swapStar.tile)) { const old = swapStar.tile; swapStar.tile = 0; swapStar.tile = freeTile() || old; }
+  }
+
+  // 🛡 a frog's shield takes a snake hit: no slide, the shield is gone and the pad that gave it moves on
+  function useShield(i, what) {
+    const f = frogs[i];
+    if (!f.shield) return false;
+    f.shield = 0;
+    const padId = f.shieldPad;
+    f.shieldPad = -1;
+    spawnBurst(f.x, f.y, '#86efac', 22);
+    addPopup(f.x, f.y - 14, `🛡 ${what} ❌`, '#bbf7d0');
+    showToast(`${TEAMS[i].icon}🐸 🛡  ${what} ❌`);
+    [659.25, 880].forEach((n, k) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.08), k * 90));
+    haptic([15, 20]);
+    movePad(padId);
+    return true;
+  }
+  // landing on a lily pad: 1 shield (max SHIELD_MAX)
+  function pickUpPad(i) {
+    const f = frogs[i];
+    const p = pads.find((x) => x.tile === boardTile);
+    if (!p || (f.shield || 0) >= SHIELD_MAX) return;
+    f.shield = Math.min(SHIELD_MAX, (f.shield || 0) + 1);
+    f.shieldPad = p.id;
+    const pos = getTileCenter(p.tile);
+    spawnBurst(pos.x, pos.y, '#86efac', 16);
+    addPopup(pos.x, pos.y - 14, '🪷 🛡 +1', '#bbf7d0');
+    showToast(`${TEAMS[i].icon}🐸 🪷 ➜ 🛡`);
+    [523.25, 783.99].forEach((n, k) => setTimeout(() => playTone(n, 0.16, 'sine', 0.08), k * 100));
+    coach('shield', '🪷 = 🛡   🐍💥 ❌');
+  }
+
+  // 👑🐍 the boss meets frog i: it goes to square BOSS_SEND_TO (−25 points per square), unless a shield blocks it
+  function bossHitFrog(i) {
+    storeTurn();
+    const f = frogs[i];
+    if (f.tile <= BOSS_SEND_TO) return;
+    if (useShield(i, '👑🐍')) { loadTurn(turn); return; }
+    const from = f.tile;
+    const down = from - BOSS_SEND_TO;
+    const penalty = Math.min(f.score, down * 25);
+    f.tile = BOSS_SEND_TO;
+    f.score -= penalty;
+    loadTurn(turn);
+    const a = frogSpot(from, i), b = frogSpot(BOSS_SEND_TO, i);
+    animateFrogTo(b.x, b.y, 0.7, { x: (a.x + b.x) / 2 + getTileCellRect(1).w * 1.5, y: (a.y + b.y) / 2 }, f);
+    sfxSnakeSlide();
+    triggerShake(0.22, 3.5);
+    spawnBurst(a.x, a.y, '#f87171', 22);
+    addPopup(b.x, b.y - 12, `👑🐍 ⬇${down}  -${penalty}`, '#fca5a5');
+    showToast(`👑🐍💥${TEAMS[i].icon}🐸 ${f.lap * 100 + from} ➜ ${f.lap * 100 + BOSS_SEND_TO}  ⭐ -${penalty}`);
+    coach('boss', `👑🐍 ${BOSS_MIN}…${BOSS_MAX} ➜ ${BOSS_SEND_TO}   🛡 ❌`);
+  }
+  // every turn the boss slides 1-2 squares along 90 … 99, turning round at the ends
+  function moveBoss() {
+    const step = BOSS_STEP_MIN + Math.floor(Math.random() * (BOSS_STEP_MAX - BOSS_STEP_MIN + 1));
+    if (Math.random() < 0.25) boss.dir = -boss.dir;   // now and then it turns round by itself
+    let t = boss.tile + boss.dir * step;
+    if (t > BOSS_MAX) { t = BOSS_MAX - (t - BOSS_MAX); boss.dir = -1; }
+    if (t < BOSS_MIN) { t = BOSS_MIN + (BOSS_MIN - t); boss.dir = 1; }
+    boss.tile = Math.max(BOSS_MIN, Math.min(BOSS_MAX, t));
+    playTone(150, 0.25, 'sine', 0.05, 110);
+    frogTiles().forEach((tile, i) => { if (tile === boss.tile) bossHitFrog(i); });
+  }
+  function resetBoss() {
+    boss.tile = BOSS_MIN + Math.floor(Math.random() * (BOSS_MAX - BOSS_MIN + 1));
+    boss.dir = Math.random() < 0.5 ? -1 : 1;
+    boss.x = undefined; boss.y = undefined;
+  }
+  // the boss glides from square to square on screen
+  function updateBossVis(dt) {
+    const c = getTileCenter(boss.tile);
+    if (boss.x === undefined) { boss.x = c.x; boss.y = c.y; return; }
+    const k = Math.min(1, dt * 5);
+    boss.x += (c.x - boss.x) * k; boss.y += (c.y - boss.y) * k;
+  }
+
+  // 🟣⭐ swap the two frogs' squares (scores and shields stay with each frog)
+  function doSwap() {
+    swapPending = false;
+    storeTurn();
+    const [a, b] = frogs;
+    [a.tile, b.tile] = [b.tile, a.tile];
+    [a.lap, b.lap] = [b.lap, a.lap];
+    loadTurn(turn);
+    frogs.forEach((f, i) => {
+      const to = frogSpot(f.tile, i);
+      animateFrogTo(to.x, to.y, 0.7, { x: (f.x + to.x) / 2, y: Math.min(f.y, to.y) - getTileCellRect(1).h * 1.5 }, f);
+      spawnBurst(to.x, to.y, '#c084fc', 16);
+    });
+    [523.25, 392, 659.25].forEach((n, k) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.08), k * 90));
+    haptic([15, 25]);
+    showToast(`🟣⭐ 🔴🐸 ⇄ 🔵🐸  Swap!  🔴 ${frogAt(a)} · 🔵 ${frogAt(b)}`);
+    coach('swap', '🟣⭐ = 🔴🐸 ⇄ 🔵🐸');
+  }
+  // at each change of turn: the boss moves, the swap star counts down, and every SWAP_STAR_EVERY turns a new one appears
+  function turnEvents() {
+    turnCount++;
+    if (swapStar) {
+      swapStar.left--;
+      if (swapStar.left <= 0) {
+        const p = getTileCenter(swapStar.tile);
+        spawnBurst(p.x, p.y, '#a855f7', 10);
+        swapStar = null;
+      }
+    }
+    if (!swapStar && turnCount % SWAP_STAR_EVERY === 0) {
+      const tile = freeTile();
+      if (tile) {
+        swapStar = { tile, left: SWAP_STAR_TURNS, born: timeElapsed };
+        const p = getTileCenter(tile);
+        spawnBurst(p.x, p.y, '#c084fc', 16);
+        addPopup(p.x, p.y - 14, '🟣⭐ ⇄', '#e9d5ff');
+        coach('swapstar', '🟣⭐ = 🔴🐸 ⇄ 🔵🐸');
+      }
+    }
+    moveBoss();
+  }
   let particles = [];
   let floatingPopups = [];
   gameObjectsReady = true;
@@ -1078,6 +1274,7 @@
       f.x = pos.x; f.y = pos.y;
       f.tailHistory = f.tailHistory.map(() => ({ x: pos.x, y: pos.y }));
     });
+    boss.x = undefined; boss.y = undefined;   // the boss snaps to its square at the new size
     for (const h of hunters) {
       const sx = Math.max(BOARD.left + 20, Math.min(BOARD.right - 20, h.x));
       const sy = Math.max(BOARD.top + 20, Math.min(BOARD.bottom - 20, h.y));
@@ -1117,6 +1314,7 @@
       [783.99, 659.25, 523.25].forEach((n, k) => setTimeout(() => playTone(n, 0.2, 'sine', 0.08), k * 120));
       return true;
     }
+    if (STATIONARY_SNAKES[tileNum] && useShield(turn, '🐍')) return true;   // 🛡 blocks the idle snake
     if (STATIONARY_SNAKES[tileNum]) {
       const tailTile = Math.max(1, STATIONARY_SNAKES[tileNum]);
       // Score drops by how far the frog slid: 25 points per tile lost (same value a dice step earns per tile)
@@ -1150,7 +1348,8 @@
     const oldBase = bases[Math.floor(Math.random() * bases.length)];
     const oldTop = BOARD_LADDERS[oldBase];
     const len = oldTop - oldBase;
-    const used = new Set([1, 100, ...frogTiles()]);
+    const used = new Set([1, 100, ...frogTiles(), ...pads.map((p) => p.tile)]);   // lily pads keep their squares free
+    if (swapStar) used.add(swapStar.tile);
     for (const [b, t] of Object.entries(BOARD_LADDERS)) {
       if (Number(b) !== oldBase) { used.add(Number(b)); used.add(t); }
     }
@@ -1179,7 +1378,8 @@
     if (!heads.length) return;
     const oldHead = heads[Math.floor(Math.random() * heads.length)];
     const drop = oldHead - STATIONARY_SNAKES[oldHead];
-    const used = new Set([1, 100, ...frogTiles(), ...stars.map((s) => s.tile)]);   // never onto a star
+    const used = new Set([1, 100, ...frogTiles(), ...stars.map((s) => s.tile), ...pads.map((p) => p.tile)]);   // never onto a star or lily pad
+    if (swapStar) used.add(swapStar.tile);
     for (const [b, t] of Object.entries(BOARD_LADDERS)) { used.add(Number(b)); used.add(t); }
     for (const [h, t] of Object.entries(STATIONARY_SNAKES)) {
       if (Number(h) !== oldHead) { used.add(Number(h)); used.add(t); }
@@ -1235,6 +1435,12 @@
     playTone(500 + boardTile * 4, 0.05, 'sine', 0.05);
     addPopup(pos.x, pos.y - 8, `${player.lap * 100 + boardTile}`, TEAMS[turn].light);
     collectStarAt(boardTile);   // ⭐ landed on or hopped over
+    if (swapStar && swapStar.tile === boardTile) {   // 🟣⭐ landed on or hopped over: swap when the move lands
+      spawnBurst(pos.x, pos.y, '#c084fc', 18);
+      addPopup(pos.x, pos.y - 14, '🟣⭐ ⇄', '#e9d5ff');
+      swapStar = null;
+      swapPending = true;
+    }
 
     if (stepQueue === 0 || boardTile >= 100) {
       stepQueue = 0;
@@ -1243,6 +1449,9 @@
         score += 1000;
         reachHundred();
       }
+      pickUpPad(turn);                                   // 🪷 landing on a lily pad gives a shield
+      if (boardTile === boss.tile) bossHitFrog(turn);    // 👑🐍 landing on the boss
+      if (swapPending) doSwap();
       turnEndPending = true;   // the dice passes to the other frog once this move has landed
       saveActiveRun();
     }
@@ -1407,14 +1616,18 @@
     storeTurn();
     stepQueue = 0;
     turnEndPending = false;
-    for (const f of frogs) { f.tile = 1; f.lap = 0; f.anim = null; f.animQueue = []; }
+    for (const f of frogs) { f.tile = 1; f.lap = 0; f.anim = null; f.animQueue = []; f.shield = 0; f.shieldPad = -1; }
     loadTurn(0);   // red rolls first; scores stay in the frogs
     boardSeed = (Math.random() * 1e9) >>> 0;
+    swapStar = null; swapPending = false; turnCount = 0;
+    pads = [];
+    resetBoss();
     newHundredBoard(0);
     teamSnakeLen[0] = 22; teamSnakeLen[1] = 22;
     chainCount = 0; chainTimer = 0;
     stars = [];
     while (stars.length < STAR_COUNT) spawnStar();
+    placePads();
     frogs.forEach((f, i) => {
       const pos = frogSpot(1, i);
       animateFrogTo(pos.x, pos.y, 0.6, { x: (f.x + pos.x) / 2, y: Math.min(f.y, pos.y) - getTileCellRect(1).h * 2 }, f);
@@ -1471,7 +1684,9 @@
   // a star during its dice move scores value x 100 (more stars in one move = 🔗 chain bonus); a new star appears.
   const STAR_COUNT = 8;
   function spawnStar() {
-    const busy = new Set([1, 100, ...frogTiles(), ...stars.map((s) => s.tile)]);
+    const busy = new Set([1, 100, ...frogTiles(), ...stars.map((s) => s.tile), ...pads.map((p) => p.tile)]);
+    for (const [h, t] of Object.entries(STATIONARY_SNAKES)) { busy.add(Number(h)); busy.add(Number(t)); }   // never on a snake
+    if (swapStar) busy.add(swapStar.tile);
     for (let tries = 0; tries < 200; tries++) {
       const tile = 2 + Math.floor(Math.random() * 98);   // 2..99
       if (busy.has(tile)) continue;
@@ -1512,6 +1727,8 @@
       f.lap = s && s.lap > 0 ? Math.floor(s.lap) : 0;
       f.score = s ? s.score : 0;
       f.flute = s && s.flute ? 1 : 0;
+      f.shield = s && s.shield ? 1 : 0;
+      f.shieldPad = s && f.shield && Number.isFinite(s.shieldPad) ? s.shieldPad : -1;
     });
     runId = saved && saved.runId ? saved.runId : Date.now().toString(36);
     // the board belongs to the furthest hundred either frog has reached
@@ -1537,7 +1754,21 @@
       ? saved.stars.filter((s) => s && s.tile > 1 && s.tile < 100 && s.value >= 1 && s.value <= 6)
         .map((s) => ({ tile: s.tile, value: s.value, hue: s.hue || 0, born: -1 }))
       : [];
+    // 👑🐍 boss, 🟣⭐ swap star and 🪷 lily pads: the saved ones come back on Continue
+    resetBoss();
+    if (saved && saved.boss && saved.boss.tile >= BOSS_MIN && saved.boss.tile <= BOSS_MAX) {
+      boss.tile = saved.boss.tile; boss.dir = saved.boss.dir === 1 ? 1 : -1;
+    }
+    turnCount = saved && Number.isFinite(saved.turnCount) ? saved.turnCount : 0;
+    swapPending = false;
+    swapStar = saved && saved.swapStar && saved.swapStar.tile > 1 && saved.swapStar.tile < 100 && saved.swapStar.left > 0
+      ? { tile: saved.swapStar.tile, left: saved.swapStar.left, born: -1 } : null;
+    pads = saved && Array.isArray(saved.pads)
+      ? saved.pads.filter((p) => p && p.tile > 1 && p.tile < 100).slice(0, SHIELD_PAD_COUNT).map((p, i) => ({ id: i, tile: p.tile, born: -1 }))
+      : [];
     while (stars.length < STAR_COUNT) spawnStar();
+    while (pads.length < SHIELD_PAD_COUNT) { const t = freeTile(); if (!t) break; pads.push({ id: pads.length, tile: t, born: timeElapsed }); }
+    tidyItems();
 
     layoutBoard();
     frogs.forEach((f, i) => {
@@ -1619,6 +1850,7 @@
     for (const b of LADDER_BASES) LADDER_RISE[b] = 0;
     snakeMoveTimer = SNAKE_MOVE_EVERY;
     ladderMoveTimer = LADDER_MOVE_EVERY;
+    tidyItems();   // stars, lily pads and the swap star move off the new snakes and ladders
   }
 
   function updateHud() {
@@ -1685,6 +1917,7 @@
       SNAKE_RISE[h] = Math.min(1, SNAKE_RISE[h] + dt / 0.6);
       if (SNAKE_RISE[h] >= 1) delete SNAKE_RISE[h];
     }
+    updateBossVis(dt);
 
     // weak phone check: average frame over ~3 s of play
     if (!lowFx) {
@@ -1789,7 +2022,10 @@
     // (10 tiles, -25 points per tile), its move stops, the snake grows by 3 and the dice passes on.
     const catchR = Math.max(10, Math.min(getTileCellRect(1).w, getTileCellRect(1).h) * 0.3);
     const catcher = hunters.find((h) => h.segments.length && Math.hypot(player.x - h.x, player.y - h.y) < catchR);
-    if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher) {
+    if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher && player.shield) {
+      useShield(turn, `${TEAMS[snakeOwner()].icon}🐍`);   // 🛡 blocks the live snake; the frog keeps moving
+      bumpCooldown = 2.5;
+    } else if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher) {
       const owner = snakeOwner();
       const fromTile = boardTile;
       const toTile = Math.max(1, boardTile - 10);
@@ -1814,6 +2050,7 @@
       coach('grow', '🐍💥🐸 = ⬇10   🐍➕');
       saveActiveRun();
       offerSecondChance(fromTile, scoreBefore);
+      if (swapPending) doSwap();   // a swap star it already passed still counts
       turnEndPending = true;   // a caught frog's turn is over
     }
 
@@ -2163,6 +2400,124 @@
     }
   }
 
+  // 🪷 shield lily pads: a round green pad with a notch and a small pink flower, gently bobbing
+  function drawPads() {
+    if (state === 'MENU') return;
+    const cellNow = getTileCellRect(1);
+    const base = Math.max(8, Math.min(cellNow.w, cellNow.h) * 0.3);
+    for (const p of pads) {
+      const c = getTileCellRect(p.tile);
+      const grow = p.born < 0 ? 1 : Math.min(1, (timeElapsed - p.born) / 0.4);
+      const R = base * grow;
+      if (R < 1) continue;
+      const x = c.cx, y = c.cy + c.h * 0.05 + Math.sin(timeElapsed * 2 + p.tile) * 1.2;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p.tile * 0.7);
+      ctx.shadowBlur = FX(10);
+      ctx.shadowColor = '#4ade80';
+      const g = ctx.createRadialGradient(-R * 0.3, -R * 0.3, R * 0.1, 0, 0, R);
+      g.addColorStop(0, '#86efac');
+      g.addColorStop(0.7, '#16a34a');
+      g.addColorStop(1, '#14532d');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, 0.35, Math.PI * 2 - 0.05);   // the notch of a lily pad
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(20, 83, 45, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(187, 247, 208, 0.45)';   // veins
+      ctx.beginPath();
+      for (let k = 0; k < 5; k++) { const a = 0.9 + k * 1.05; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R * 0.85, Math.sin(a) * R * 0.85); }
+      ctx.stroke();
+      ctx.rotate(-p.tile * 0.7);
+      ctx.fillStyle = '#f9a8d4';                       // small flower
+      for (let k = 0; k < 5; k++) {
+        const a = (k * Math.PI * 2) / 5 + timeElapsed * 0.4;
+        ctx.beginPath();
+        ctx.ellipse(-R * 0.35 + Math.cos(a) * R * 0.16, -R * 0.3 + Math.sin(a) * R * 0.16, R * 0.14, R * 0.08, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(-R * 0.35, -R * 0.3, R * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 🟣⭐ swap star: a purple star with ⇄ in the middle and one dot for each turn it still stays
+  function drawSwapStar() {
+    if (state === 'MENU' || !swapStar) return;
+    const c = getTileCellRect(swapStar.tile);
+    const grow = swapStar.born < 0 ? 1 : Math.min(1, (timeElapsed - swapStar.born) / 0.4);
+    const R = Math.max(9, Math.min(c.w, c.h) * 0.34) * grow * (1 + Math.sin(timeElapsed * 5) * 0.08);
+    if (R < 1) return;
+    ctx.save();
+    ctx.translate(c.cx, c.cy - c.h * 0.05);
+    ctx.rotate(timeElapsed * 0.8);
+    ctx.shadowBlur = FX(18);
+    ctx.shadowColor = '#a855f7';
+    const g = ctx.createRadialGradient(-R * 0.25, -R * 0.3, R * 0.1, 0, 0, R);
+    g.addColorStop(0, '#f5d0fe');
+    g.addColorStop(0.6, '#a855f7');
+    g.addColorStop(1, '#581c87');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 === 0 ? R : R * 0.47;
+      const a = -Math.PI / 2 + (k * Math.PI) / 5;
+      if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.stroke();
+    ctx.rotate(-timeElapsed * 0.8);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.max(8, Math.round(R * 0.75))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⇄', 0, R * 0.05);
+    ctx.fillStyle = '#e9d5ff';
+    for (let k = 0; k < swapStar.left; k++) {
+      ctx.beginPath();
+      ctx.arc((k - (swapStar.left - 1) / 2) * R * 0.45, R * 1.15, Math.max(1.5, R * 0.1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 👑🐍 boss snake: the idle-snake drawing, bigger, with a crown and a red warning ring; its zone (90-99) is tinted
+  function drawBoss() {
+    if (state === 'MENU' || boss.x === undefined) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.07)';
+    for (let t = BOSS_MIN; t <= BOSS_MAX; t++) { const c = getTileCellRect(t); ctx.fillRect(c.x, c.y, c.w, c.h); }
+    const cellNow = getTileCellRect(1);
+    const sz = Math.max(18, Math.min(cellNow.w, cellNow.h));
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.45 + 0.3 * Math.sin(timeElapsed * 4);
+    ctx.beginPath();
+    ctx.arc(boss.x, boss.y, sz * 0.46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawSnakeFromHole(boss.x, boss.y + sz * 0.2, sz * 0.95, 4242, true, 1);
+    ctx.save();
+    ctx.font = `${Math.round(sz * 0.32)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('👑', boss.x, boss.y - sz * 0.42 + Math.sin(timeElapsed * 3) * 1.5);
+    ctx.restore();
+  }
+
   // live snake colours stay close to its team colour (red team = reds, blue team = blues), with a gentle shimmer
   function getSnakeHue(index) {
     const base = TEAMS[snakeOwner()].hue;
@@ -2256,6 +2611,21 @@
       const ringCell = getTileCellRect(1);
       const ringR = Math.max(13, Math.min(ringCell.w, ringCell.h) * 0.36);
       ctx.arc(player.x, player.y, ringR + Math.sin(timeElapsed * 6) * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (player.shield) {   // 🛡 glowing green ring from a lily pad
+      ctx.save();
+      const sc = getTileCellRect(1);
+      const sr = Math.max(11, Math.min(sc.w, sc.h) * 0.29);
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 3;
+      ctx.shadowBlur = FX(16);
+      ctx.shadowColor = '#22c55e';
+      ctx.globalAlpha = 0.7 + Math.sin(timeElapsed * 5 + idx) * 0.25;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, sr, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -2518,6 +2888,8 @@
     finalStats.style.display = 'none';
     layoutBoard();
     particles = []; floatingPopups = [];
+    pads = []; swapStar = null; boss.x = undefined; boss.y = undefined;
+    for (const f of frogs) { f.shield = 0; f.shieldPad = -1; }
     hunters.length = 0;
     snake = makeHunter();
     lastDice = null;
@@ -2534,7 +2906,8 @@
     storeTurn();
     return {
       t: 's', turn,
-      f: frogs.map((f) => [f.tile, f.lap, f.score, nX(f.x), nY(f.y), Math.round(f.angle * 100) / 100, f.anim ? 1 : 0]),
+      f: frogs.map((f) => [f.tile, f.lap, f.score, nX(f.x), nY(f.y), Math.round(f.angle * 100) / 100, f.anim ? 1 : 0, f.shield ? 1 : 0]),
+      pd: pads.map((p) => p.tile), sw: swapStar ? [swapStar.tile, swapStar.left] : null, bs: boss.tile,
       d: lastDice, dn: diceNumEl.textContent, ds: diceSubEl.textContent,
       h: hunters.map((h) => [nX(h.x), nY(h.y), Math.round(h.angle * 100) / 100, h.segments.map((s) => [nX(s.x), nY(s.y)])]),
       a: activeHunter, sl: teamSnakeLen,
@@ -2592,6 +2965,13 @@
       const o = oldStars.get(tile);
       return { tile, value, hue, born: o && o.value === value ? o.born : (first ? -1 : timeElapsed) };
     });
+    s.f.forEach((a, i) => { frogs[i].shield = a[7] ? 1 : 0; });
+    const oldPads = new Set(pads.map((p) => p.tile));
+    pads = (s.pd || []).map((tile, i) => ({ id: i, tile, born: oldPads.has(tile) || first ? -1 : timeElapsed }));
+    swapStar = Array.isArray(s.sw)
+      ? { tile: s.sw[0], left: s.sw[1], born: swapStar && swapStar.tile === s.sw[0] ? swapStar.born : (first ? -1 : timeElapsed) }
+      : null;
+    if (Number.isFinite(s.bs)) boss.tile = s.bs;
     boardLap = s.bl; chainCount = s.cc; chainTimer = s.ct;
     for (const ev of s.fx || []) playNetFx(ev);
     if (turnChanged || first) paintTurnUi();
@@ -2625,6 +3005,7 @@
         h.segments.forEach((p, i) => { p.x += (h.tsegs[i].x - p.x) * k; p.y += (h.tsegs[i].y - p.y) * k; });
       }
     }
+    updateBossVis(dt);
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
     updateFx(dt);
   }
@@ -2704,7 +3085,10 @@
       ctx.translate(sx, sy);
     }
     drawBoard();
+    drawPads();
     drawStars();
+    drawSwapStar();
+    drawBoss();
     drawSnake();
     drawFrogs();
     drawParticlesAndPopups();
