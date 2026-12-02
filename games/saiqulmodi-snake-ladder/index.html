@@ -486,16 +486,11 @@
   function diceSum(d) { return Array.isArray(d) ? d[0] + d[1] : 0; }
   function diceText(d) { return Array.isArray(d) ? `${DICE_FACES[d[0] - 1]}${DICE_FACES[d[1] - 1]} ${d[0] + d[1]}` : '-'; }
 
+  // the standard Stratos helper: the site builder looks for this shape before it shows a game
+  function track(name, details) { try { var S = window.Stratos || parent.Stratos; if (S) S.track(name, details); } catch (e) {} }
   function trackEvent(name, data = {}) {
-    try {
-      let S = window.Stratos;
-      try { if (!S && window.parent && window.parent !== window) S = window.parent.Stratos; } catch {}
-      if (S && typeof S.track === 'function') {
-        // online games get their own event names, so they never pay Stratos Coins (Stratos rule: no coins in online play)
-        if (net) name = 'online_' + name;
-        S.track(name, Object.assign({ game: 'saiqulmodi-snake-ladder' }, data));
-      }
-    } catch {}
+    // online games get their own event names, so they never pay Stratos Coins (Stratos rule: no coins in online play)
+    track(net ? 'online_' + name : name, Object.assign({ game: 'saiqulmodi-snake-ladder' }, data));
   }
 
   // Stratos Coins wallet (null when the game runs on its own)
