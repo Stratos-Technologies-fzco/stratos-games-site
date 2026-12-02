@@ -1,0 +1,47 @@
+{
+  "title": "Ramana Nishana",
+  "maker": "Md. Saiqul Haque Modi",
+  "category": "sports",
+  "github": "saiqulmodi",
+  "one_line": "A calm first-person target range in a golden temple courtyard: aim, steady your hands, fire in the gold and follow the bullet to the target.",
+  "how_to_play": "Drag to aim, hold the big Steady button (or Space), and let go in the gold to fire. Five hits clear the stage.",
+  "description": "Ramana Nishana is a 3D target shooting game set in a golden-hour temple courtyard. You hold a gold-trimmed pistol in your own two hands and look down the range at a big round target with five rings: 10 in the gold centre, then 8, 6, 4 and 2. There are no enemies and no rush, only you, the wind and the target.\n\nA round is simple to learn and takes practice to master. Drag to aim: the barrel and a gold sight ring show where the bullet will land. Hold the Steady button while your hands settle, and let go when the bar is in the gold for a cleaner shot and 15 percent more points. Then the bullet camera takes over and follows your shot in slow motion all the way to the target. A bullseye slows time even more and fills the air with marigold petals. Every hit leaves a numbered hole, so you can see where your shots are going.\n\nHit the rings five times and the stage clears: the target moves 25 metres further back and you get one more shot in reserve. Run out of shots before five hits and a new run starts from 70 metres. The bullet drops with distance and two winds push it sideways, one near you and one near the target, and the courtyard flags blow with the real wind.\n\nWhat makes it special: after every shot your aim drifts a little, so you settle and aim again like a real sport shooter. Still, sliding and swinging targets change the challenge, three Rama Astra powers help once per stage, four pistols unlock as you improve, and your best score and top-five list give you something to beat every day.",
+  "controls": [
+    "Aim: drag on the range, or WASD / arrow keys",
+    "Steady and fire: hold the big Steady button (or Space) and let go in the gold",
+    "Menu: the ☰ button has powers, pistols, target types, zoom, sound and New Run",
+    "Zoom on the target: ☰ Powers, Zoom, or hold Shift or the right mouse button",
+    "Powers: keys 1, 2 and 3 (Divya Drishti, Vayu Lock, Agni)",
+    "Skip the close-up after a shot: tap the screen or press Space"
+  ],
+  "tips": [
+    "Let go while the bar is in the gold: a steadier shot and 15% more points.",
+    "Look at the numbered holes after a shot: they show which way to correct.",
+    "Watch the flags, they blow with the real wind. Aim a little into it, more as the target moves back.",
+    "Your aim drifts after every shot, so always aim again before you fire.",
+    "Use Vayu Lock on a windy stage: it stops the wind for two shots."
+  ],
+  "story": "Nishana means target. I wanted a shooting game that feels like a real sport: calm hands, a clear target and a little wind, in a place as beautiful as an old temple courtyard at sunset. It is the sister game of Rama Bana, my archery range.",
+  "faq": [
+    {
+      "q": "Why did my shot miss when I aimed at the centre?",
+      "a": "The wind near the target can push the bullet after it leaves you, and your aim drifts after every shot. Aim again each time, and a little into the wind."
+    },
+    {
+      "q": "What does the gold zone do?",
+      "a": "Letting go while the bar is in the gold gives a steadier shot and 15 percent more points."
+    },
+    {
+      "q": "Is there any violence?",
+      "a": "No. You only shoot at round paper targets on a range, like the Olympic sport."
+    }
+  ],
+  "coins": {
+    "spend": false,
+    "why": "The only help is one free extra shot per stage, part of the game's rules; there is no one-use help to sell."
+  },
+  "resume": {
+    "supported": false,
+    "why": "a run is a short ladder of 5-shot stages from 70 m; best score, best stage, unlocked pistols and the top-five list are already kept on the device"
+  }
+}
