@@ -829,7 +829,7 @@ function fxStep(rdt, moved) {
 }
 /* ---- Lap Race (Phase 2): 3 laps of a fixed closed loop against 5 rival riders ---- */
 var LAPS = 3, LAP_N = 1900, START_Z = SEG * 20;
-var LAP_COINS = [220, 170, 140, 110, 80, 50];   /* PROPOSED coins for finishing 1st to 6th (an endless run pays about 170): waiting for the maker's OK */
+var LAP_COINS = [220, 170, 140, 110, 80, 50];   /* coins for finishing 1st to 6th (an endless run pays about 170): approved by the maker on 2 Dec 2026 */
 var LAP_PACE = [[0.88, 0.92, 0.95, 0.98, 1.00], [0.90, 0.93, 0.96, 0.99, 1.01], [0.92, 0.95, 0.98, 1.01, 1.03], [0.88, 0.91, 0.95, 0.98, 1.00]];   /* rival pace as a share of top speed, slowest to fastest, per theme */
 var LAP_SEEDS = [7771, 8821, 9931, 6613], LAP_IDS = ['sunset', 'neon', 'desert', 'alpine'];
 var lap = { on: false, phase: 'none', rivals: [], laps: [], map: null };
