@@ -747,6 +747,7 @@ var chain = 0, chainT = 0, crashT = 0, revived = false, time = 0, bgOff = 0, sha
 var FX_SLIPSTREAM = true, FX_BOOST_PADS = true;
 var FX_SLIP_FILL = 1.5, FX_SLIP_BURST = 0.9, FX_SLIP_CD = 4, FX_PAD_BURST = 1.0, FX_BOOST_CAP = 1.18;   /* seconds to fill, burst length, wait before the next one, pad burst length, top speed during a burst (x normal top speed) */
 var tsc = 1, tscT = 1, fxN = 0, fxNear = 0, fxNearSide = 1, fxSlip = 0, fxSlipCd = 0, fxDraft = false, slipCar = null, slipIdx = -1, boostT = 0, boostAmt = 0, fxFlash = 0, fxTilt = 0, fxDbl = false, crashLen = 1.1, ringT = -1, nitroPrev = false;
+var fallDet = false, fallModel = null, crashA = 0, fallDone = false, fallSide = 1, riderFl = 0, fxPh = 0, fq = new THREE.Quaternion(), fe = new THREE.Euler(0, 0, 0, 'YXZ'), fc = new THREE.Vector3();
 var runCoins = 0, pads = [], coinsL = [], randFx = rng(5), padGap = 50000, coinGap = 30000, fxBits = [], fxPicks = [], filtOn = false, fxLadLast = '';
 function fxFull() { return quality > 0 && !save.reduceFx; }   /* auto-lite and "Reduce effects" both switch off slow-mo, shake extras and glow */
 function buzz(ms) { try { if (!save.reduceFx && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
@@ -765,10 +766,28 @@ function fxNearMiss(ch, pts, ci) {
   if (fxFull() && !demo) { fxNear = 0.4; fxNearSide = cars[ci] && cars[ci].off >= playerX ? 1 : -1; }
 }
 function fxCrash() {
-  var full = fxFull(); fxFlash = full ? 1 : 0; fxTilt = full ? (playerX > 0 ? -0.14 : 0.14) : 0; fxDbl = full; crashLen = (full || lap.on) ? 1.5 : 1.1; shake = full ? 2.2 : 1;
+  var full = fxFull(); crashA = 0; fallDone = true; fallSide = playerX > 0 ? -1 : 1; fxFlash = full ? 1 : 0; fxTilt = full ? (playerX > 0 ? -0.14 : 0.14) : 0; fxDbl = full; crashLen = (full || lap.on) ? 1.5 : 1.1; shake = full ? 2.2 : 1;
   buzz(40);
   var col = LIV[save.bike].pri; fxBits = []; if (full) for (var i = 0; i < 14; i++) fxBits.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 900, vy: -200 - Math.random() * 700, r: Math.random() * 6, vr: (Math.random() - 0.5) * 18, w: 5 + Math.random() * 9, c: i % 3 ? col : '#12151d', life: 1.3 });
   var sc = curScore(); callout('WIPEOUT!', { cls: 'wipe', sub: lap.on ? 'BACK ON TRACK IN 1.5 S' : 'SCORE ' + sc + ' · BEST ' + Math.max(save.best, sc), hold: full ? 1750 : 1200 });
+}
+/* ---- the wipeout: the bike drops onto its side and slides, the rider is thrown clear, tumbles and slides to a stop ---- */
+function fxFallPose() {
+  var ta = crashA, g = 11, side = fallSide, k = 1 - Math.exp(-ta * 6.5);
+  /* the bike: falls over onto its side, the back swings out, it scrapes along the road */
+  bikeRoot.position.set(side * 0.9 * (1 - Math.exp(-ta * 2.2)), 0.02 + 0.2 * Math.exp(-ta * 5) * Math.abs(Math.sin(ta * 13)), -1.2 * (1 - Math.exp(-ta * 2.6)));
+  bikeRoot.rotation.set(0.05 * Math.sin(ta * 9) * Math.exp(-ta * 3), -side * (0.1 + 0.55 * (1 - Math.exp(-ta * 2.4))), -side * 1.5 * k);
+  /* the rider: leaves the saddle a moment after the hit, flies forward and out, lands, bounces once, slides on the back */
+  if (!fallDet) { fallModel = curModel; scene.attach(curModel.rider); fallDet = true; }
+  var tr = Math.max(0, ta - 0.06), vy = 5.2, vz = 11, vx = 3.2, y0 = 1.15, floor = 0.3, t1 = (vy + Math.sqrt(vy * vy + 2 * g * (y0 - floor))) / g, ry;
+  if (tr < t1) ry = y0 + vy * tr - 0.5 * g * tr * tr; else { var vb = 0.28 * (g * t1 - vy), tt = tr - t1; ry = floor + Math.max(0, vb * tt - 0.5 * g * tt * tt); }
+  var rx = side * vx * (1 - Math.exp(-tr * 1.6)) / 1.6, rz = 0.15 - vz * (1 - Math.exp(-tr * 1.15)) / 1.15;
+  var uu = Math.min(1, tr / 1.9), ee = 1 - Math.pow(1 - uu, 3);
+  fe.set(-1.5 * Math.PI * ee, side * 1.1 * (1 - Math.exp(-tr * 2)), 0); fq.setFromEuler(fe);
+  var r = curModel.rider; r.quaternion.copy(fq); fc.set(0, 1.1, 0.15).applyQuaternion(fq); r.position.set(rx - fc.x, ry - fc.y, rz - fc.z);
+}
+function fxRestore() {
+  if (!fallDet) return; var r = fallModel.rider; fallModel.inner.add(r); r.position.set(0, 0, 0); r.quaternion.set(0, 0, 0, 1); r.scale.set(1, 1, 1); fallDet = false;
 }
 /* per real-time frame: eases, time scale, HUD classes */
 function fxFrame(dt) {
@@ -782,6 +801,10 @@ function fxFrame(dt) {
     if (state === 'crash') tscT = crashT < 0.3 ? 1 : 0.25; }
   tsc += (tscT - tsc) * Math.min(1, dt * 18); if (Math.abs(tsc - tscT) < 0.01) tsc = tscT;
   fxFlash = Math.max(0, fxFlash - dt * 4); fxTilt *= Math.exp(-dt * 4);
+  if (state === 'crash') {   /* the fall plays in its own time, so it reads the same with or without slow motion; sparks fly while the bike scrapes */
+    crashA += dt * (full ? 1.6 : 2.2);
+    if (crashA < 1.9 && sparks.length < 120) for (var sk = 0; sk < 3; sk++) sparks.push({ x: (Math.random() - 0.5) * 70, y: 24 + Math.random() * 26, vx: (Math.random() - 0.3) * 380 * fallSide, vy: -Math.random() * 300, life: 0.3 + Math.random() * 0.35 });
+  } else if (state === 'play' || state === 'menu') fallDone = false;
   if (state === 'crash' && crashT > 0.3) shake = Math.min(shake, 0.3);
   var wf = fxNear > 0 && full; if (wf !== filtOn && renderer) { filtOn = wf; renderer.domElement.style.filter = wf ? 'saturate(.5) contrast(1.06)' : ''; }
   document.body.classList.toggle('nitroFx', play && fxN > 0.3);
@@ -2003,9 +2026,10 @@ function poseRider(m, lean, tuck, brk) {
     tv.sh.set(tv.S.x + q * 0.2, tv.S.y - 0.03, tv.S.z + 0.04);
     var gx = q * 0.24, gy = 0.07, gz = 0.05;
     tv.g.set(fg.position.x + gx * ca + gz * sa, fg.position.y + gy, fg.position.z - gx * sa + gz * ca);
+    if (riderFl > 0) { tv.g.x += Math.sin(fxPh + k * 2.1) * 0.5 * riderFl; tv.g.y += (0.5 + Math.cos(fxPh * 0.9 + k * 1.3) * 0.5) * 0.6 * riderFl; tv.g.z -= (0.2 + Math.sin(fxPh * 0.7 + k) * 0.4) * riderFl; }
     tv.pole.set(q * (0.8 + st.el * 1.4 * (q * s > 0 ? as : 0)), -0.6, 0.3); solve2(tv.sh, tv.g, 0.29, 0.29, tv.pole, tv.e);
     setLimb(R.armU[k], tv.sh, tv.e); setLimb(R.armF[k], tv.e, tv.g); R.glove[k].position.copy(tv.g);
-    tv.hp.set(tv.hip.x + q * 0.16, tv.hip.y, tv.hip.z); tv.a.set(q * 0.19, 0.47, 0.23);
+    tv.hp.set(tv.hip.x + q * 0.16, tv.hip.y, tv.hip.z); tv.a.set(q * 0.19, 0.47, 0.23); if (riderFl > 0) { tv.a.x += Math.sin(fxPh * 1.1 + k * 3.0) * 0.45 * riderFl; tv.a.y += Math.abs(Math.cos(fxPh * 0.8 + k)) * 0.5 * riderFl; tv.a.z += Math.sin(fxPh * 0.9 + k * 2) * 0.4 * riderFl; }
     var inner = q * s > 0 ? as : 0, outer = q * s < 0 ? as : 0;
     tv.pole.set(q * (0.55 + 0.9 * inner - 0.3 * outer), 0.1, -1); solve2(tv.hp, tv.a, 0.44, 0.44, tv.pole, tv.k);
     setLimb(R.thigh[k], tv.hp, tv.k); setLimb(R.shin[k], tv.k, tv.a); R.kn[k].position.set(tv.k.x + q * 0.1, tv.k.y, tv.k.z - 0.02); R.boot[k].position.set(tv.a.x, tv.a.y - 0.04, tv.a.z - 0.04);
@@ -2416,8 +2440,9 @@ function render(dt) {
     leanA += (((state === 'play' || crashing || (menuLike && (scr === 'menu' || scr === 'riders'))) ? tl * 0.85 : 0) - leanA) * Math.min(1, dt * 7);
     tuckA += ((nitroOn ? 1 : (menuLike ? 0.5 : 0.35)) - tuckA) * Math.min(1, dt * 5);
     brakeA += (((state === 'play' && wantBrake()) ? 1 : 0) - brakeA) * Math.min(1, dt * 8);
-    bikeRoot.position.set(bx0, by0, 0);
-    bikeRoot.rotation.set(crashing ? bikeRot * 0.5 : -brakeA * 0.045, -tl * 0.08, crashing ? -bikeRot : -leanA);
+    var fall = state === 'crash' || (state === 'over' && fallDone);
+    if (fall) { fxFallPose(); bx0 = bikeRoot.position.x; by0 = bikeRoot.position.y; }
+    else { fxRestore(); bikeRoot.position.set(bx0, by0, 0); bikeRoot.rotation.set(-brakeA * 0.045, -tl * 0.08, -leanA); }
     wheelieG.rotation.x = wheelAmt * 0.28 + (state === 'play' ? Math.sin(time * 14) * 0.004 * (speed / MAXS) : 0);
     wheelSpin += Math.max(speed, state === 'menu' ? 600 : 0) * dt * M / 0.33; rearWheel.rotation.x = -wheelSpin; frontWheel.rotation.x = -wheelSpin;
     frontG.rotation.y = -tl * 0.22;
@@ -2425,6 +2450,7 @@ function render(dt) {
     var rdr = (state === 'menu' && scr === 'riders') ? viewRider : save.rider; if (rdr !== lastRider) applyRider(rdr);
     var pk = save.sel + (scr === 'riders' ? 100 : 0); if (lastSel !== pk) { lastSel = pk; applyPaint(); }
     curModel.rider.visible = !(state === 'menu' && scr === 'garage');   /* the garage shows the bare machine */
+    riderFl = fall ? clamp(1.1 - crashA * 0.45, 0.12, 1) : 0; fxPh = crashA * 7;   /* loose arms and legs while the rider tumbles */
     poseRider(curModel, leanA, tuckA, brakeA);
     var braking = state === 'play' && wantBrake(); tailMat.color.setHex(braking ? 0xff2a2a : 0xb01c1c);
     for (i = 0; i < flames.length; i++) { flames[i].visible = nitroOn; if (nitroOn) { var fk = flames[i].userData.k || 1; flames[i].scale.set((0.8 + Math.random() * 0.3) * fk, (0.8 + Math.random() * 0.3) * fk, 0.5 + Math.random() * 0.5); } }
@@ -2629,7 +2655,7 @@ resetRun('free'); state = 'menu'; speed = 0; menuTraffic(); renderMenu(); resume
     if (loc && new URLSearchParams(location.search).get('screen') === 'garage') setTimeout(function () { document.getElementById('bGarage').click(); }, 300);
   } catch (e) {}
 })();
-window.__moto = { startLap: startLap, lapState: function () { return lap; }, addBonus: function (n) { bonus += n; }, run: function () { return { runTrack: runTrack, themeIdx: themeIdx, mode: mode, trafK: trafK }; }, TRACKS: TRACKS, setTrack: function (i) { pickTrack = i; },  gl: function () { return { renderer: renderer, scene: scene, camera: camera, bike: bikeRoot, THREE: THREE, models: models, apply: applyLook, state: function () { return { pos: pos, playerX: playerX }; }, horizon: horizon, segs: segs, cars: cars, carObjs: carObjs, sunMesh: sunMesh, skyMesh: skyMesh, P: { x: Px, z: Pz, t: Th }, wrapS: wrapS, M: M, SEG: SEG, ROADM: ROADM, LANES: LANES, set: function (o) { if (o.pos != null) pos = o.pos; if (o.playerX != null) playerX = o.playerX; if (o.theme != null) { themeIdx = o.theme; lastTheme = o.theme; } if (o.bgAng != null) bgAng = o.bgAng; if (o.startTheme != null) startTheme = o.startTheme; if (o.quality != null) { quality = o.quality; if (!quality) DRAW = 80; } } }; }, ui: { save: save, chal: chal, calc: calcPerf, gen: genChal, ensure: ensureChal, garage: function () { document.getElementById('bGarage').click(); }, missions: function () { document.getElementById('bMissions').click(); } }, demo: startDemo, start: startRun, get: function () { return { ahead: cars.filter(function (c) { return c.active; }).map(function (c) { return { d: wrapS(c.z - pos), off: c.off }; }).filter(function (c) { return c.d > 0 && c.d < 9000; }), recs: demoRecs, pops: pops.map(function (q) { return q.t; }), px: playerX, state: state, score: curScore(), dist: dist, speed: speed, nitro: nitro, cars: cars.filter(function (c) { return c.active; }).length }; }, crash: crash, keys: keys, sim: function (sec) { for (var t = 0; t < sec * 60 && state !== 'over'; t++) { fxFrame(1 / 60); stepSim((1 / 60) * tsc, 1 / 60); } mixTheme(THEMES[themeIdx], 1); render(1 / 60); },
+window.__moto = { fall: function () { return { det: fallDet, A: crashA, done: fallDone }; }, startLap: startLap, lapState: function () { return lap; }, addBonus: function (n) { bonus += n; }, run: function () { return { runTrack: runTrack, themeIdx: themeIdx, mode: mode, trafK: trafK }; }, TRACKS: TRACKS, setTrack: function (i) { pickTrack = i; },  gl: function () { return { renderer: renderer, scene: scene, camera: camera, bike: bikeRoot, THREE: THREE, models: models, apply: applyLook, state: function () { return { pos: pos, playerX: playerX }; }, horizon: horizon, segs: segs, cars: cars, carObjs: carObjs, sunMesh: sunMesh, skyMesh: skyMesh, P: { x: Px, z: Pz, t: Th }, wrapS: wrapS, M: M, SEG: SEG, ROADM: ROADM, LANES: LANES, set: function (o) { if (o.pos != null) pos = o.pos; if (o.playerX != null) playerX = o.playerX; if (o.theme != null) { themeIdx = o.theme; lastTheme = o.theme; } if (o.bgAng != null) bgAng = o.bgAng; if (o.startTheme != null) startTheme = o.startTheme; if (o.quality != null) { quality = o.quality; if (!quality) DRAW = 80; } } }; }, ui: { save: save, chal: chal, calc: calcPerf, gen: genChal, ensure: ensureChal, garage: function () { document.getElementById('bGarage').click(); }, missions: function () { document.getElementById('bMissions').click(); } }, demo: startDemo, start: startRun, get: function () { return { ahead: cars.filter(function (c) { return c.active; }).map(function (c) { return { d: wrapS(c.z - pos), off: c.off }; }).filter(function (c) { return c.d > 0 && c.d < 9000; }), recs: demoRecs, pops: pops.map(function (q) { return q.t; }), px: playerX, state: state, score: curScore(), dist: dist, speed: speed, nitro: nitro, cars: cars.filter(function (c) { return c.active; }).length }; }, crash: crash, keys: keys, sim: function (sec) { for (var t = 0; t < sec * 60 && state !== 'over'; t++) { fxFrame(1 / 60); stepSim((1 / 60) * tsc, 1 / 60); } mixTheme(THEMES[themeIdx], 1); render(1 / 60); },
   callout: callout,
   fx: function () { return { pads: pads, coins: coinsL, runCoins: runCoins, boostT: boostT, slip: fxSlip, tsc: tsc, n: fxN, near: fxNear, crashT: crashT, L: L, pos: pos }; },
   addPad: function (z, off) { pads.push({ z: (pos + z) % L, off: off, used: false, d: 99999 }); },
