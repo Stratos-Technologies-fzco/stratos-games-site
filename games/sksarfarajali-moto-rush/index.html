@@ -352,12 +352,15 @@ body.lapmode #fxLad{left:calc(24px*var(--u) + 262px*var(--u))}
 .lrR>div{display:grid;grid-template-columns:calc(70px*var(--u)) minmax(0,1fr) calc(130px*var(--u)) calc(130px*var(--u));padding:0 calc(18px*var(--u));min-height:calc(54px*var(--u));font-size:clamp(13px,calc(17px*var(--u)),17px)}
 .lrR>div.lrh{min-height:calc(40px*var(--u))}.lrr{border-top:1px solid #2B3040}.lrr .p{font:italic 800 clamp(18px,calc(28px*var(--u)),28px) 'Barlow Condensed','Arial Narrow',sans-serif;color:#F4F1EA}
 .lrr:nth-child(2) .p{color:#FFC24A}.lrr.you{background:#FF6A2A;color:#0B0D12;font-weight:700}.lrr.you .p{color:#0B0D12}
+.lrMis{font:700 clamp(12px,calc(15px*var(--u)),15px) Barlow,Arial,sans-serif;color:#6BEB9C;letter-spacing:1px;min-height:1em}
 .lrB{display:flex;gap:calc(12px*var(--u));align-self:end;min-width:0}.lrB button{min-height:max(44px,calc(64px*var(--u)));flex:1}
 .lrB .slab{width:auto;min-width:0}.lrB .slab span{white-space:nowrap;font-size:clamp(20px,calc(30px*var(--u)),30px)}.lrB .raised{white-space:nowrap;font-size:clamp(14px,calc(22px*var(--u)),22px)}.lrN{border:2px solid #F4F1EA!important;background:transparent!important;font-style:italic}
 @media (max-aspect-ratio: 11/10){
   #lapres.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:12px;padding:calc(64px*var(--u) + 20px) 16px 16px}
   .lrL{grid-row:auto}.lrB{flex-wrap:wrap}.lrR>div{grid-template-columns:34px minmax(0,1fr) 78px 78px;padding:0 10px;min-height:30px}
 }
+
+@media (max-aspect-ratio: 11/10) and (min-height: 700px){#menu .mcol{margin-top:calc(110px + env(safe-area-inset-top))}}
 
 /* ---- speed effects ---- */
 #fxc{position:fixed;left:0;right:0;top:calc(24% + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;z-index:4}
@@ -495,7 +498,7 @@ body.racing #fxb,body.sub #fxb{display:none}
 
 <div id="lapres" class="layer">
   <div class="lrL"><div class="lrK" id="lrK">TRACK · 3 LAPS</div><div class="lrPos" id="lrPos">2ND</div><div class="lrGap" id="lrGap"></div><div class="lrLaps" id="lrLaps"></div>
-    <div class="lrCoins"><span>COINS EARNED</span><b id="lrCoins">+0</b></div></div>
+    <div class="lrCoins"><span>COINS EARNED</span><b id="lrCoins">+0</b></div><div class="lrMis" id="lrMis"></div></div>
   <div class="lrR" id="lrTable"></div>
   <div class="lrB"><button class="slab o" id="lrAgain"><span>RACE AGAIN</span></button><button class="raised lrN" id="lrNext">NEXT TRACK</button><button class="raised" id="lrMenu">MENU</button></div>
 </div>
@@ -948,14 +951,15 @@ function finishLap() {
   ord.forEach(function (o, k) { if (o.you) place = k + 1; });
   var id = LAP_IDS[lap.ti], best = Math.min.apply(null, lap.laps), newBestLap = !(save.lapBest[id] > 0) || best < save.lapBest[id], newBestPos = !(save.lapPos[id] > 0) || place < save.lapPos[id];
   if (newBestLap) save.lapBest[id] = +best.toFixed(2); if (newBestPos) save.lapPos[id] = place;
-  var coins = LAP_COINS[place - 1] + runCoins; save.coins += coins; persist();
+  chal('lapfin', 1); if (place <= 3) chal('laptop3', 1); if (place === 1) chal('lapwin', 1); if (!lap.crashes) chal('lapclean', 1); if (newBestLap) chal('lapbest', 1);
+  var coins = LAP_COINS[place - 1] + runCoins; save.coins += coins; persist(); var mis = runDone.slice(); runDone = [];
   track('level_complete', { mode: 'lap', track_name: TRACKS[lap.ti].name, position: place, total_s: +ord[place - 1].fin.toFixed(2), best_lap_s: +best.toFixed(2), crashes: lap.crashes, coins: coins, rider: RIDERS[save.rider].name });
   track('game_over', { mode: 'lap', score: 0, position: place, track_name: TRACKS[lap.ti].name, bike: bikeName() });
   var el = document.getElementById('lapres'), g = function (x) { return document.getElementById(x); };
   g('lrK').textContent = TRACKS[lap.ti].name.toUpperCase() + ' · ' + LAPS + ' LAPS'; g('lrPos').textContent = ordN(place).toUpperCase();
   g('lrGap').textContent = place === 1 ? (newBestLap ? 'NEW BEST LAP' : 'YOU WON THE RACE') : (ord[place - 1].fin - winT).toFixed(1) + ' S FROM THE WIN';
   var bl = lap.laps.indexOf(best), rows = ''; for (i = 0; i < lap.laps.length; i++) rows += '<div class="lrow' + (i === bl ? ' best' : '') + '"><span>Lap ' + (i + 1) + (i === bl ? ' · best' : '') + '</span><b>' + fmtT(lap.laps[i]) + '</b></div>';
-  g('lrLaps').innerHTML = '<div class="lrh"><span>YOUR LAPS</span><span>TIME</span></div>' + rows; g('lrCoins').textContent = '+' + coins;
+  g('lrLaps').innerHTML = '<div class="lrh"><span>YOUR LAPS</span><span>TIME</span></div>' + rows; g('lrCoins').textContent = '+' + coins; g('lrMis').textContent = mis.join(' · ');
   var tb = '<div class="lrh"><span>POS</span><span>RIDER</span><span>TOTAL</span><span>BEST LAP</span></div>';
   ord.forEach(function (o, k) {
     var bl2 = o.you ? best : (o.rv.lapT.length ? Math.min.apply(null, o.rv.lapT) : (L0 / Math.max(o.v, 3500)));
@@ -1116,13 +1120,19 @@ var CH_T = {
   wheelie: { txt: 'Land {n} wheelies', tiers: [3, 6, 10] },
   pass: { txt: 'Overtake {n} cars', tiers: [30, 60, 100] },
   combo: { txt: 'Chain {n} near misses in a row', tiers: [3, 4, 5], max: 1 },
-  dailyrun: { txt: 'Finish a Daily Run', tiers: [1, 1, 1], max: 1 }
+  dailyrun: { txt: 'Finish a Daily Run', tiers: [1, 1, 1], max: 1 },
+  lapfin: { txt: 'Finish a Lap Race', tiers: [1, 1, 1], max: 1 },
+  laptop3: { txt: 'Finish a Lap Race in the top 3', tiers: [1, 1, 1], max: 1 },
+  lapwin: { txt: 'Win a Lap Race', tiers: [1, 1, 1], max: 1 },
+  lapclean: { txt: 'Finish a Lap Race without a crash', tiers: [1, 1, 1], max: 1 },
+  lapbest: { txt: 'Set a new best lap', tiers: [1, 1, 1], max: 1 }
 };
 var CH_REWARD = [60, 120, 220], CH_BONUS = 150, runDone = [];
 function genChal(dateStr) {
-  var r = rng(strSeed(dateStr + '|chal')), keys = Object.keys(CH_T), i, j, t;
+  var r = rng(strSeed(dateStr + '|chal')), keys = Object.keys(CH_T).filter(function (k) { return k.indexOf('lap') !== 0; }), lk = Object.keys(CH_T).filter(function (k) { return k.indexOf('lap') === 0; }), i, j, t;
   for (i = keys.length - 1; i > 0; i--) { j = (r() * (i + 1)) | 0; t = keys[i]; keys[i] = keys[j]; keys[j] = t; }
   var g = []; for (i = 0; i < 3; i++) g.push({ t: keys[i], n: CH_T[keys[i]].tiers[i], r: CH_REWARD[i] });
+  if (r() < 0.5) { var lt = lk[(r() * lk.length) | 0]; g[0] = { t: lt, n: CH_T[lt].tiers[0], r: CH_REWARD[0] }; }   /* about every other day the easiest mission is a Lap Race one */
   return { d: dateStr, g: g, p: [0, 0, 0], dn: [0, 0, 0], bonus: 0 };
 }
 function ensureChal() { var t = todayStr(); if (!save.chal || save.chal.d !== t || !save.chal.g) { save.chal = genChal(t); persist(); } return save.chal; }
