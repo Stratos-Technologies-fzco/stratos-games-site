@@ -55,7 +55,7 @@ window.MR_CFG = {
   tunnels: { first: 215000, len: [20000, 26000] },
 
   /* Lap Race: countdown clock (seconds) topped up at every checkpoint (three a lap), light rubber-banding, XP by finishing place */
-  race: { clock: 34, add: 15, rubber: 0.045, timeUpCoins: 20, xp: [120, 90, 70, 55, 40, 30], xpPerRank: 500 },
+  race: { roadWidth: 1.5, clock: 34, add: 15, rubber: 0.045, timeUpCoins: 20, xp: [120, 90, 70, 55, 40, 30], xpPerRank: 500 },
 
   /* police chase: starts at high heat; stay ahead for `escape` seconds. Being caught costs your shield first, otherwise it ends the run */
   police: { level: 3, minSpeed: 0.8, cooldown: 45, gap: 40, copSpeed: 0.95, escape: 18, reward: 800, coins: 60 },

@@ -1303,13 +1303,13 @@ function ghostAt(s, t) {   /* sample [time, distance round the lap, lane] at tim
 }
 function lapInit(ti) {
   var ids = [], i; for (i = 0; i < RIDERS.length; i++) if (i !== save.rider) ids.push(i);   /* the five riders you did not choose */
-  var slots = [0, 1, 2, 3, 5], rr = rng(LAP_SEEDS[ti] ^ 0x77), keepRm = lap.rm;
+  var grid = [-0.83, -0.5, 0.17, 0.5, 0.83], rr = rng(LAP_SEEDS[ti] ^ 0x77), keepRm = lap.rm;
   lap = { on: true, phase: 'count', ti: ti, d: -1400, countT: 3.0, cn: 4, t0: 0, lapT0: 0, secT0: 0, lapNo: 1, secNo: 0, laps: [], bestSec: [0, 0, 0], rivals: [], finT: 0, finAuto: 0, hudT: 0, chipT: 0, crashes: 0, res: null, clock: cf('race', 'clock', 34), timeUp: false, rec: [], recT: 0, ghost: null, gmesh: null };
   for (i = 0; i < ids.length && i < 5; i++) {
-    var sl = slots[i], row = sl >> 1, col = (sl & 1) ? 0.5 : -0.5, rv = { ri: ids[i], bike: (rr() * 5) | 0, pace: LAP_PACE[ti][i] + (rr() - 0.5) * 0.012, d: -row * 700, x: col, tx: col, v: 0, off: (rr() - 0.5) * 0.3, lapT: [], lastT: 0, fin: 0, ovT: 0, z: 0 };
+    var col = grid[i], rv = { ri: ids[i], bike: (rr() * 5) | 0, pace: LAP_PACE[ti][i] + (rr() - 0.5) * 0.012, d: -1200, x: col, tx: col, home: col, v: 0, off: (rr() - 0.5) * 0.3, lapT: [], lastT: 0, fin: 0, ovT: 0, z: 0 };
     rv.p = ['aggressive', 'cautious', 'nitro', 'aggressive', 'cautious'][i]; rv.nt = 3 + i * 2; lapRivalZ(rv); lap.rivals.push(rv);
   }
-  pos = (((START_Z - 1400) % L) + L) % L; playerX = -0.5;   /* the player starts in the last row, left side */
+  pos = (((START_Z - 1400) % L) + L) % L; playerX = -0.17;   /* one line across the wide road; the others sit a bike length ahead so you can see them */
   document.body.classList.add('lapmode'); lapMapBuild(); lapBuildRivals(); lapGhostInit();
 }
 function lapOrder() {
@@ -1359,12 +1359,12 @@ function lapStep(dt, rdt, moved) {
       if (rv.p === 'nitro') { rv.nt -= rdt; if (rv.nt < -2) rv.nt = 7 + Math.abs(rv.off) * 20; if (rv.nt < 0) vt *= 1.09; }
       if (rv.p === 'cautious') vt *= 0.99;
     }
-    tx = clamp(curve * 0.35, -0.55, 0.55) + rv.off * 0.3; blocked = false;
-    for (j = 0; j < cars.length; j++) { c = cars[j]; if (!c.active) continue; dz = wrapS(c.z - rv.z); dx = c.off - rv.x; if (dz > 0 && dz < 2400 && Math.abs(dx) < 0.32) { blocked = true; if (dz < (rv.p === 'cautious' ? 1400 : 900)) vt = Math.min(vt, c.speed * 0.98); } }
+    tx = rv.home * 0.85 + clamp(curve * 0.2, -0.3, 0.3) + rv.off * 0.1; blocked = false;
+    for (j = 0; j < cars.length; j++) { c = cars[j]; if (!c.active) continue; dz = wrapS(c.z - rv.z); dx = c.off - rv.x; if (dz > 0 && dz < 2400 && Math.abs(dx) < 0.32 * lk + 0.03) { blocked = true; if (dz < (rv.p === 'cautious' ? 1400 : 900)) vt = Math.min(vt, c.speed * 0.98); } }
     for (k = -1; k < lap.rivals.length; k++) {   /* other riders ahead in my lane, and the player (k = -1) */
       o = k < 0 ? { z: pos, x: playerX, v: speed } : lap.rivals[k]; if (o === rv) continue; dz = wrapS(o.z - rv.z); dx = o.x - rv.x;
-      if (dz > 0 && dz < 2000 && Math.abs(dx) < 0.3 && o.v < rv.v * 0.97) { blocked = true; if (dz < 700) vt = Math.min(vt, o.v); }
-      if (Math.abs(dz) < (rv.p === 'aggressive' ? 220 : 380) && Math.abs(dx) < 0.28) { tx = rv.x + (dx > 0 ? -0.5 : 0.5); rv.ovT = 0.5; }   /* give the rider beside me room */
+      if (dz > 0 && dz < 2000 && Math.abs(dx) < 0.3 * lk && o.v < rv.v * 0.97) { blocked = true; if (dz < 700) vt = Math.min(vt, o.v); }
+      if (Math.abs(dz) < (rv.p === 'aggressive' ? 220 : 380) && Math.abs(dx) < 0.28 * lk) { tx = rv.x + (dx > 0 ? -0.33 : 0.33); rv.ovT = 0.5; rv.ovX = tx; }   /* give the rider beside me room */
     }
     if (blocked && rv.ovT <= 0) { rv.ovT = 1.3; rv.ovX = rv.x > 0 ? rv.x - 0.55 : rv.x + 0.55; if (Math.abs(rv.ovX) > 0.95) rv.ovX = rv.x > 0 ? rv.x - 0.55 : rv.x + 0.55; }   /* overtake on the open side */
     if (rv.ovT > 0) { rv.ovT -= rdt; if (rv.ovX != null && !(tx !== tx)) tx = rv.ovX; }
@@ -1695,12 +1695,12 @@ function stepSim(dt, rdt) {
   if (playing) {
     var steerIn = air ? 0 : getSteer();   /* in the air, left and right are for tricks */
     steerV += (steerIn - steerV) * Math.min(1, dt * 10 * gripK());
-    playerX += dt * steerV * (0.6 + 1.6 * Math.min(sp, 1.9)) * perf.hnd;
+    playerX += dt * steerV * (0.6 + 1.6 * Math.min(sp, 1.9)) * perf.hnd * Math.sqrt(lk);
     if (slickT > 0) { playerX += dt * slickDir * cf('slick', 'drift', 0.5); slickT -= dt; }   /* oil: the back steps out */
     if (sandT > 0) sandT -= dt;
     if (abil.dash > 0) { playerX += abil.dashDir * 0.5 / 0.24 * Math.min(dt, abil.dash); abil.dash -= dt; }
     if (abil.drift > 0) { playerX += dt * steerV * 0.9 * perf.hnd; if (Math.abs(steerV) > 0.4) nitro = Math.min(100, nitro + 14 * dt); abil.drift -= dt; }
-    if (!air) playerX -= dt * 2 * sp * sp * seg.curve * CENTRI * (demo ? 0.3 : 1) / perf.hnd;
+    if (!air) playerX -= dt * 2 * sp * sp * seg.curve * CENTRI * (demo ? 0.3 : 1) * lk / perf.hnd;
     var wantN = wantNitro();
     nitroOn = !!(wantN && nitro > 0 && speed > 900 && !air);
     if (nitroOn) { nitro = Math.max(0, nitro - 30 * dt / (perf.nit * (save.bike === 4 ? cf('bikeTraits', 'rrTank', 1.33) : 1))); chal('nitro', dt); }
@@ -1724,6 +1724,7 @@ function stepSim(dt, rdt) {
     if (crashT > crashLen) { if (lap.on) lapRespawn(); else finishRun(); return; }
   } else { return; }
 
+  roadFit();
   if (lap.on && lap.phase === 'count') speed = 0;   /* the grid: nobody moves until GO */
   var oldPos = pos; pos += speed * dt;
   var moved = pos - oldPos; if (pos >= L) pos -= L;
@@ -1750,21 +1751,21 @@ function stepSim(dt, rdt) {
     var sdB = wrapS(oldZ - oldPos), sdA = wrapS(c.z - pos);
     if (sdA < -2500) { placeCar(c, DRAW * SEG + 500, DRAW * SEG + 14000); continue; }
     if (!playing) continue;
-    var lat = Math.abs(c.off - playerX), thr = c.w / 2 + 0.1;
+    var lat = Math.abs(c.off - playerX), thr = (c.w / 2 + 0.1) * lk;
     var overlap = (sdA < HITLEN && sdA > -HITLEN) || (sdB > 0 && sdA < 0);
     var behind = sdB < -HITLEN * 0.45 && c.speed > speed;   /* coming up from behind, where the camera cannot show it */
-    if (behind && lat < thr + 0.06 && sdA > -1800) c.speed = speed * 0.95;   /* it brakes and sits behind you */
+    if (behind && lat < thr + 0.06 * lk && sdA > -1800) c.speed = speed * 0.95;   /* it brakes and sits behind you */
     if (overlap && lat < thr && !behind && !(air && air.h > 1.0)) { hit = true; }
     else if (sdB > 0 && sdA <= 0) {
       nitro = Math.min(100, nitro + 3); chal('pass', 1);
-      if (lat < thr + 0.1 + (save.bike === 0 ? cf('bikeTraits', 'roverNearMiss', 0.05) : 0)) {
+      if (lat < thr + (0.1 + (save.bike === 0 ? cf('bikeTraits', 'roverNearMiss', 0.05) : 0)) * lk) {
         chain = chainT > 0 ? chain + 1 : 1; chainT = 3.5;
         var mult = Math.min(5, 1 + (chain - 1) * 0.5), pts = Math.round(150 * mult);
         addScore(pts); nitro = Math.min(100, nitro + 20); chal('near', 1); chal('combo', chain);
         pop('NEAR MISS +' + pts + (mult > 1 ? '  x' + mult.toFixed(1) : ''), '#ffd23a'); beep(880); fxNearMiss(chain, pts, i);
       }
     }
-    if (sdA > 500 && sdA < 3200 && Math.abs(c.off - playerX) < 0.2 && speed > MAXS * 0.6) { draftNow = true; slipCar = c; slipIdx = i; }
+    if (sdA > 500 && sdA < 3200 && Math.abs(c.off - playerX) < 0.2 * lk && speed > MAXS * 0.6) { draftNow = true; slipCar = c; slipIdx = i; }
   }
   if (playing) {
     if (chainT > 0) { chainT -= dt; if (chainT <= 0) chain = 0; }
@@ -2104,6 +2105,13 @@ document.getElementById('revive').addEventListener('click', function () {
 
 /* ---- 3D world (Three.js, bundled in vendor/) ---- */
 var M = 0.01, SEGM = SEG * M, ROADM = 4.8, K_BEND = 0.012, NSEG_MAX = 144, Q = 19, EK = 0.9, RUN = 2.4, BT = ROADM + EK + RUN;
+/* Lap Race runs on a wider road, so the whole grid fits side by side. playerX and car offsets stay in "road halves"; `lk` converts body widths into them. */
+var ROADM0 = ROADM, BT0 = BT, lk = 1, gChk = null;
+function roadFit() {
+  var k = lap && lap.on ? cf('race', 'roadWidth', 1.5) : 1; if (ROADM === ROADM0 * k) return;
+  ROADM = ROADM0 * k; BT = ROADM + EK + RUN; lk = 1 / k;
+  if (gantryG) { var gs = (BT + 0.9) / (BT0 + 0.9); gantryG.scale.x = gs; if (gChk) gChk.scale.x = k / gs; }
+}
 var EDGEC = [238, 236, 230], BARCAP = [150, 152, 160], fencePos, fenceUv, fenceGeo, fenceMesh, lampK = { g: 0, p: 0 };
 var rampMesh, pupMeshes = {}, pupGlow, hzOil, hzSand, hzRing, hzBar, hzCone, hzRock, rivalMesh, gantryG, padMesh, coinMesh, fxRingMesh, padMat, tunnelMesh, tunGeo, tunPos, tunCol, exitGlow, streakMesh, craneMesh, craneLights, rain = [];
 var stageG, stageTex, stageNo = '', stageLine, stageNum, mesaMesh, capMesh, glOK = false, renderer, scene, camera, hemi, sun, horizon, skyGeo, skyMesh, groundMesh, roadGeo, roadMesh, sunMesh, hillsMesh, cityMesh, starsPts;
@@ -2225,7 +2233,7 @@ function init3D() {
   var gbp = new THREE.Mesh(new THREE.PlaneGeometry(gw * 2, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gb), side: THREE.DoubleSide })); gbp.position.set(0, 5.5, 0.3); gantryG.add(gbp);
   var ck = document.createElement('canvas'); ck.width = 128; ck.height = 16; var kx = ck.getContext('2d'); for (var kc = 0; kc < 16; kc++) { kx.fillStyle = kc % 2 ? '#fff' : '#0B0D12'; kx.fillRect(kc * 8, 0, 8, 8); kx.fillStyle = kc % 2 ? '#0B0D12' : '#fff'; kx.fillRect(kc * 8, 8, 8, 8); }
   var ckt = new THREE.CanvasTexture(ck); ckt.magFilter = THREE.NearestFilter; var ckg = new THREE.PlaneGeometry(ROADM * 2, 1.4); ckg.rotateX(-Math.PI / 2);
-  var ckm = new THREE.Mesh(ckg, new THREE.MeshBasicMaterial({ map: ckt, transparent: true, opacity: 0.92 })); ckm.position.y = 0.035; gantryG.add(ckm);
+  var ckm = new THREE.Mesh(ckg, new THREE.MeshBasicMaterial({ map: ckt, transparent: true, opacity: 0.92 })); ckm.position.y = 0.035; gantryG.add(ckm); gChk = ckm;
   /* hazards: oil slick, sand drift, barricade and cones, falling rock and its warning ring */
   function hzTex(w, h, draw) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); return new THREE.CanvasTexture(cv); }
   var oilT = hzTex(128, 128, function (x, w, h) {
@@ -2709,6 +2717,7 @@ function render(dt) {
   if (glOK) {
     var base = segIdx(pos), frac = (pos % SEG) * M;
     /* centre line, in the player's frame (z forward is -z on screen) */
+    roadFit();
     var xx = -playerX * ROADM, zz = -frac, ang = 0;
     for (k = 0; k <= 4; k++) { Px[k] = xx; Pz[k] = zz - (4 - k) * SEGM; Th[k] = 0; }
     for (k = 4; k < nseg; k++) {
