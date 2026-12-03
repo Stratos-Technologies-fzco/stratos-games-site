@@ -18,8 +18,8 @@ window.MR_CFG = {
     gap: [16000, 30000],     /* units between hazards */
     tighten: 0.4,            /* the gap shrinks by up to this share over one lap of the track */
     activateAt: 14000,       /* a hazard picks its type when it is this far beyond the view */
-    rockWarnM: 100,          /* metres away when the falling-rock marker appears */
-    rockFallM: 62,           /* metres away when the rock starts to fall */
+    rockWarnM: 170,          /* metres away when the falling-rock marker appears */
+    rockFallM: 130,           /* metres away when the rock starts to fall */
     rockFallS: 0.8,          /* seconds the rock takes to land */
     /* what can appear on each theme: 0 Sunset Coast, 1 Neon Night, 2 Desert Highway, 3 Alpine Pass, 4 Rainy Harbour, 5 Tunnel Run */
     weights: {
@@ -39,6 +39,6 @@ window.MR_CFG = {
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
     allow: { 0: [], 1: ['rain', 'fog'], 2: [], 3: ['fog'], 4: ['rain'], 5: [] },
-    fogFar: 100, rainFar: 190, grip: 0.45               /* how far you can see, and how much steering response is lost at full strength */
+    fogFar: 150, rainFar: 200, grip: 0.45               /* how far you can see, and how much steering response is lost at full strength */
   }
 };

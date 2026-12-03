@@ -877,11 +877,11 @@ function hzResolve(it) {
   it.type = pick; it.t = 0; it.thud = false; it.hit = false;
 }
 function hzStep(rdt) {
-  var act = cf('hazards', 'activateAt', 14000) + DRAW * SEG, crashed = false, i, it, d, li, lat, fallS = cf('hazards', 'rockFallS', 0.8), fallU = cf('hazards', 'rockFallM', 62) * 100;
+  var act = cf('hazards', 'activateAt', 14000) + DRAW * SEG, crashed = false, i, it, d, li, lat, fallS = cf('hazards', 'rockFallS', 0.8), fallU = cf('hazards', 'rockFallM', 130) * 100;
   for (i = 0; i < hz.length; i++) {
     it = hz[i]; d = wrapS(it.z - pos);
     if (it.d < -L * 0.25 && d > 0) { it.type = null; it.hit = false; it.t = 0; it.thud = false; }   /* the track came round again */
-    if (it.type === null && d > 0 && d < act) hzResolve(it);
+    if (it.type === null && d > 0 && d < act) { hzResolve(it); if (d < 6000) it.hit = true; }   /* one that shows up this close (a resumed ride) cannot hurt */
     if (it.type && it.type !== 'none') {
       if (it.type === 'rock') {
         if (d < fallU && it.t < 9) it.t += rdt;
@@ -893,7 +893,7 @@ function hzStep(rdt) {
           it.hit = true;
           if (it.type === 'oil') { slickT = cf('slick', 'time', 1.1); slickDir = steerV >= 0 ? 1 : -1; callout('SLICK!', { cls: 'small', sub: 'OIL ON THE ROAD' }); sfxSkid(); buzz(25); track('hazard_hit', { type: 'oil' }); }
           else if (it.type === 'sand') { sandT = cf('sand', 'time', 0.8); callout('SAND', { cls: 'small', sub: 'SLOWING DOWN' }); sfxHiss(); buzz(15); track('hazard_hit', { type: 'sand' }); }
-          else if (it.type === 'cones' || (it.type === 'rock' && it.t >= fallS * 0.6)) { crashed = true; track('hazard_crash', { type: it.type, speed: Math.round(speed / MAXS * 100) }); }
+          else if (it.type === 'cones' || (it.type === 'rock' && it.t >= fallS * 0.92)) {   /* a rock only hits once it is on the road */ crashed = true; track('hazard_crash', { type: it.type, speed: Math.round(speed / MAXS * 100) }); }
         }
       }
     }
@@ -1068,6 +1068,11 @@ function lapStep(dt, rdt, moved) {
     rv.d += rv.v * rdt; lapRivalZ(rv);
     var kk = Math.floor(rv.d / L0); if (!rv.fin && kk > rv.lapT.length && kk <= LAPS) { rv.lapT.push(tNow - rv.lastT); rv.lastT = tNow; if (kk >= LAPS) rv.fin = tNow; }
   }
+}
+/* a clear stretch of road in front of you, for a second chance or a resumed ride */
+function fxClearAhead() {
+  var i; for (i = 0; i < cars.length; i++) { var c = cars[i]; if (c.active) { var d = wrapS(c.z - pos); if (d > -2000 && d < 6000) placeCar(c, DRAW * SEG + 500, DRAW * SEG + 14000); } }
+  for (i = 0; i < hz.length; i++) { var q = wrapS(hz[i].z - pos); if (q > -500 && q < 7000) hz[i].hit = true; }
 }
 function lapRespawn() {
   state = 'play'; crashT = 0; bikeRot = 0; bikeLift = 0; bikeDX = 0; speed = 3600; nitroOn = false; touches = {}; shake = 0; tsc = tscT = 1; fxTilt = 0; fxClear();
@@ -1429,7 +1434,9 @@ function stepSim(dt, rdt) {
     if (!playing) continue;
     var lat = Math.abs(c.off - playerX), thr = c.w / 2 + 0.1;
     var overlap = (sdA < HITLEN && sdA > -HITLEN) || (sdB > 0 && sdA < 0);
-    if (overlap && lat < thr) { hit = true; }
+    var behind = sdB < -HITLEN * 0.45 && c.speed > speed;   /* coming up from behind, where the camera cannot show it */
+    if (behind && lat < thr + 0.06 && sdA > -1800) c.speed = speed * 0.95;   /* it brakes and sits behind you */
+    if (overlap && lat < thr && !behind) { hit = true; }
     else if (sdB > 0 && sdA <= 0) {
       nitro = Math.min(100, nitro + 3); chal('pass', 1);
       if (lat < thr + 0.1) {
@@ -1768,7 +1775,7 @@ document.getElementById('revive').addEventListener('click', function () {
   track('reward_offered', { type: 'second_chance', score: curScore(), distance: Math.round(dist), bike: bikeName() });
   offerReward(function () {
     track('reward_taken', { type: 'second_chance', score: curScore(), distance: Math.round(dist), bike: bikeName() });
-    revived = true; state = 'play'; crashT = 0; bikeRot = 0; bikeLift = 0; bikeDX = 0; speed = 4500; nitro = Math.max(nitro, 40); touches = {};
+    revived = true; state = 'play'; crashT = 0; bikeRot = 0; bikeLift = 0; bikeDX = 0; speed = 4500; nitro = Math.max(nitro, 40); touches = {}; fxClearAhead();
     for (var i = 0; i < cars.length; i++) { var c = cars[i]; if (c.active && Math.abs(wrapS(c.z - pos)) < 9000) placeCar(c, DRAW * SEG + 500, DRAW * SEG + 14000); }
     overEl.classList.remove('on'); ctlEl.classList.add('on'); sndStart();
   });
@@ -1919,6 +1926,7 @@ function init3D() {
   var bgg = new THREE.BoxGeometry(2.1, 0.95, 0.3); bgg.translate(0, 0.62, 0); hzBar = mkI(bgg, new THREE.MeshLambertMaterial({ map: barT }), 12);
   var cng = new THREE.ConeGeometry(0.3, 0.8, 10); cng.translate(0, 0.4, 0); hzCone = mkI(cng, new THREE.MeshLambertMaterial({ color: 0xff7a1a }), 40);
   hzRock = mkI(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0x6d6a66 }), 6);
+  [hzOil, hzSand, hzRing, hzBar, hzCone, hzRock].forEach(function (m) { m.material.fog = false; });   /* a hazard must never hide in the fog */
   /* arcade effects: boost pads (chevrons), spinning coins, the nitro shockwave ring */
   var pc = document.createElement('canvas'); pc.width = 128; pc.height = 192; var px = pc.getContext('2d');
   px.fillStyle = '#0d2a6a'; px.fillRect(0, 0, 128, 192); px.strokeStyle = '#4C8DFF'; px.lineWidth = 6; px.strokeRect(5, 5, 118, 182);
@@ -2097,7 +2105,7 @@ function buildCars() {
   var truckBody = mergeParts([{ g: bx, m: T(0, 1.75, 0.3, 0, 0, 0, 2.1, 2.5, 5.4) }, { g: bx, m: T(0, 0.75, -2.0, 0, 0, 0, 1.9, 0.9, 1.4) }]);
   var truckDet = mergeParts([{ g: bx, m: T(-0.7, 0.9, 3.02, 0, 0, 0, 0.4, 0.2, 0.07), c: red }, { g: bx, m: T(0.7, 0.9, 3.02, 0, 0, 0, 0.4, 0.2, 0.07), c: red }, { g: bx, m: T(0, 1.75, 3.01, 0, 0, 0, 0.05, 2.3, 0.04), c: [0.35, 0.35, 0.4] }, { g: bx, m: T(0, 0.5, 3.0, 0, 0, 0, 2.0, 0.22, 0.14), c: dark }, { g: bx, m: T(0, 0.02, 0.2, 0, 0, 0, 1.8, 0.02, 5.6), c: shadow }].concat(wheels(2.0, 4.2, 0.4)));
   CARCOLS.forEach(function (cc, i) { carMats[i] = new THREE.MeshLambertMaterial({ color: new THREE.Color(cc[0]) }); });
-  var detMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  var detMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });   /* car lights and windows show through fog */
   for (var i = 0; i < MAXCARS; i++) {
     var g = new THREE.Group(), body = new THREE.Mesh(sedanBody, carMats[0]), det = new THREE.Mesh(sedanDet, detMat), tb = new THREE.Mesh(truckBody, carMats[0]), td = new THREE.Mesh(truckDet, detMat);
     g.add(body); g.add(det); g.add(tb); g.add(td); g.visible = false; scene.add(g);
@@ -2424,7 +2432,7 @@ function render(dt) {
 
     /* colours */
     var fgn = 40, fgf = 262, fc = cur.bot;
-    if (wxK > 0.01) { var fog2 = wxType === 'fog'; fgf = 262 + ((fog2 ? cf('weather', 'fogFar', 100) : cf('weather', 'rainFar', 200)) - 262) * wxK; fgn = 40 + ((fog2 ? 14 : 28) - 40) * wxK; fc = [fc[0] + ((fog2 ? 176 : 112) - fc[0]) * wxK * 0.55, fc[1] + ((fog2 ? 184 : 122) - fc[1]) * wxK * 0.55, fc[2] + ((fog2 ? 196 : 138) - fc[2]) * wxK * 0.55]; }
+    if (wxK > 0.01) { var fog2 = wxType === 'fog'; fgf = 262 + ((fog2 ? cf('weather', 'fogFar', 150) : cf('weather', 'rainFar', 200)) - 262) * wxK; fgn = 40 + ((fog2 ? 30 : 34) - 40) * wxK; fc = [fc[0] + ((fog2 ? 176 : 112) - fc[0]) * wxK * 0.55, fc[1] + ((fog2 ? 184 : 122) - fc[1]) * wxK * 0.55, fc[2] + ((fog2 ? 196 : 138) - fc[2]) * wxK * 0.55]; }
     scene.fog.near = fgn; scene.fog.far = fgf; scene.fog.color.setRGB(fc[0] / 255, fc[1] / 255, fc[2] / 255); renderer.setClearColor(scene.fog.color, 1);
     groundMesh.material.color.setRGB(cur.g0[0] / 255, cur.g0[1] / 255, cur.g0[2] / 255);
     var sc = skyGeo.attributes.color, sp = skyGeo.attributes.position, yy;
@@ -2588,8 +2596,8 @@ function render(dt) {
         } else if (hh.type === 'rock' && nRock < 6) {
           if (rpt(hh.z, LANES[hh.bl[0]])) {
             hf = clamp(hh.t / cf('hazards', 'rockFallS', 0.8), 0, 1);
-            if (hd < cf('hazards', 'rockFallM', 62) * 100 || hf > 0) { hy = 0.9 + (1 - hf) * (1 - hf) * 24; dummy.position.set(rptX, hy, rptZ); dummy.rotation.set(0.6, hh.ph * 6, 0.3); dummy.scale.set(1.15, 0.95, 1.05); dummy.updateMatrix(); hzRock.setMatrixAt(nRock++, dummy.matrix); }
-            if (hf < 1 && hd < cf('hazards', 'rockWarnM', 100) * 100 && nRing < 6) { var rs2 = 0.8 + 0.25 * Math.sin(time * 12) + (1 - hf) * 0.3; dummy.position.set(rptX, 0.06, rptZ); dummy.rotation.set(0, 0, 0); dummy.scale.set(rs2, 1, rs2); dummy.updateMatrix(); hzRing.setMatrixAt(nRing++, dummy.matrix); }
+            if (hd < cf('hazards', 'rockFallM', 130) * 100 || hf > 0) { hy = 0.9 + (1 - hf) * (1 - hf) * 24; dummy.position.set(rptX, hy, rptZ); dummy.rotation.set(0.6, hh.ph * 6, 0.3); dummy.scale.set(1.15, 0.95, 1.05); dummy.updateMatrix(); hzRock.setMatrixAt(nRock++, dummy.matrix); }
+            if (hf < 1 && hd < cf('hazards', 'rockWarnM', 170) * 100 && nRing < 6) { var rs2 = 0.8 + 0.25 * Math.sin(time * 12) + (1 - hf) * 0.3; dummy.position.set(rptX, 0.06, rptZ); dummy.rotation.set(0, 0, 0); dummy.scale.set(rs2, 1, rs2); dummy.updateMatrix(); hzRing.setMatrixAt(nRing++, dummy.matrix); }
           }
         }
       }
