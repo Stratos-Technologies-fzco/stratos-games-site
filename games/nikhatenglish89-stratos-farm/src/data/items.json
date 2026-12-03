@@ -33,7 +33,7 @@
   {
    "id": "strawberry",
    "name": "Strawberry",
-   "sellPrice": 9,
+   "sellPrice": 19,
    "kind": "crop"
   },
   {
@@ -189,7 +189,7 @@
   {
    "id": "strawberry_jam",
    "name": "Strawberry Jam",
-   "sellPrice": 85,
+   "sellPrice": 115,
    "kind": "product"
   },
   {
