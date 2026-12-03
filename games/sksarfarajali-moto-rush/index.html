@@ -1138,7 +1138,7 @@ function bossStep(rdt) {
 /* returns true if the police catch you */
 function policeStep(rdt) {
   var C = CFG.police || {};
-  if (mode === 'lap') return false;
+  if (mode === 'lap' || mode === 'demo') return false;
   if (!police.on) {
     police.cool = Math.max(0, police.cool - rdt);
     if (heatLv >= (C.level || 3) && speed > MAXS * (C.minSpeed || 0.8) && police.cool <= 0 && dist > 600 && !air && !bossActive()) { police.on = true; police.gap = C.gap || 40; police.t = 0; police.siren = 0; callout('POLICE!', { cls: 'wipe', sub: 'STAY AHEAD FOR ' + (C.escape || 18) + ' S', hold: 1800 }); track('police_start', {}); }
