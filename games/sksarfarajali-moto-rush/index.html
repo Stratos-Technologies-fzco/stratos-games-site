@@ -367,6 +367,10 @@ body.lapmode #fxLad{left:calc(24px*var(--u) + 262px*var(--u))}
 body.racing #ctlHint.on{display:block}
 #ctl #nitro.empty{opacity:.42}
 
+/* ---- chase and duel bar ---- */
+#cop{position:fixed;left:50%;bottom:calc(98px*var(--u) + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;z-index:4;pointer-events:none;padding:6px 14px;background:rgba(11,13,18,.88);border-left:5px solid #ff3b30;border-right:5px solid #2b6bff;color:#F4F1EA;font:800 clamp(13px,calc(19px*var(--u)),19px) 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:1.5px;white-space:nowrap}
+body.racing #cop.on{display:block}
+
 /* ---- heat ---- */
 #heat{position:fixed;left:50%;bottom:calc(22px*var(--u) + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:4px;width:clamp(96px,24vw,230px);z-index:4;pointer-events:none}
 body.racing:not(.lapmode) #heat{display:flex}
@@ -582,6 +586,7 @@ body.racing #fxb,body.sub #fxb,body.racing #qb,body.sub #qb{display:none}
 <div id="fxc"></div>
 <div id="pw" aria-live="polite"></div>
 <div id="ctlHint" aria-live="polite"></div>
+<div id="cop" aria-live="polite"></div>
 <div id="heat"><span id="heatTxt">HEAT</span><b><i id="heatBar"></i></b></div>
 <div id="fxLad"><b>&times;2 NICE</b><b>&times;4 CLOSE CALL</b><b>&times;8 INSANE</b></div>
 <button id="fxb" type="button"></button>
@@ -777,6 +782,7 @@ function cf(group, key, def) { var g = CFG[group]; return g && g[key] != null ? 
 var FX_SLIP_FILL = cf('fx', 'slipFill', 1.5), FX_SLIP_BURST = cf('fx', 'slipBurst', 0.9), FX_SLIP_CD = cf('fx', 'slipCooldown', 4), FX_PAD_BURST = cf('fx', 'padBurst', 1.0), FX_BOOST_CAP = cf('fx', 'boostCap', 1.18);   /* seconds to fill, burst length, wait before the next one, pad burst length, top speed during a burst (x normal top speed) */
 var tsc = 1, tscT = 1, fxN = 0, fxNear = 0, fxNearSide = 1, fxSlip = 0, fxSlipCd = 0, fxDraft = false, slipCar = null, slipIdx = -1, boostT = 0, boostAmt = 0, fxFlash = 0, fxTilt = 0, fxDbl = false, crashLen = 1.1, ringT = -1, nitroPrev = false;
 var fallDet = false, fallModel = null, crashA = 0, fallDone = false, fallSide = 1, riderFl = 0, fxPh = 0, fq = new THREE.Quaternion(), fe = new THREE.Euler(0, 0, 0, 'YXZ'), fc = new THREE.Vector3(), airV = new THREE.Vector3();
+var police = { on: false, gap: 40, t: 0, cool: 20, siren: 0 }, bosses = [], copMesh = null, copBar = '';
 var heat = 0, heatLv = 0, zoneNo = 0, tunz = [], beatT = 0, heatRim = null, zCache = {};
 function heatMult() { return cf('heat', 'mult', [1, 1.25, 1.5, 2])[heatLv] || 1; }
 function addHeat(v) { heat = clamp(heat + v, 0, 100); }
@@ -800,6 +806,7 @@ function fxNearMiss(ch, pts, ci) {
   if (fxFull() && !demo) { fxNear = 0.4; fxNearSide = cars[ci] && cars[ci].off >= playerX ? 1 : -1; }
 }
 function fxCrash() {
+  police.on = false; police.cool = Math.max(police.cool, 30); bosses.forEach(function (b) { if (b.state === 1) bossEnd(b); });
   heat = 0; heatLv = 0; air = null; pw.magnet = pw.shield = pw.x2 = pw.bullet = 0; stuntChain = 0;
   var full = fxFull(); crashA = 0; fallDone = true; fallSide = playerX > 0 ? -1 : 1; fxFlash = full ? 1 : 0; fxTilt = full ? (playerX > 0 ? -0.14 : 0.14) : 0; fxDbl = full; crashLen = (full || lap.on) ? 1.5 : 1.1; shake = full ? 2.2 : 1;
   buzz(40);
@@ -827,6 +834,8 @@ function fxRestore() {
 /* per real-time frame: eases, time scale, HUD classes */
 function fxFrame(dt) {
   pwHud(dt);
+  var cb = ''; if (state === 'play') { var ba = bossActive(); if (police.on) cb = 'POLICE ' + Math.round(police.gap) + ' M BEHIND \u00b7 ' + Math.max(0, Math.ceil(cf('police', 'escape', 18) - police.t)) + ' S'; else if (ba && ba.type === 'duel') cb = 'DUEL \u00b7 ' + Math.max(0, Math.ceil(cf('boss', 'duelSeconds', 15) - ba.t)) + ' S \u00b7 ' + (wrapS(ba.rz - pos) < 0 ? 'YOU LEAD' : Math.round(wrapS(ba.rz - pos) * M) + ' M BEHIND'); }
+  if (cb !== copBar) { copBar = cb; var ce = document.getElementById('cop'); if (ce) { ce.textContent = cb; ce.className = cb ? 'on' : ''; } }
   var hint = state !== 'play' ? '' : air ? 'IN THE AIR: \u25c0 FLIP \u00b7 SPIN \u25b6' : slickT > 0 ? 'SLIDING: STEERING IS SLOW' : nitro < 1 && wantNitro() ? 'NITRO EMPTY: NEAR MISSES REFILL IT' : '';
   var he0 = document.getElementById('ctlHint'); if (he0 && he0.textContent !== hint) { he0.textContent = hint; he0.className = hint ? 'on' : ''; }
   var nb0 = document.getElementById('nitro'); if (nb0) nb0.classList.toggle('empty', state === 'play' && nitro < 1);
@@ -879,7 +888,7 @@ function fairBlock(cands, taken) {
 /* everything on the road is planned once per track from the run's seed, at fixed places: the Daily Run is the same road for everyone */
 function fxPlan(seed) {
   var r = rng(seed ^ 0x51ed77), z0 = SEG * 4, z, i, H = CFG.hazards || {}, W = CFG.weather || {};
-  pads = []; coinsL = []; hz = []; wxz = []; ramps = []; pups = []; risks = []; tunz = [];
+  pads = []; coinsL = []; hz = []; wxz = []; ramps = []; pups = []; risks = []; tunz = []; bosses = [];
   z = z0 + 45000 + r() * 25000; while (z < z0 + L - 20000) { pads.push({ z: z % L, off: LANES[(r() * 4) | 0], used: false, d: 99999 }); z += 70000 + r() * 40000; }
   z = z0 + 25000 + r() * 15000;
   while (z < z0 + L - 20000) {
@@ -915,6 +924,9 @@ function fxPlan(seed) {
     for (qz = z + 6200; qz < z + qln - 3000; qz += 9000) hz.push({ z: qz % L, u: 0, ph: 0, ls: [qli, 1, 2, 3], bl: [qli], type: 'oil', fixed: true, d: 99999, hit: false, t: 0, thud: false });
     z += qln + qg[0] + r() * (qg[1] - qg[0]);
   }
+  /* rare boss events */
+  var Bs = CFG.boss || {}, bk = r() < 0.5 ? 0 : 1; bosses = []; z = z0 + (Bs.first || 160000);
+  while (z < z0 + L - 40000) { var gl = (r() * 4) | 0; bosses.push({ z: z % L, type: (bk++ % 2) ? 'duel' : 'convoy', lane: gl, v: r(), state: 0, d: 99999, said: false }); z += (Bs.gap || 200000); }
   /* a tunnel section, outside the track that is already a tunnel */
   var Tn = CFG.tunnels || {}, tl = Tn.len || [20000, 26000]; tunz = [];
   if (runTrack !== 5) { z = z0 + (Tn.first || 215000); if (z + tl[1] < z0 + L - 15000) { var tln = tl[0] + r() * (tl[1] - tl[0]); tunz.push({ a: z, b: z + tln, said: false }); } }
@@ -1018,6 +1030,70 @@ function pwHud(dt) {
   if (h !== pwHudLast) { pwHudLast = h; el.innerHTML = h; }
 }
 function riskAt(z) { for (var i = 0; i < risks.length; i++) if (z >= risks[i].a && z <= risks[i].b) return risks[i]; return null; }
+/* ---- police chase and boss events ---- */
+function sfxSiren() { if (!aud || !soundOn) return; try { var t = aud.currentTime, o = aud.createOscillator(), g = aud.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(880, t + 0.35); o.frequency.linearRampToValueAtTime(620, t + 0.7); g.gain.setValueAtTime(0.025, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.75); o.connect(g); g.connect(aud.destination); o.start(); o.stop(t + 0.78); } catch (e) {} }
+function bossActive() { for (var i = 0; i < bosses.length; i++) if (bosses[i].state === 1) return bosses[i]; return null; }
+function bossEnd(b) { b.state = 2; if (b.mesh) { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh = null; } for (var i = 0; i < cars.length; i++) if (cars[i].boss === b) cars[i].boss = null; }
+function duelMesh(ri, bike) {
+  if (!rivalMat) rivalMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  var keep = save.sel; save.sel = 0; applyRider(ri); applyLook(bike); var m = models[bike]; poseRider(m, 0, 0.8, 0); m.w.updateWorldMatrix(true, true);
+  var mesh = new THREE.Mesh(lapBakeModel(m, RIDERS[ri].helm.base), rivalMat); mesh.frustumCulled = false; mesh.visible = false; mesh.rotation.order = 'YXZ'; scene.add(mesh); save.sel = keep; applyRider(save.rider); applyLook(save.bike); return mesh;
+}
+function bossReward(score, coins, title) { addScore(score); runCoins += coins; callout(title, { cls: 'gold', pts: score, sub: '+' + coins + ' COINS', hold: 1700 }); beep(1320); buzz(30); chal('boss', 1); track('boss_beaten', { type: title }); }
+function bossStep(rdt) {
+  var B = CFG.boss || {}, act = 14000 + DRAW * SEG, i, k, c;
+  for (i = 0; i < bosses.length; i++) {
+    var b = bosses[i], d = wrapS(b.z - pos);
+    if (b.d < -L * 0.25 && d > 0 && b.state === 2) b.state = 0;
+    b.d = d;
+    if (b.state === 0 && d > 9000 && d < act && !police.on && !bossActive()) {
+      b.state = 1; b.t = 0;
+      if (b.type === 'convoy') {
+        for (k = 0; k < cars.length; k++) { c = cars[k]; if (c.active && Math.abs(wrapS(c.z - b.z)) < 3500) c.active = false; }
+        var n = 0, lanes = [0, 1, 2, 3].filter(function (l) { return l !== b.lane; });
+        for (k = cars.length - 1; k >= 0 && n < 3; k--) { c = cars[k]; if (c.active) continue; c.active = true; c.boss = b; c.z = (b.z + n * 120) % L; c.off = LANES[lanes[n]]; c.speed = MAXS * 0.2; c.truck = true; c.w = 0.4; c.colI = n % CARCOLS.length; c.col = CARCOLS[c.colI]; n++; }
+        callout('CONVOY AHEAD', { cls: 'small gold', sub: 'ONE GAP: LANE ' + (b.lane + 1) + ' FROM THE LEFT', hold: 2200 }); sfxBass(); track('boss_start', { type: 'convoy' });
+      } else {
+        var others = []; for (k = 0; k < RIDERS.length; k++) if (k !== save.rider) others.push(k);
+        b.ri = others[(b.v * others.length) | 0]; b.rz = (pos + 2600) % L; b.off = LANES[b.lane === 0 || b.lane === 3 ? 1 : b.lane]; b.mesh = duelMesh(b.ri, (b.v * 5) | 0); b.bsc = BIKES[(b.v * 5) | 0].look.sc;
+        callout('RIVAL DUEL', { cls: 'small gold', sub: 'BE AHEAD OF ' + RIDERS[b.ri].name.toUpperCase() + ' IN ' + (B.duelSeconds || 15) + ' S', hold: 2200 }); sfxBass(); track('boss_start', { type: 'duel' });
+      }
+    }
+    if (b.state !== 1) continue;
+    if (b.type === 'convoy') {
+      var lead = null; for (k = 0; k < cars.length; k++) { c = cars[k]; if (c.active && c.boss === b) { lead = c; break; } }
+      if (!lead) { bossEnd(b); continue; }
+      for (k = 0; k < cars.length; k++) { c = cars[k]; if (c.active && c.boss !== b && Math.abs(wrapS(c.z - lead.z)) < 2600 && Math.abs(c.off - LANES[b.lane]) < 0.3) c.active = false; }   /* the gap lane stays open */
+      if (wrapS(lead.z - pos) < -900) { bossReward(B.convoyReward || 600, B.convoyCoins || 30, 'CONVOY CLEARED'); bossEnd(b); }
+    } else {
+      /* the duel rival rides by your rules: it moves over for traffic, and has to slow if it cannot */
+      var spd9 = MAXS * (B.duelSpeed || 0.96), blk = [9999, 9999, 9999, 9999], li9;
+      for (k = 0; k < cars.length; k++) { c = cars[k]; if (!c.active) continue; var ahead = wrapS(c.z - b.rz); if (ahead < -200 || ahead > 2200) continue; for (li9 = 0; li9 < 4; li9++) if (Math.abs(c.off - LANES[li9]) < 0.3) blk[li9] = Math.min(blk[li9], Math.max(0, ahead)); }
+      var cur = 0; for (li9 = 1; li9 < 4; li9++) if (Math.abs(LANES[li9] - b.off) < Math.abs(LANES[cur] - b.off)) cur = li9;
+      if (b.tgt === undefined) b.tgt = cur;
+      if (blk[b.tgt] < 2200) { var bestL9 = b.tgt; [cur - 1, cur + 1].forEach(function (n9) { if (n9 >= 0 && n9 < 4 && blk[n9] > blk[bestL9]) bestL9 = n9; }); b.tgt = bestL9; }
+      b.off += clamp(LANES[b.tgt] - b.off, -1.1 * rdt, 1.1 * rdt);
+      if (blk[cur] < 700) spd9 = Math.min(spd9, MAXS * 0.5);
+      b.t += rdt; b.rz = (b.rz + spd9 * rdt) % L;
+      if (b.t >= (B.duelSeconds || 15)) { if (wrapS(b.rz - pos) < 0) bossReward(B.duelReward || 700, B.duelCoins || 40, 'DUEL WON'); else callout('DUEL LOST', { cls: 'small', sub: 'NEXT TIME' }); bossEnd(b); }
+    }
+  }
+}
+/* returns true if the police catch you */
+function policeStep(rdt) {
+  var C = CFG.police || {};
+  if (mode === 'lap') return false;
+  if (!police.on) {
+    police.cool = Math.max(0, police.cool - rdt);
+    if (heatLv >= (C.level || 3) && speed > MAXS * (C.minSpeed || 0.8) && police.cool <= 0 && dist > 600 && !air && !bossActive()) { police.on = true; police.gap = C.gap || 40; police.t = 0; police.siren = 0; callout('POLICE!', { cls: 'wipe', sub: 'STAY AHEAD FOR ' + (C.escape || 18) + ' S', hold: 1800 }); track('police_start', {}); }
+    return false;
+  }
+  police.t += rdt; police.siren -= rdt; if (police.siren <= 0) { police.siren = 1.1; sfxSiren(); }
+  if (!air) police.gap = clamp(police.gap + (speed - MAXS * (C.copSpeed || 0.93)) * M * rdt, 0, 80);
+  if (police.t >= (C.escape || 18)) { police.on = false; police.cool = C.cooldown || 45; addScore(C.reward || 800); runCoins += C.coins || 60; addHeat(-30); callout('ESCAPED!', { cls: 'gold', pts: C.reward || 800, sub: '+' + (C.coins || 60) + ' COINS', hold: 1700 }); beep(1320); chal('escape', 1); track('police_escaped', {}); return false; }
+  if (police.gap <= 0) { police.on = false; police.cool = C.cooldown || 45; callout('CAUGHT!', { cls: 'wipe', sub: 'THE SHIELD GOES FIRST', hold: 1200 }); track('police_caught', { shield: pw.shield > 0 }); return true; }
+  return false;
+}
 /* ---- heat and zones ---- */
 function tunAt(z) { for (var i = 0; i < tunz.length; i++) if (z >= tunz[i].a && z <= tunz[i].b) return true; return false; }
 function heatStep(rdt) {
@@ -1105,6 +1181,8 @@ function fxStep(rdt, moved, sdt) {
     }
   }
   if (hz.length && hzStep(rdt)) crashed = true;
+  if (bosses.length) bossStep(rdt);
+  if (policeStep(rdt)) crashed = true;
   return crashed;
 }
 /* ---- Lap Race (Phase 2): 3 laps of a fixed closed loop against 5 rival riders ---- */
@@ -1352,7 +1430,7 @@ function placeCar(c, minA, maxA) {
     for (var k = 0; k < cars.length; k++) { var o = cars[k]; if (o !== c && o.active && Math.abs(wrapS(o.z - z)) < 800) { ok = false; break; } }
     if (!ok) continue;
     c.z = z; c.off = LANES[li]; c.speed = MAXS * LANESPEED[li] * (0.95 + rand() * 0.1);
-    c.truck = rand() < 0.2; c.w = c.truck ? 0.4 : 0.34; c.colI = (rand() * CARCOLS.length) | 0; c.col = CARCOLS[c.colI]; c.active = true;
+    c.boss = null; c.truck = rand() < 0.2; c.w = c.truck ? 0.4 : 0.34; c.colI = (rand() * CARCOLS.length) | 0; c.col = CARCOLS[c.colI]; c.active = true;
     return true;
   }
   c.active = false; return false;
@@ -1367,7 +1445,7 @@ function resetRun(m, trk, seedOv) {
   if (m === 'lap') buildLapTrack(runTrack); else buildTrack(seed, runTrack >= 0 ? TRACKS[runTrack].curves : 3);
   rand = rng(seed ^ 0x9e3779b9);
   trafK = runTrack >= 0 ? [0.7, 0.85, 1, 1.15, 1.3][TRACKS[runTrack].traffic - 1] : 1;
-  randFx = rng(seed ^ 0x51ed77); runCoins = 0; fxPlan(seed); slickT = 0; sandT = 0; wxK = 0; wxType = null; fxParts = []; btnNitro = false; btnBrake = false; air = null; stuntChain = 0; stuntT = 0; invulT = 0; heat = 0; heatLv = 0; zoneNo = 0; beatT = 0; pw = { magnet: 0, shield: 0, x2: 0, bullet: 0 };
+  randFx = rng(seed ^ 0x51ed77); runCoins = 0; fxPlan(seed); slickT = 0; sandT = 0; wxK = 0; wxType = null; fxParts = []; btnNitro = false; btnBrake = false; bosses.forEach(function (b) { if (b.state === 1) bossEnd(b); }); police = { on: false, gap: 40, t: 0, cool: 20, siren: 0 }; air = null; stuntChain = 0; stuntT = 0; invulT = 0; heat = 0; heatLv = 0; zoneNo = 0; beatT = 0; pw = { magnet: 0, shield: 0, x2: 0, bullet: 0 };
   fxSlip = 0; fxSlipCd = 0; fxDraft = false; slipCar = null; boostT = 0; boostAmt = 0; ringT = -1; crashLen = 1.1; tsc = tscT = 1; fxClear();
   pos = SEG * 4; speed = 0; playerX = 0; steerV = 0; nitro = 60; nitroOn = false; wheelT = 0; wheelAmt = 0; dist = 0; bonus = 0;
   chain = 0; chainT = 0; crashT = 0; revived = false; shake = 0; nextKm = 1000; pops = []; sparks = []; bgOff = 0; draft = 0;
@@ -2162,6 +2240,12 @@ function init3D() {
   pupGlow = mkI(flatP(3.0, 3.0), new THREE.MeshBasicMaterial({ map: radialTex('rgba(255,255,255,.85)', 'rgba(255,255,255,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 10);
   for (var pgi = 0; pgi < 10; pgi++) pupGlow.setColorAt(pgi, new THREE.Color(1, 1, 1));
   [hzOil, hzSand, hzRing, hzBar, hzCone, hzRock].forEach(function (m) { m.material.fog = false; });   /* a hazard must never hide in the fog */
+  /* the police cruiser: only seen when it draws alongside */
+  copMesh = new THREE.Group(); var cbx0 = new THREE.BoxGeometry(1, 1, 1);
+  function cop(x, y, z, sx, sy, sz, col, basic) { var m = new THREE.Mesh(cbx0, basic ? new THREE.MeshBasicMaterial({ color: col, fog: false }) : new THREE.MeshLambertMaterial({ color: col })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); copMesh.add(m); return m; }
+  cop(0, 0.65, 0, 1.75, 0.62, 4.2, 0xf2f2f2); cop(0, 1.1, 0.25, 1.45, 0.5, 2.0, 0x15151c); cop(0, 0.66, 0, 1.77, 0.3, 1.5, 0x15151c); cop(-0.34, 1.44, 0.25, 0.55, 0.16, 0.34, 0xff2b2b, true); cop(0.34, 1.44, 0.25, 0.55, 0.16, 0.34, 0x2b6bff, true);
+  [[-0.85, 1.35], [0.85, 1.35], [-0.85, -1.35], [0.85, -1.35]].forEach(function (w) { cop(w[0], 0.32, w[1], 0.3, 0.62, 0.7, 0x0b0b0e); });
+  copMesh.visible = false; scene.add(copMesh);
   /* arcade effects: boost pads (chevrons), spinning coins, the nitro shockwave ring */
   var pc = document.createElement('canvas'); pc.width = 128; pc.height = 192; var px = pc.getContext('2d');
   px.fillStyle = '#0d2a6a'; px.fillRect(0, 0, 128, 192); px.strokeStyle = '#4C8DFF'; px.lineWidth = 6; px.strokeRect(5, 5, 118, 182);
@@ -2855,6 +2939,10 @@ function render(dt) {
     rampMesh.count = nRamp; rampMesh.visible = nRamp > 0; rampMesh.instanceMatrix.needsUpdate = true;
     Object.keys(pupMeshes).forEach(function (k9) { var m9 = pupMeshes[k9]; m9.count = pcount[k9]; m9.visible = pcount[k9] > 0; m9.instanceMatrix.needsUpdate = true; });
     pupGlow.count = nGlow; pupGlow.visible = nGlow > 0; pupGlow.instanceMatrix.needsUpdate = true; if (pupGlow.instanceColor) pupGlow.instanceColor.needsUpdate = true;
+    /* police cruiser alongside, and the duel rival */
+    copMesh.visible = false;
+    if (police.on && state === 'play' && police.gap < 7) { var cz9 = (pos - police.gap / M + L) % L; if (rpt(cz9, clamp(playerX + (playerX > 0 ? -0.6 : 0.6), -1.1, 1.1))) { copMesh.position.set(rptX, 0, rptZ); copMesh.rotation.y = -rptT; copMesh.visible = true; } }
+    for (var bi9 = 0; bi9 < bosses.length; bi9++) { var bb = bosses[bi9]; if (bb.state !== 1 || !bb.mesh) continue; bb.mesh.visible = false; var bd9 = wrapS(bb.rz - pos) * M; if (bd9 > -4 && bd9 < 140 && rpt(bb.rz, bb.off + Math.sin(time * 1.3) * 0.06)) { bb.mesh.position.set(rptX, 0, rptZ); bb.mesh.rotation.set(0, -rptT, Math.cos(time * 1.3) * 0.05); bb.mesh.scale.setScalar(bb.bsc); bb.mesh.visible = true; } }
     var nr = 0, rc = new THREE.Color();
     if (lap.on && lap.rm && state !== 'menu') {
       var rj, rv2, rd, rk, rl0, rf, rcx, rcz, rth, rlt, rcv, rmx, rrx;
@@ -3025,6 +3113,11 @@ function fxDraw(dt) {
     if (!heatRim || heatRim.width !== W || heatRim.height !== H) { heatRim = document.createElement('canvas'); heatRim.width = W; heatRim.height = H; var hx = heatRim.getContext('2d'), hg = hx.createRadialGradient(W / 2, H / 2, Math.hypot(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.52); hg.addColorStop(0, 'rgba(255,110,40,0)'); hg.addColorStop(1, 'rgba(255,90,30,.5)'); hx.fillStyle = hg; hx.fillRect(0, 0, W, H); }
     ctx.globalAlpha = 0.28 * (heatLv - 1); ctx.drawImage(heatRim, 0, 0); ctx.globalAlpha = 1;
   }
+  if (play && police.on) {   /* red and blue at the edges, a slow pulse (steady with reduced effects) */
+    var ph = full ? (Math.sin(time * 9) + 1) / 2 : 0.5, ew = W * 0.1, gr0 = ctx.createLinearGradient(0, 0, ew, 0), gr1 = ctx.createLinearGradient(W, 0, W - ew, 0), near = 0.2 + 0.3 * (1 - police.gap / 80);
+    gr0.addColorStop(0, 'rgba(255,40,40,' + near * ph + ')'); gr0.addColorStop(1, 'rgba(255,40,40,0)'); gr1.addColorStop(0, 'rgba(40,100,255,' + near * (1 - ph) + ')'); gr1.addColorStop(1, 'rgba(40,100,255,0)');
+    ctx.fillStyle = gr0; ctx.fillRect(0, 0, ew, H); ctx.fillStyle = gr1; ctx.fillRect(W - ew, 0, ew, H);
+  }
   /* 01 nitro: rim glow always, speed lines and shockwave only in full mode */
   if (fxN > 0.02 && play) { ctx.save(); ctx.globalAlpha = Math.min(1, fxN); ctx.translate(W / 2, H / 2); if (full) ctx.rotate((Math.random() - 0.5) * 0.02); ctx.drawImage(full ? nitroSprites.full : nitroSprites.rim, -W / 2, -H / 2); ctx.restore(); }
   /* 02 near miss: vignette closes in, a white and gold streak whips past on the side of the car */
@@ -3144,7 +3237,7 @@ applyQual(); resetRun('free'); state = 'menu'; speed = 0; menuTraffic(); renderM
     if (loc && new URLSearchParams(location.search).get('screen') === 'garage') setTimeout(function () { document.getElementById('bGarage').click(); }, 300);
   } catch (e) {}
 })();
-window.__moto = { race: function () { return { clock: lap.clock, timeUp: lap.timeUp, rec: lap.rec ? lap.rec.length : 0, ghost: lap.ghost ? { t: lap.ghost.t, n: lap.ghost.s.length } : null, ghostShown: !!(lap.gmesh && lap.gmesh.visible), personas: lap.rivals.map(function (r) { return r.p; }), xp: save.xp }; }, setClock: function (v) { lap.clock = v; }, setLapD: function (v) { var m = v - lap.d; lap.d = v; pos = (((START_Z + v) % L) + L) % L; }, heat: function () { return { heat: heat, lv: heatLv, zone: zoneNo, tun: tunz, traffic: zoneTraffic(), night: zoneTheme() !== THEMES[themeIdx] }; }, setHeat: function (v) { heat = v; }, setDist: function (v) { dist = v; }, stunt: function () { return { air: air ? { t: air.t, h: air.h, pitch: air.pitch, yaw: air.yaw } : null, pw: pw, chain: stuntChain, coins: runCoins, bonus: bonus }; }, addRamp: function (z, off) { ramps.push({ z: z, off: off, used: false, d: 99999 }); }, addPup: function (z, off, type) { var it = { z: z, off: off, type: type, v: 0.99, taken: false, d: 99999 }; pups.push(it); return it; }, plan2: function () { return { ramps: ramps, pups: pups, risks: risks }; }, plan: function () { return { pads: pads, coins: coinsL, hz: hz, wx: wxz }; }, fair: fairBlock, qual: function () { return { quality: quality, DRAW: DRAW, q: save.qual }; }, eff: function () { return { slickT: slickT, sandT: sandT, wxK: wxK, wxType: wxType, parts: fxParts.length, draw: [hzOil.count, hzSand.count, hzBar.count, hzCone.count, hzRock.count, hzRing.count, hzOil.visible, hzOil.material.opacity], hit: hz.filter(function (h) { return h.hit; }).length }; }, addHz: function (o) { o.d = 99999; o.bl = o.bl || [1]; o.hit = false; o.t = 0; o.ls = [0, 1, 2, 3]; o.u = 0; o.ph = 0; hz.push(o); return o; }, addWx: function (a, b, type) { wxz.push({ a: a, b: b, u: 0, type: type, said: true }); }, fall: function () { return { det: fallDet, A: crashA, done: fallDone }; }, startLap: startLap, lapState: function () { return lap; }, addBonus: function (n) { bonus += n; }, run: function () { return { runTrack: runTrack, themeIdx: themeIdx, mode: mode, trafK: trafK }; }, TRACKS: TRACKS, setTrack: function (i) { pickTrack = i; },  gl: function () { return { renderer: renderer, scene: scene, camera: camera, bike: bikeRoot, THREE: THREE, models: models, apply: applyLook, state: function () { return { pos: pos, playerX: playerX }; }, horizon: horizon, segs: segs, cars: cars, carObjs: carObjs, sunMesh: sunMesh, skyMesh: skyMesh, P: { x: Px, z: Pz, t: Th }, wrapS: wrapS, M: M, SEG: SEG, ROADM: ROADM, LANES: LANES, set: function (o) { if (o.pos != null) pos = o.pos; if (o.playerX != null) playerX = o.playerX; if (o.theme != null) { themeIdx = o.theme; lastTheme = o.theme; } if (o.bgAng != null) bgAng = o.bgAng; if (o.startTheme != null) startTheme = o.startTheme; if (o.quality != null) { quality = o.quality; if (!quality) DRAW = 80; } } }; }, ui: { save: save, chal: chal, calc: calcPerf, gen: genChal, ensure: ensureChal, garage: function () { document.getElementById('bGarage').click(); }, missions: function () { document.getElementById('bMissions').click(); } }, demo: startDemo, start: startRun, get: function () { return { ahead: cars.filter(function (c) { return c.active; }).map(function (c) { return { d: wrapS(c.z - pos), off: c.off }; }).filter(function (c) { return c.d > 0 && c.d < 9000; }), recs: demoRecs, pops: pops.map(function (q) { return q.t; }), px: playerX, state: state, score: curScore(), dist: dist, speed: speed, nitro: nitro, cars: cars.filter(function (c) { return c.active; }).length }; }, crash: crash, keys: keys, sim: function (sec) { for (var t = 0; t < sec * 60 && state !== 'over'; t++) { fxFrame(1 / 60); stepSim((1 / 60) * tsc, 1 / 60); } mixTheme(THEMES[themeIdx], 1); render(1 / 60); },
+window.__moto = { chase: function () { return { police: police, bosses: bosses, cop: copMesh.visible, bar: copBar }; }, bossList: function () { return bosses; }, addBoss: function (type, ahead, lane) { var b = { z: (pos + ahead) % L, type: type, lane: lane, v: 0.3, state: 0, d: 99999 }; bosses.push(b); return b; }, race: function () { return { clock: lap.clock, timeUp: lap.timeUp, rec: lap.rec ? lap.rec.length : 0, ghost: lap.ghost ? { t: lap.ghost.t, n: lap.ghost.s.length } : null, ghostShown: !!(lap.gmesh && lap.gmesh.visible), personas: lap.rivals.map(function (r) { return r.p; }), xp: save.xp }; }, setClock: function (v) { lap.clock = v; }, setLapD: function (v) { var m = v - lap.d; lap.d = v; pos = (((START_Z + v) % L) + L) % L; }, heat: function () { return { heat: heat, lv: heatLv, zone: zoneNo, tun: tunz, traffic: zoneTraffic(), night: zoneTheme() !== THEMES[themeIdx] }; }, setHeat: function (v) { heat = v; }, setDist: function (v) { dist = v; }, stunt: function () { return { air: air ? { t: air.t, h: air.h, pitch: air.pitch, yaw: air.yaw } : null, pw: pw, chain: stuntChain, coins: runCoins, bonus: bonus }; }, addRamp: function (z, off) { ramps.push({ z: z, off: off, used: false, d: 99999 }); }, addPup: function (z, off, type) { var it = { z: z, off: off, type: type, v: 0.99, taken: false, d: 99999 }; pups.push(it); return it; }, plan2: function () { return { ramps: ramps, pups: pups, risks: risks }; }, plan: function () { return { pads: pads, coins: coinsL, hz: hz, wx: wxz }; }, fair: fairBlock, qual: function () { return { quality: quality, DRAW: DRAW, q: save.qual }; }, eff: function () { return { slickT: slickT, sandT: sandT, wxK: wxK, wxType: wxType, parts: fxParts.length, draw: [hzOil.count, hzSand.count, hzBar.count, hzCone.count, hzRock.count, hzRing.count, hzOil.visible, hzOil.material.opacity], hit: hz.filter(function (h) { return h.hit; }).length }; }, addHz: function (o) { o.d = 99999; o.bl = o.bl || [1]; o.hit = false; o.t = 0; o.ls = [0, 1, 2, 3]; o.u = 0; o.ph = 0; hz.push(o); return o; }, addWx: function (a, b, type) { wxz.push({ a: a, b: b, u: 0, type: type, said: true }); }, fall: function () { return { det: fallDet, A: crashA, done: fallDone }; }, startLap: startLap, lapState: function () { return lap; }, addBonus: function (n) { bonus += n; }, run: function () { return { runTrack: runTrack, themeIdx: themeIdx, mode: mode, trafK: trafK }; }, TRACKS: TRACKS, setTrack: function (i) { pickTrack = i; },  gl: function () { return { renderer: renderer, scene: scene, camera: camera, bike: bikeRoot, THREE: THREE, models: models, apply: applyLook, state: function () { return { pos: pos, playerX: playerX }; }, horizon: horizon, segs: segs, cars: cars, carObjs: carObjs, sunMesh: sunMesh, skyMesh: skyMesh, P: { x: Px, z: Pz, t: Th }, wrapS: wrapS, M: M, SEG: SEG, ROADM: ROADM, LANES: LANES, set: function (o) { if (o.pos != null) pos = o.pos; if (o.playerX != null) playerX = o.playerX; if (o.theme != null) { themeIdx = o.theme; lastTheme = o.theme; } if (o.bgAng != null) bgAng = o.bgAng; if (o.startTheme != null) startTheme = o.startTheme; if (o.quality != null) { quality = o.quality; if (!quality) DRAW = 80; } } }; }, ui: { save: save, chal: chal, calc: calcPerf, gen: genChal, ensure: ensureChal, garage: function () { document.getElementById('bGarage').click(); }, missions: function () { document.getElementById('bMissions').click(); } }, demo: startDemo, start: startRun, get: function () { return { ahead: cars.filter(function (c) { return c.active; }).map(function (c) { return { d: wrapS(c.z - pos), off: c.off }; }).filter(function (c) { return c.d > 0 && c.d < 9000; }), recs: demoRecs, pops: pops.map(function (q) { return q.t; }), px: playerX, state: state, score: curScore(), dist: dist, speed: speed, nitro: nitro, cars: cars.filter(function (c) { return c.active; }).length }; }, crash: crash, keys: keys, sim: function (sec) { for (var t = 0; t < sec * 60 && state !== 'over'; t++) { fxFrame(1 / 60); stepSim((1 / 60) * tsc, 1 / 60); } mixTheme(THEMES[themeIdx], 1); render(1 / 60); },
   callout: callout,
   fx: function () { return { pads: pads, coins: coinsL, runCoins: runCoins, boostT: boostT, slip: fxSlip, tsc: tsc, n: fxN, near: fxNear, crashT: crashT, L: L, pos: pos }; },
   addPad: function (z, off) { pads.push({ z: (pos + z) % L, off: off, used: false, d: 99999 }); },

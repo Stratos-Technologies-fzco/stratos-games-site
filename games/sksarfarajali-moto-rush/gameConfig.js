@@ -57,6 +57,12 @@ window.MR_CFG = {
   /* Lap Race: countdown clock (seconds) topped up at every checkpoint (three a lap), light rubber-banding, XP by finishing place */
   race: { clock: 34, add: 15, rubber: 0.045, timeUpCoins: 20, xp: [120, 90, 70, 55, 40, 30], xpPerRank: 500 },
 
+  /* police chase: starts at high heat; stay ahead for `escape` seconds. Being caught costs your shield first, otherwise it ends the run */
+  police: { level: 3, minSpeed: 0.8, cooldown: 45, gap: 40, copSpeed: 0.95, escape: 18, reward: 800, coins: 60 },
+
+  /* rare boss events, planned from the seed: a truck convoy with one gap, or a 15 second duel with a rival */
+  boss: { first: 160000, gap: 200000, convoyReward: 600, convoyCoins: 30, duelSeconds: 15, duelSpeed: 0.96, duelReward: 700, duelCoins: 40 },
+
   /* weather zones: rain or fog patches with less sight and less grip */
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
