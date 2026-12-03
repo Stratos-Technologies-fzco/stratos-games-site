@@ -45,6 +45,15 @@ window.MR_CFG = {
   /* the gold lane: an outer lane with double coins and oil; scoreBonus is the extra share of distance score while in it */
   risk: { first: 130000, gap: [150000, 220000], len: [26000, 36000], scoreBonus: 0.5 },
 
+  /* the heat meter: builds while you survive, with near misses and stunts; braking cools it, a crash resets it */
+  heat: { levels: [25, 50, 75], mult: [1, 1.25, 1.5, 2], survive: 1.1, near: 6, chain: 1.2, stunt: 14, brake: 12, shieldHit: 40, traffic: [1, 1.07, 1.15, 1.25] },
+
+  /* zones by distance (metres): busier road, more hazards, and the light slides from day toward night */
+  zones: { len: 1500, traffic: [0.9, 1, 1.07, 1.14, 1.2], hazards: [0.65, 0.85, 1, 1, 1], night: 0.16, maxNight: 0.45 },
+
+  /* one tunnel section per lap of the road, outside the Tunnel Run track */
+  tunnels: { first: 215000, len: [20000, 26000] },
+
   /* weather zones: rain or fog patches with less sight and less grip */
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
