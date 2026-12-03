@@ -129,3 +129,6 @@ Tests: `tests/sound.test.ts` (8), `e2e/sound.spec.ts` (2).
 
 ## 2026-12-03 - Strawberry price
 Owner: a strawberry seed cost 18 but a strawberry sold for 9. A strawberry now sells for 19 (a harvest of 3 earns 57 for an 18-coin seed). Strawberry Jam (3 strawberries + 1 sugar) went from 85 to 115 so cooking still beats selling the raw fruit.
+
+## 2026-12-03 - Every crop sells for double its seed price
+Owner: make the product price double the seed price. Every crop now sells for exactly 2 x seed cost (e.g. wheat 4, strawberry 36, cotton 80, lavender 90). Made goods have no seed, so each moved up by what its crop ingredients moved (flour 15, bread 40, cake 179, sugar 126, strawberry jam 262, fabric 255...), keeping cooking worthwhile. Animal feed stays at 6: it is for feeding, and a higher price would make selling it better than eggs. Animal products are unchanged. This makes coins come much faster than before; land and building prices are unchanged. Test `tests/prices.test.ts`.

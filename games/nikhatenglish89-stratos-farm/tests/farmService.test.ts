@@ -149,9 +149,9 @@ describe('selling and persistence', () => {
     const { svc, t } = make();
     await svc.plant('0,0', 'wheat', k()); t.v += 121_000; await svc.harvest('0,0', k());
     const r = await svc.sell('wheat', 2, k());
-    expect(r.ok && r.coins).toBe(6);
+    expect(r.ok && r.coins).toBe(8);
     const s = await svc.load();
-    expect(s.coins).toBe(104);
+    expect(s.coins).toBe(106);
     expect(s.inventory.wheat).toBeUndefined();
     expect(await svc.sell('wheat', 1, k())).toEqual({ ok: false, error: 'insufficient_items' });
     expect(await svc.sell('wheat', -1, k())).toEqual({ ok: false, error: 'bad_request' });

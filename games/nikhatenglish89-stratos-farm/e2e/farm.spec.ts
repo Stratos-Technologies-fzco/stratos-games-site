@@ -112,7 +112,7 @@ test('plant wheat, wait, harvest, and coins/XP/inventory persist after reload', 
   await expect(page.getByTestId('inv-wheat')).toContainText('Wheat × 2');
   await page.getByTestId('max-wheat').click();
   await page.getByTestId('sell-wheat').click();
-  await expect(page.getByTestId('coins')).toContainText('104');
+  await expect(page.getByTestId('coins')).toContainText('106');
   await expect(page.getByTestId('inventory-empty')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -453,15 +453,15 @@ test('selling lets you choose the quantity (stepper, typing, Max) and sells exac
   await expect(sell).toContainText('Sell 1');
   await page.getByTestId('plus-wheat').click();
   await page.getByTestId('plus-wheat').click();
-  await expect(sell).toContainText('Sell 3 · 9');           // 3 x 3 coins
+  await expect(sell).toContainText('Sell 3 · 12');          // 3 x 4 coins
   await page.getByTestId('qty-wheat').fill('4');             // typing works too
-  await expect(sell).toContainText('Sell 4 · 12');
+  await expect(sell).toContainText('Sell 4 · 16');
   await page.getByTestId('qty-wheat').fill('99');            // more than owned is clamped on blur
   await page.getByTestId('qty-wheat').blur();
   await expect(page.getByTestId('qty-wheat')).toHaveValue('10');
   await page.getByTestId('qty-wheat').fill('4');
   await sell.click();
-  await expect(page.getByTestId('coins')).toContainText('112'); // 100 + 4 x 3
+  await expect(page.getByTestId('coins')).toContainText('116'); // 100 + 4 x 4
   await expect(page.getByTestId('inv-wheat')).toContainText('Wheat × 6'); // exactly 4 sold, not all
   await expect(page.getByTestId('qty-wheat')).toHaveValue('1'); // picker resets
   await expect(page.getByTestId('minus-wheat')).toBeDisabled(); // cannot go below 1
@@ -471,11 +471,11 @@ test('selling lets you choose the quantity (stepper, typing, Max) and sells exac
   await page.getByTestId('nav-market').click();
   await page.getByTestId('tab-sell').click();
   await page.getByTestId('max-carrot').click();
-  await expect(page.getByTestId('sell-carrot')).toContainText('Sell 4 · 24');
+  await expect(page.getByTestId('sell-carrot')).toContainText('Sell 4 · 32');
   await page.getByTestId('minus-carrot').click();
   await page.getByTestId('sell-carrot').click();            // sells 3 of 4
   await expect(page.getByTestId('market-carrot')).toContainText('Carrot × 1');
-  await expect(page.getByTestId('coins')).toContainText('130'); // 112 + 3 x 6
+  await expect(page.getByTestId('coins')).toContainText('140'); // 116 + 3 x 8
 });
 
 test('shop: select a spot, then double-click a building to place it right there', async ({ page }) => {

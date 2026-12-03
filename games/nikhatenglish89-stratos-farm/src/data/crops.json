@@ -8,7 +8,7 @@
    "yield": 2,
    "xp": 1,
    "unlockLevel": 1,
-   "sellPrice": 3
+   "sellPrice": 4
   },
   {
    "id": "carrot",
@@ -18,7 +18,7 @@
    "yield": 2,
    "xp": 2,
    "unlockLevel": 1,
-   "sellPrice": 6
+   "sellPrice": 8
   },
   {
    "id": "onion",
@@ -28,7 +28,7 @@
    "yield": 3,
    "xp": 2,
    "unlockLevel": 2,
-   "sellPrice": 5
+   "sellPrice": 10
   },
   {
    "id": "corn",
@@ -38,7 +38,7 @@
    "yield": 3,
    "xp": 3,
    "unlockLevel": 3,
-   "sellPrice": 9
+   "sellPrice": 16
   },
   {
    "id": "tomato",
@@ -49,7 +49,7 @@
    "yield": 3,
    "xp": 4,
    "unlockLevel": 4,
-   "sellPrice": 12
+   "sellPrice": 24
   },
   {
    "id": "potato",
@@ -59,7 +59,7 @@
    "yield": 4,
    "xp": 5,
    "unlockLevel": 5,
-   "sellPrice": 11
+   "sellPrice": 28
   },
   {
    "id": "strawberry",
@@ -69,7 +69,7 @@
    "yield": 3,
    "xp": 7,
    "unlockLevel": 6,
-   "sellPrice": 19
+   "sellPrice": 36
   },
   {
    "id": "blueberry",
@@ -79,7 +79,7 @@
    "yield": 3,
    "xp": 8,
    "unlockLevel": 6,
-   "sellPrice": 11
+   "sellPrice": 44
   },
   {
    "id": "sunflower",
@@ -89,7 +89,7 @@
    "yield": 3,
    "xp": 8,
    "unlockLevel": 7,
-   "sellPrice": 10
+   "sellPrice": 40
   },
   {
    "id": "pumpkin",
@@ -99,7 +99,7 @@
    "yield": 3,
    "xp": 10,
    "unlockLevel": 8,
-   "sellPrice": 14
+   "sellPrice": 56
   },
   {
    "id": "cabbage",
@@ -109,7 +109,7 @@
    "yield": 4,
    "xp": 9,
    "unlockLevel": 9,
-   "sellPrice": 10
+   "sellPrice": 48
   },
   {
    "id": "sugarcane",
@@ -119,7 +119,7 @@
    "yield": 4,
    "xp": 12,
    "unlockLevel": 4,
-   "sellPrice": 12
+   "sellPrice": 60
   },
   {
    "id": "peanut",
@@ -129,7 +129,7 @@
    "yield": 4,
    "xp": 12,
    "unlockLevel": 10,
-   "sellPrice": 11
+   "sellPrice": 64
   },
   {
    "id": "rice",
@@ -139,7 +139,7 @@
    "yield": 5,
    "xp": 14,
    "unlockLevel": 11,
-   "sellPrice": 11
+   "sellPrice": 72
   },
   {
    "id": "cotton",
@@ -149,7 +149,7 @@
    "yield": 4,
    "xp": 16,
    "unlockLevel": 5,
-   "sellPrice": 15
+   "sellPrice": 80
   },
   {
    "id": "lavender",
@@ -159,7 +159,7 @@
    "yield": 3,
    "xp": 15,
    "unlockLevel": 13,
-   "sellPrice": 22
+   "sellPrice": 90
   }
  ],
  "start": {

@@ -240,6 +240,6 @@ describe('save migration and selling products', () => {
     const r = mustOk(await svc.sell('egg', 3, k()));
     expect(r.coins).toBe(24);
     mustOk(await svc.sell('bread', 1, k()));
-    expect((await svc.load()).coins).toBe(100 + 24 + 34);
+    expect((await svc.load()).coins).toBe(100 + 24 + 40);
   });
 });

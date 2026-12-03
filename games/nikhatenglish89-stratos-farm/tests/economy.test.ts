@@ -32,7 +32,7 @@ describe('customer orders', () => {
     const first = s.orders.find((o) => o.slot === 0)!;
     expect(first.npc).toBe('old_joe');
     expect(first.items).toEqual({ wheat: 2 });
-    expect(first.coins).toBe(Math.round(2 * 3 * ORDERS.rewardMultiplier));
+    expect(first.coins).toBe(Math.round(2 * 4 * ORDERS.rewardMultiplier));
     const lvl6 = make({ level: 6 });
     expect((await lvl6.svc.load()).orders).toHaveLength(4);
   });

@@ -3,73 +3,73 @@
   {
    "id": "wheat",
    "name": "Wheat",
-   "sellPrice": 3,
+   "sellPrice": 4,
    "kind": "crop"
   },
   {
    "id": "carrot",
    "name": "Carrot",
-   "sellPrice": 6,
+   "sellPrice": 8,
    "kind": "crop"
   },
   {
    "id": "corn",
    "name": "Corn",
-   "sellPrice": 9,
+   "sellPrice": 16,
    "kind": "crop"
   },
   {
    "id": "tomato",
    "name": "Tomato",
-   "sellPrice": 12,
+   "sellPrice": 24,
    "kind": "crop"
   },
   {
    "id": "potato",
    "name": "Potato",
-   "sellPrice": 11,
+   "sellPrice": 28,
    "kind": "crop"
   },
   {
    "id": "strawberry",
    "name": "Strawberry",
-   "sellPrice": 19,
+   "sellPrice": 36,
    "kind": "crop"
   },
   {
    "id": "sunflower",
    "name": "Sunflower",
-   "sellPrice": 10,
+   "sellPrice": 40,
    "kind": "crop"
   },
   {
    "id": "pumpkin",
    "name": "Pumpkin",
-   "sellPrice": 14,
+   "sellPrice": 56,
    "kind": "crop"
   },
   {
    "id": "cabbage",
    "name": "Cabbage",
-   "sellPrice": 10,
+   "sellPrice": 48,
    "kind": "crop"
   },
   {
    "id": "sugarcane",
    "name": "Sugarcane",
-   "sellPrice": 12,
+   "sellPrice": 60,
    "kind": "crop"
   },
   {
    "id": "rice",
    "name": "Rice",
-   "sellPrice": 11,
+   "sellPrice": 72,
    "kind": "crop"
   },
   {
    "id": "cotton",
    "name": "Cotton",
-   "sellPrice": 15,
+   "sellPrice": 80,
    "kind": "crop"
   },
   {
@@ -117,25 +117,25 @@
   {
    "id": "flour",
    "name": "Flour",
-   "sellPrice": 12,
+   "sellPrice": 15,
    "kind": "product"
   },
   {
    "id": "bread",
    "name": "Bread",
-   "sellPrice": 34,
+   "sellPrice": 40,
    "kind": "product"
   },
   {
    "id": "cake",
    "name": "Cake",
-   "sellPrice": 80,
+   "sellPrice": 179,
    "kind": "product"
   },
   {
    "id": "pumpkin_pie",
    "name": "Pumpkin Pie",
-   "sellPrice": 60,
+   "sellPrice": 105,
    "kind": "product"
   },
   {
@@ -153,13 +153,13 @@
   {
    "id": "sugar",
    "name": "Sugar",
-   "sellPrice": 30,
+   "sellPrice": 126,
    "kind": "product"
   },
   {
    "id": "fabric",
    "name": "Fabric",
-   "sellPrice": 60,
+   "sellPrice": 255,
    "kind": "product"
   },
   {
@@ -171,31 +171,31 @@
   {
    "id": "tomato_juice",
    "name": "Tomato Juice",
-   "sellPrice": 50,
+   "sellPrice": 86,
    "kind": "product"
   },
   {
    "id": "carrot_juice",
    "name": "Carrot Juice",
-   "sellPrice": 28,
+   "sellPrice": 34,
    "kind": "product"
   },
   {
    "id": "sunflower_oil",
    "name": "Sunflower Oil",
-   "sellPrice": 42,
+   "sellPrice": 132,
    "kind": "product"
   },
   {
    "id": "strawberry_jam",
    "name": "Strawberry Jam",
-   "sellPrice": 115,
+   "sellPrice": 262,
    "kind": "product"
   },
   {
    "id": "popcorn",
    "name": "Popcorn",
-   "sellPrice": 26,
+   "sellPrice": 40,
    "kind": "product"
   },
   {
@@ -221,25 +221,25 @@
   {
    "id": "onion",
    "name": "Onion",
-   "sellPrice": 5,
+   "sellPrice": 10,
    "kind": "crop"
   },
   {
    "id": "blueberry",
    "name": "Blueberry",
-   "sellPrice": 11,
+   "sellPrice": 44,
    "kind": "crop"
   },
   {
    "id": "peanut",
    "name": "Peanut",
-   "sellPrice": 11,
+   "sellPrice": 64,
    "kind": "crop"
   },
   {
    "id": "lavender",
    "name": "Lavender",
-   "sellPrice": 22,
+   "sellPrice": 90,
    "kind": "crop"
   },
   {
