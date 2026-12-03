@@ -63,6 +63,10 @@ window.MR_CFG = {
   /* rare boss events, planned from the seed: a truck convoy with one gap, or a 15 second duel with a rival */
   boss: { first: 160000, gap: 200000, convoyReward: 600, convoyCoins: 30, duelSeconds: 15, duelSpeed: 0.96, duelReward: 700, duelCoins: 40 },
 
+  /* bike personalities: abilities are used with the ABILITY button or the E key; cooldown in seconds */
+  abilities: { 1: { name: 'DASH', cd: 6, text: 'Hop a whole lane in a blink' }, 2: { name: 'PHASE', cd: 14, dur: 1.5, text: 'An invincible burst: pass through anything' }, 4: { name: 'DRIFT', cd: 8, dur: 2.2, text: 'Sharper steering and nitro back while you slide' } },
+  bikeTraits: { roverNearMiss: 0.05, phantomSpeed: 1.05, phantomHandling: 0.9, rrTank: 1.33 },
+
   /* weather zones: rain or fog patches with less sight and less grip */
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
