@@ -32,7 +32,7 @@ window.MR_CFG = {
     }
   },
 
-  slick: { time: 1.1, steerLag: 0.22, drift: 0.5 },   /* oil: seconds of slide, how slowly steering answers, sideways drift */
+  slick: { time: 1.1, steerLag: 0.45, drift: 0.5 },   /* oil: seconds of slide, how slowly steering answers, sideways drift */
   sand: { slow: 0.55, time: 0.8 },                    /* sand drift: top speed share while slowed, seconds */
 
   /* ramps and air tricks (distances in road units) */
@@ -58,6 +58,6 @@ window.MR_CFG = {
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
     allow: { 0: [], 1: ['rain', 'fog'], 2: [], 3: ['fog'], 4: ['rain'], 5: [] },
-    fogFar: 150, rainFar: 200, grip: 0.45               /* how far you can see, and how much steering response is lost at full strength */
+    fogFar: 150, rainFar: 200, grip: 0.25               /* how far you can see, and how much steering response is lost at full strength */
   }
 };
