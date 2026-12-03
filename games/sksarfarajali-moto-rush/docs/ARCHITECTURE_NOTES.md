@@ -26,7 +26,11 @@ A hazard picks what it is when it comes into range (`hzResolve`), using the curr
 | --- | --- |
 | New hazard type | `gameConfig.js` weights, `hzResolve`, `hzStep`, a mesh in `init3D` and a block in `render` |
 | Power-ups, crates, ramps | add items in `fxPlan`, check them in `fxStep`, draw them next to the hazard meshes |
-| Heat meter, zones | `fxFrame` (per frame) and `stepSim` (per step) |
+| Heat meter, zones | `heatStep`, `zoneTraffic`, `zoneTheme`; numbers in `gameConfig.js` |
+| Police, bosses | `policeStep`, `bossStep` (bosses are planned in `fxPlan`) |
+| Bike abilities | `useAbility`, `CFG.abilities` |
+| Daily board and ghost | `Board` (swap its two functions for a server), `dGhost*` |
+| Lap clock, rivals, ghost | `lapStep`, `lapGhost*`, `roadFit` (wide road) |
 | New sound | `sfxNoise` / `sfxBass` helpers next to `thump()` |
 | New particle | `fxSpawn` and the draw loop in `fxDraw` |
 
@@ -39,3 +43,7 @@ A hazard picks what it is when it comes into range (`hzResolve`), using the curr
 - The game stays a single `index.html` plus one config file. Splitting it into modules would be a big risky change; the systems are separated by functions and comments instead.
 - Tests run in headless Chrome through a small hook (`window.__moto`, used only for checks). There is no test runner in the repo.
 - The documents live in `docs/` inside the game folder, because only this folder may be changed.
+- Police: being caught uses the shield first; without one the run ends (the usual second chance is still offered).
+- Lap Race road is 1.5 times wider. `playerX` stays in road halves, and `lk` converts body widths, so endless rides are unchanged.
+- Save version 2 (`moto.v`): only new keys were added (`xp`, `ghost.<track>`, `dghost`, `board`); nothing old is rewritten.
+- Self-test: `docs/selftest.js`, pasted into the browser console (Daily road, free road, checkpoint clock, time up, save version).

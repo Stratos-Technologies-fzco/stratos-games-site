@@ -1,5 +1,17 @@
 # Changelog
 
+## Heat, zones, checkpoints, police, bosses, bike abilities and ghosts
+- **Heat meter:** builds while you ride fast, with near misses and stunts; braking cools it, a crash clears it. Four levels pay x1, x1.25, x1.5 and x2, with busier traffic and a soft pulse when sound is on.
+- **Zones:** every 1500 m a banner, busier road, more hazards and light that slides toward night. One tunnel section on endless and Daily roads.
+- **Lap Race:** a wider road with all six riders side by side on the grid, a countdown clock topped up at three checkpoints a lap, rival personalities (aggressive, cautious, nitro), light rubber-banding, a ghost of your best lap, and XP ranks.
+- **Police chase:** can start at heat level 4. Stay ahead for 18 seconds for a large reward. Caught: the shield goes first, otherwise the run ends.
+- **Boss events:** a truck convoy with one gap, or a 15 second duel with a rival who also has to get round traffic.
+- **Bikes:** Rover has a wider near-miss window, Falcon R a lane dash, Viper S a short invincible burst, Phantom X more top speed with heavier steering, MotoRush RR a drift and a longer nitro tank. Abilities use one button or the E key.
+- **Daily Run:** today's top scores and a ghost of your best run, kept on this device.
+- **New daily missions:** jumps, heat, police escape, boss events. Confetti for new bests, streaks and finishing all missions.
+- **Fix:** nitro and left/right sometimes not answering. A held finger now survives a respawn, nothing stays stuck after switching away, nitro works from low speed, oil and rain take away less steering, and the screen says when left and right are tricks (in the air).
+- **Fix:** the end screen and the garage no longer sit under the top buttons.
+
 ## Jumps, tricks, power-ups and the gold lane (staging)
 - **Fix:** crashes with nothing to see. Traffic no longer rear-ends you, a falling rock only hits once it has landed, a second chance or a resumed ride starts on a clear road, hazards stay readable in fog, and items just behind the start line no longer count as hit on the first frame.
 - **Ramps and air tricks:** hold left for a backflip, right for a 360 spin, NITRO for an air wheelie. Clean landings pay points and refill nitro; stunt chains stack with near-miss combos. Let go close to a full turn and the bike finishes it. Landing badly or on a car crashes you. Big jumps play in slow motion.

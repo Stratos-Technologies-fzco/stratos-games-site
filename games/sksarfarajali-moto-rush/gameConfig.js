@@ -32,7 +32,7 @@ window.MR_CFG = {
     }
   },
 
-  slick: { time: 1.1, steerLag: 0.22, drift: 0.5 },   /* oil: seconds of slide, how slowly steering answers, sideways drift */
+  slick: { time: 1.1, steerLag: 0.45, drift: 0.5 },   /* oil: seconds of slide, how slowly steering answers, sideways drift */
   sand: { slow: 0.55, time: 0.8 },                    /* sand drift: top speed share while slowed, seconds */
 
   /* ramps and air tricks (distances in road units) */
@@ -45,10 +45,32 @@ window.MR_CFG = {
   /* the gold lane: an outer lane with double coins and oil; scoreBonus is the extra share of distance score while in it */
   risk: { first: 130000, gap: [150000, 220000], len: [26000, 36000], scoreBonus: 0.5 },
 
+  /* the heat meter: builds while you survive, with near misses and stunts; braking cools it, a crash resets it */
+  heat: { levels: [25, 50, 75], mult: [1, 1.25, 1.5, 2], survive: 1.1, near: 6, chain: 1.2, stunt: 14, brake: 12, shieldHit: 40, traffic: [1, 1.07, 1.15, 1.25] },
+
+  /* zones by distance (metres): busier road, more hazards, and the light slides from day toward night */
+  zones: { len: 1500, traffic: [0.9, 1, 1.07, 1.14, 1.2], hazards: [0.65, 0.85, 1, 1, 1], night: 0.16, maxNight: 0.45 },
+
+  /* one tunnel section per lap of the road, outside the Tunnel Run track */
+  tunnels: { first: 215000, len: [20000, 26000] },
+
+  /* Lap Race: countdown clock (seconds) topped up at every checkpoint (three a lap), light rubber-banding, XP by finishing place */
+  race: { roadWidth: 1.5, clock: 34, add: 15, rubber: 0.045, timeUpCoins: 20, xp: [120, 90, 70, 55, 40, 30], xpPerRank: 500 },
+
+  /* police chase: starts at high heat; stay ahead for `escape` seconds. Being caught costs your shield first, otherwise it ends the run */
+  police: { level: 3, minSpeed: 0.8, cooldown: 45, gap: 40, copSpeed: 0.95, escape: 18, reward: 800, coins: 60 },
+
+  /* rare boss events, planned from the seed: a truck convoy with one gap, or a 15 second duel with a rival */
+  boss: { first: 160000, gap: 200000, convoyReward: 600, convoyCoins: 30, duelSeconds: 15, duelSpeed: 0.96, duelReward: 700, duelCoins: 40 },
+
+  /* bike personalities: abilities are used with the ABILITY button or the E key; cooldown in seconds */
+  abilities: { 1: { name: 'DASH', cd: 6, text: 'Hop a whole lane in a blink' }, 2: { name: 'PHASE', cd: 14, dur: 1.5, text: 'An invincible burst: pass through anything' }, 4: { name: 'DRIFT', cd: 8, dur: 2.2, text: 'Sharper steering and nitro back while you slide' } },
+  bikeTraits: { roverNearMiss: 0.05, phantomSpeed: 1.05, phantomHandling: 0.9, rrTank: 1.33 },
+
   /* weather zones: rain or fog patches with less sight and less grip */
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
     allow: { 0: [], 1: ['rain', 'fog'], 2: [], 3: ['fog'], 4: ['rain'], 5: [] },
-    fogFar: 150, rainFar: 200, grip: 0.45               /* how far you can see, and how much steering response is lost at full strength */
+    fogFar: 150, rainFar: 200, grip: 0.25               /* how far you can see, and how much steering response is lost at full strength */
   }
 };
