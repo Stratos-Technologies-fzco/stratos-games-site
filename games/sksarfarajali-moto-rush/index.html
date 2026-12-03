@@ -573,6 +573,7 @@ body.racing #fxb,body.sub #fxb,body.racing #qb,body.sub #qb{display:none}
   <div class="lhL"><div class="lhHead"><span>LAP RACE</span><span id="lhTrack">SUNSET COAST</span></div>
     <div class="lhGrid"><div><span>LAP</span><b id="lhLap">1<i>/3</i></b></div><div><span>POS</span><b id="lhPos">4<i>th</i><u>/6</u></b></div></div>
     <div class="lhRow"><span>LAP TIME</span><b id="lhT">0:00.00</b></div><div class="lhRow"><span>BEST LAP</span><b id="lhB">–</b></div>
+    <div class="lhRow"><span>CLOCK</span><b id="lhC">34 S</b></div>
     <div class="lhRow"><span>SPEED</span><b id="lhS">0 KM/H</b></div><div class="lhNit"><i id="lhN"></i></div>
     <div class="lhSec" id="lhSec"></div></div>
   <div class="lhMap"><span>TRACK</span><canvas id="lhMap" width="196" height="140"></canvas><div class="lhGap"><span id="lhGapL">To 1st</span><b id="lhGapV">+0.0 s</b></div></div>
@@ -724,7 +725,7 @@ var TRACKS = [
 
 /* ---- save data ---- */
 var save = {
-  coins: store.get('coins', 0), best: store.get('best', 0), owned: store.get('owned', [0]), sel: store.get('sel', 0), bikes: store.get('bikes', [0]), bike: store.get('bike', 0), upg: store.get('upg', {}), chal: store.get('chal', null), riders: store.get('riders', [0, 1]), rider: store.get('rider', 0), reduceFx: store.get('reduceFx', false), qual: store.get('qual', 'auto'), track: store.get('track', 0), tracks: store.get('tracks', [0]), trackBest: store.get('trackBest', {}),
+  coins: store.get('coins', 0), best: store.get('best', 0), owned: store.get('owned', [0]), sel: store.get('sel', 0), bikes: store.get('bikes', [0]), bike: store.get('bike', 0), upg: store.get('upg', {}), chal: store.get('chal', null), riders: store.get('riders', [0, 1]), rider: store.get('rider', 0), reduceFx: store.get('reduceFx', false), xp: +store.get('xp', 0) || 0, qual: store.get('qual', 'auto'), track: store.get('track', 0), tracks: store.get('tracks', [0]), trackBest: store.get('trackBest', {}),
   streak: store.get('streak', 0), last: store.get('last', ''), grace: store.get('grace', false), dailyBest: store.get('dailyBest', {})
 };
 var PREVIEW = false, DEVCAM = null;
@@ -737,7 +738,7 @@ if (!TRACKS[save.track] || save.tracks.indexOf(save.track) < 0) save.track = 0;
 try { store.set('tracks', save.tracks); } catch (e) {}
 save.lapBest = {}; save.lapPos = {};
 ['sunset', 'neon', 'desert', 'alpine'].forEach(function (id) { save.lapBest[id] = +store.get('lap.best.' + id, 0) || 0; save.lapPos[id] = +store.get('lap.pos.' + id, 0) || 0; });
-function persist() { if (PREVIEW) return; store.set('reduceFx', save.reduceFx); store.set('qual', save.qual); ['sunset', 'neon', 'desert', 'alpine'].forEach(function (id) { store.set('lap.best.' + id, save.lapBest[id] || 0); store.set('lap.pos.' + id, save.lapPos[id] || 0); }); store.set('track', save.track); store.set('tracks', save.tracks); store.set('trackBest', save.trackBest); store.set('riders', save.riders); store.set('rider', save.rider); store.set('bikes', save.bikes); store.set('bike', save.bike); store.set('upg', save.upg); store.set('chal', save.chal); store.set('coins', save.coins); store.set('best', save.best); store.set('owned', save.owned); store.set('sel', save.sel); store.set('streak', save.streak); store.set('last', save.last); store.set('grace', save.grace); store.set('dailyBest', save.dailyBest); }
+function persist() { if (PREVIEW) return; store.set('reduceFx', save.reduceFx); store.set('qual', save.qual); store.set('xp', save.xp); ['sunset', 'neon', 'desert', 'alpine'].forEach(function (id) { store.set('lap.best.' + id, save.lapBest[id] || 0); store.set('lap.pos.' + id, save.lapPos[id] || 0); }); store.set('track', save.track); store.set('tracks', save.tracks); store.set('trackBest', save.trackBest); store.set('riders', save.riders); store.set('rider', save.rider); store.set('bikes', save.bikes); store.set('bike', save.bike); store.set('upg', save.upg); store.set('chal', save.chal); store.set('coins', save.coins); store.set('best', save.best); store.set('owned', save.owned); store.set('sel', save.sel); store.set('streak', save.streak); store.set('last', save.last); store.set('grace', save.grace); store.set('dailyBest', save.dailyBest); }
 
 /* ---- track ---- */
 var segs = [], N = 0, L = 0, startTheme = 0;
@@ -1171,7 +1172,7 @@ function lapBakeModel(m, helmCol) {
   });
   var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return G;
 }
-function lapDisposeRivals() { if (lap && lap.rm) lap.rm.forEach(function (r) { scene.remove(r.mesh); r.mesh.geometry.dispose(); }); if (lap) lap.rm = []; }
+function lapDisposeRivals() { if (lap && lap.rm) lap.rm.forEach(function (r) { scene.remove(r.mesh); r.mesh.geometry.dispose(); }); if (lap) lap.rm = []; if (lap && lap.gmesh) { scene.remove(lap.gmesh); lap.gmesh.geometry.dispose(); lap.gmesh.material.dispose(); lap.gmesh = null; } }
 function lapBuildRivals() {
   lapDisposeRivals(); if (!rivalMat) rivalMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   var keepSel = save.sel, keepFl = riderFl, keepYaw = 0; riderFl = 0; save.sel = 0; lap.rm = [];   /* factory paint for the rivals */
@@ -1183,16 +1184,33 @@ function lapBuildRivals() {
   });
   save.sel = keepSel; riderFl = keepFl; applyRider(save.rider); applyLook(save.bike);   /* back to your own rider and bike */
 }
+/* the ghost of your best lap: where you were, sampled a few times a second, kept on this device */
+function lapGhostMesh() {
+  if (lap.gmesh || !lap.ghost) return;
+  var m = models[save.bike], yaw = m.fg.rotation.y; m.fg.rotation.y = 0; poseRider(m, 0, 0.8, 0); m.w.updateWorldMatrix(true, true);
+  var mesh = new THREE.Mesh(lapBakeModel(m, RIDERS[save.rider].helm.base), new THREE.MeshBasicMaterial({ color: 0x9cc8ff, transparent: true, opacity: 0.32, depthWrite: false })); m.fg.rotation.y = yaw;
+  mesh.frustumCulled = false; mesh.visible = false; mesh.rotation.order = 'YXZ'; scene.add(mesh); lap.gmesh = mesh;
+}
+function lapGhostInit() { var g = store.get('ghost.' + LAP_IDS[lap.ti], null); lap.ghost = g && g.t > 0 && Array.isArray(g.s) ? g : null; lapGhostMesh(); }
+function lapGhostLap(lt) {
+  if (lt > 5 && lap.rec.length > 20 && (!lap.ghost || lt < lap.ghost.t)) { lap.ghost = { t: +lt.toFixed(2), s: lap.rec.map(function (r) { return [+r[0].toFixed(1), Math.round(r[1]), +r[2].toFixed(2)]; }) }; if (!PREVIEW) store.set('ghost.' + LAP_IDS[lap.ti], lap.ghost); lapGhostMesh(); }
+  lap.rec = [];
+}
+function ghostAt(s, t) {   /* sample [time, distance round the lap, lane] at time t */
+  if (t <= s[0][0]) return s[0]; if (t >= s[s.length - 1][0]) return null;
+  var lo = 0, hi = s.length - 1; while (hi - lo > 1) { var md = (lo + hi) >> 1; if (s[md][0] <= t) lo = md; else hi = md; }
+  var a = s[lo], b = s[hi], k = (t - a[0]) / Math.max(0.001, b[0] - a[0]); return [t, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+}
 function lapInit(ti) {
   var ids = [], i; for (i = 0; i < RIDERS.length; i++) if (i !== save.rider) ids.push(i);   /* the five riders you did not choose */
   var slots = [0, 1, 2, 3, 5], rr = rng(LAP_SEEDS[ti] ^ 0x77), keepRm = lap.rm;
-  lap = { on: true, phase: 'count', ti: ti, d: -1400, countT: 3.0, cn: 4, t0: 0, lapT0: 0, secT0: 0, lapNo: 1, secNo: 0, laps: [], bestSec: [0, 0, 0], rivals: [], finT: 0, finAuto: 0, hudT: 0, chipT: 0, crashes: 0, res: null };
+  lap = { on: true, phase: 'count', ti: ti, d: -1400, countT: 3.0, cn: 4, t0: 0, lapT0: 0, secT0: 0, lapNo: 1, secNo: 0, laps: [], bestSec: [0, 0, 0], rivals: [], finT: 0, finAuto: 0, hudT: 0, chipT: 0, crashes: 0, res: null, clock: cf('race', 'clock', 34), timeUp: false, rec: [], recT: 0, ghost: null, gmesh: null };
   for (i = 0; i < ids.length && i < 5; i++) {
     var sl = slots[i], row = sl >> 1, col = (sl & 1) ? 0.5 : -0.5, rv = { ri: ids[i], bike: (rr() * 5) | 0, pace: LAP_PACE[ti][i] + (rr() - 0.5) * 0.012, d: -row * 700, x: col, tx: col, v: 0, off: (rr() - 0.5) * 0.3, lapT: [], lastT: 0, fin: 0, ovT: 0, z: 0 };
-    lapRivalZ(rv); lap.rivals.push(rv);
+    rv.p = ['aggressive', 'cautious', 'nitro', 'aggressive', 'cautious'][i]; rv.nt = 3 + i * 2; lapRivalZ(rv); lap.rivals.push(rv);
   }
   pos = (((START_Z - 1400) % L) + L) % L; playerX = -0.5;   /* the player starts in the last row, left side */
-  document.body.classList.add('lapmode'); lapMapBuild(); lapBuildRivals();
+  document.body.classList.add('lapmode'); lapMapBuild(); lapBuildRivals(); lapGhostInit();
 }
 function lapOrder() {
   var a = [{ you: true, d: lap.d, fin: lap.finT, name: 'YOU · ' + (BIKES[save.bike] ? BIKES[save.bike].n : ''), v: speed }];
@@ -1218,12 +1236,17 @@ function lapStep(dt, rdt, moved) {
   }
   var tNow = time - lap.t0, curve, vt, tx, itm, dz, dx, blocked, c, o, j;
   lap.d += moved;
+  if (lap.phase === 'race') {
+    lap.clock -= rdt;
+    if (state === 'play' && lap.d >= 0) { lap.recT -= rdt; if (lap.recT <= 0) { lap.recT = 0.2; lap.rec.push([time - lap.lapT0, ((lap.d % L0) + L0) % L0, playerX]); } }
+  }
   if (state === 'play') {
-    if (lap.phase === 'race' && lap.d >= LAPS * L0) { lap.laps.push(time - lap.lapT0); lap.finT = tNow; lap.phase = 'fin'; lap.finAuto = 1.5; callout('FINISH!', { cls: 'gold big', hold: 1300 }); buzz(40); }
+    if (lap.phase === 'race' && lap.clock <= 0) { lap.clock = 0; lap.timeUp = true; finishLap(); return; }
+    if (lap.phase === 'race' && lap.d >= LAPS * L0) { lap.laps.push(time - lap.lapT0); lapGhostLap(time - lap.lapT0); lap.finT = tNow; lap.phase = 'fin'; lap.finAuto = 1.5; callout('FINISH!', { cls: 'gold big', hold: 1300 }); buzz(40); }
     else if (lap.phase === 'race' && lap.d >= 0) {
       var lapNo = Math.min(LAPS, Math.floor(lap.d / L0) + 1), within = lap.d - (lapNo - 1) * L0, sec = Math.min(2, Math.floor(within / (L0 / 3)));
-      if (sec !== lap.secNo) { lapChip(lap.secNo, time - lap.secT0); lap.secT0 = time; lap.secNo = sec; }
-      if (lapNo > lap.lapNo) { lap.laps.push(time - lap.lapT0); lap.lapT0 = time; lap.lapNo = lapNo; lapBanner(lapNo === LAPS ? 'FINAL LAP' : 'LAP ' + lapNo); }
+      if (sec !== lap.secNo) { lapChip(lap.secNo, time - lap.secT0); lap.secT0 = time; lap.secNo = sec; var add = cf('race', 'add', 15); lap.clock += add; callout('+' + add + ' S', { cls: 'small gold', sub: 'CHECKPOINT', hold: 900 }); beep(1180); }
+      if (lapNo > lap.lapNo) { lap.laps.push(time - lap.lapT0); lapGhostLap(time - lap.lapT0); lap.lapT0 = time; lap.lapNo = lapNo; lapBanner(lapNo === LAPS ? 'FINAL LAP' : 'LAP ' + lapNo); }
     }
     if (lap.phase === 'fin') { lap.finAuto -= rdt; if (lap.finAuto <= 0) { finishLap(); return; } }
   }
@@ -1231,12 +1254,17 @@ function lapStep(dt, rdt, moved) {
   for (i = 0; i < lap.rivals.length; i++) {
     rv = lap.rivals[i];
     curve = segs[segIdx(rv.z)].curve; vt = MAXS * rv.pace * (1 - 0.10 * Math.min(1, Math.abs(curve) / 2)); if (rv.fin) vt = MAXS * 0.55;
+    else {
+      var rb = cf('race', 'rubber', 0.045); vt *= 1 + clamp((lap.d - rv.d) / L0 * 0.18, -rb, rb);   /* gently keeps the pack in touch */
+      if (rv.p === 'nitro') { rv.nt -= rdt; if (rv.nt < -2) rv.nt = 7 + Math.abs(rv.off) * 20; if (rv.nt < 0) vt *= 1.09; }
+      if (rv.p === 'cautious') vt *= 0.99;
+    }
     tx = clamp(curve * 0.35, -0.55, 0.55) + rv.off * 0.3; blocked = false;
-    for (j = 0; j < cars.length; j++) { c = cars[j]; if (!c.active) continue; dz = wrapS(c.z - rv.z); dx = c.off - rv.x; if (dz > 0 && dz < 2400 && Math.abs(dx) < 0.32) { blocked = true; if (dz < 900) vt = Math.min(vt, c.speed * 0.98); } }
+    for (j = 0; j < cars.length; j++) { c = cars[j]; if (!c.active) continue; dz = wrapS(c.z - rv.z); dx = c.off - rv.x; if (dz > 0 && dz < 2400 && Math.abs(dx) < 0.32) { blocked = true; if (dz < (rv.p === 'cautious' ? 1400 : 900)) vt = Math.min(vt, c.speed * 0.98); } }
     for (k = -1; k < lap.rivals.length; k++) {   /* other riders ahead in my lane, and the player (k = -1) */
       o = k < 0 ? { z: pos, x: playerX, v: speed } : lap.rivals[k]; if (o === rv) continue; dz = wrapS(o.z - rv.z); dx = o.x - rv.x;
       if (dz > 0 && dz < 2000 && Math.abs(dx) < 0.3 && o.v < rv.v * 0.97) { blocked = true; if (dz < 700) vt = Math.min(vt, o.v); }
-      if (Math.abs(dz) < 380 && Math.abs(dx) < 0.28) { tx = rv.x + (dx > 0 ? -0.5 : 0.5); rv.ovT = 0.5; }   /* give the rider beside me room */
+      if (Math.abs(dz) < (rv.p === 'aggressive' ? 220 : 380) && Math.abs(dx) < 0.28) { tx = rv.x + (dx > 0 ? -0.5 : 0.5); rv.ovT = 0.5; }   /* give the rider beside me room */
     }
     if (blocked && rv.ovT <= 0) { rv.ovT = 1.3; rv.ovX = rv.x > 0 ? rv.x - 0.55 : rv.x + 0.55; if (Math.abs(rv.ovX) > 0.95) rv.ovX = rv.x > 0 ? rv.x - 0.55 : rv.x + 0.55; }   /* overtake on the open side */
     if (rv.ovT > 0) { rv.ovT -= rdt; if (rv.ovX != null && !(tx !== tx)) tx = rv.ovX; }
@@ -1262,21 +1290,23 @@ function finishLap() {
   ord.forEach(function (o) { if (!o.fin) o.fin = tNow + (LAPS * L0 - o.d) / Math.max(o.v, 3500); });   /* riders still out there: finish time from where they are */
   ord.sort(function (p, q) { return p.fin - q.fin; }); winT = ord[0].fin;
   ord.forEach(function (o, k) { if (o.you) place = k + 1; });
-  var id = LAP_IDS[lap.ti], best = Math.min.apply(null, lap.laps), newBestLap = !(save.lapBest[id] > 0) || best < save.lapBest[id], newBestPos = !(save.lapPos[id] > 0) || place < save.lapPos[id];
+  if (lap.timeUp) { var me9 = ord.splice(place - 1, 1)[0]; ord.push(me9); place = ord.length; winT = ord[0].fin; }
+  var id = LAP_IDS[lap.ti], best = lap.laps.length ? Math.min.apply(null, lap.laps) : 0, newBestLap = best > 0 && (!(save.lapBest[id] > 0) || best < save.lapBest[id]), newBestPos = !lap.timeUp && (!(save.lapPos[id] > 0) || place < save.lapPos[id]);
   if (newBestLap) save.lapBest[id] = +best.toFixed(2); if (newBestPos) save.lapPos[id] = place;
-  chal('lapfin', 1); if (place <= 3) chal('laptop3', 1); if (place === 1) chal('lapwin', 1); if (!lap.crashes) chal('lapclean', 1); if (newBestLap) chal('lapbest', 1);
-  var coins = LAP_COINS[place - 1] + runCoins; save.coins += coins; persist(); var mis = runDone.slice(); runDone = [];
+  if (!lap.timeUp) { chal('lapfin', 1); if (place <= 3) chal('laptop3', 1); if (place === 1) chal('lapwin', 1); if (!lap.crashes) chal('lapclean', 1); } if (newBestLap) chal('lapbest', 1);
+  var xp = lap.timeUp ? 10 : (cf('race', 'xp', [120, 90, 70, 55, 40, 30])[place - 1] || 30); save.xp += xp;
+  var coins = (lap.timeUp ? cf('race', 'timeUpCoins', 20) : LAP_COINS[place - 1]) + runCoins; save.coins += coins; persist(); var mis = runDone.slice(); runDone = []; mis.unshift('+' + xp + ' XP \u00b7 RANK ' + (Math.floor(save.xp / cf('race', 'xpPerRank', 500)) + 1));
   track('level_complete', { mode: 'lap', track_name: TRACKS[lap.ti].name, position: place, total_s: +ord[place - 1].fin.toFixed(2), best_lap_s: +best.toFixed(2), crashes: lap.crashes, coins: coins, rider: RIDERS[save.rider].name });
   track('game_over', { mode: 'lap', score: 0, position: place, track_name: TRACKS[lap.ti].name, bike: bikeName() });
   var el = document.getElementById('lapres'), g = function (x) { return document.getElementById(x); };
-  g('lrK').textContent = TRACKS[lap.ti].name.toUpperCase() + ' · ' + LAPS + ' LAPS'; g('lrPos').textContent = ordN(place).toUpperCase();
-  g('lrGap').textContent = place === 1 ? (newBestLap ? 'NEW BEST LAP' : 'YOU WON THE RACE') : (ord[place - 1].fin - winT).toFixed(1) + ' S FROM THE WIN';
+  g('lrK').textContent = TRACKS[lap.ti].name.toUpperCase() + ' · ' + LAPS + ' LAPS'; g('lrPos').textContent = lap.timeUp ? 'TIME UP' : ordN(place).toUpperCase();
+  g('lrGap').textContent = lap.timeUp ? 'THE CLOCK RAN OUT' : place === 1 ? (newBestLap ? 'NEW BEST LAP' : 'YOU WON THE RACE') : (ord[place - 1].fin - winT).toFixed(1) + ' S FROM THE WIN';
   var bl = lap.laps.indexOf(best), rows = ''; for (i = 0; i < lap.laps.length; i++) rows += '<div class="lrow' + (i === bl ? ' best' : '') + '"><span>Lap ' + (i + 1) + (i === bl ? ' · best' : '') + '</span><b>' + fmtT(lap.laps[i]) + '</b></div>';
   g('lrLaps').innerHTML = '<div class="lrh"><span>YOUR LAPS</span><span>TIME</span></div>' + rows; g('lrCoins').textContent = '+' + coins; g('lrMis').textContent = mis.join(' · ');
   var tb = '<div class="lrh"><span>POS</span><span>RIDER</span><span>TOTAL</span><span>BEST LAP</span></div>';
   ord.forEach(function (o, k) {
     var bl2 = o.you ? best : (o.rv.lapT.length ? Math.min.apply(null, o.rv.lapT) : (L0 / Math.max(o.v, 3500)));
-    tb += '<div class="lrr' + (o.you ? ' you' : '') + '"><span class="p">' + (k + 1) + '</span><span>' + o.name + '</span><span>' + (k === 0 ? fmtT(o.fin) : '+' + (o.fin - winT).toFixed(1)) + '</span><span>' + fmtT(bl2) + '</span></div>';
+    tb += '<div class="lrr' + (o.you ? ' you' : '') + '"><span class="p">' + (k + 1) + '</span><span>' + o.name + '</span><span>' + (o.you && lap.timeUp ? 'DNF' : k === 0 ? fmtT(o.fin) : '+' + (o.fin - winT).toFixed(1)) + '</span><span>' + fmtT(bl2) + '</span></div>';
   });
   g('lrTable').innerHTML = tb; g('lrNext').textContent = 'NEXT TRACK'; g('lrNext').title = TRACKS[(lap.ti + 1) % 4].name;
   fxClear(); ctlEl.classList.remove('on'); el.classList.add('on'); document.body.classList.add('sub'); lap.res = place;
@@ -1297,7 +1327,7 @@ function lapHudUpdate(dt) {
   var lapNo = Math.min(LAPS, lap.lapNo), lt = lap.phase === 'race' ? time - lap.lapT0 : (lap.phase === 'fin' ? lap.laps[lap.laps.length - 1] : 0), bestL = lap.laps.length ? Math.min.apply(null, lap.laps) : (save.lapBest[LAP_IDS[lap.ti]] || 0);
   g('lhTrack').textContent = TRACKS[lap.ti].name.toUpperCase(); g('lhLap').innerHTML = lapNo + '<i>/' + LAPS + '</i>';
   g('lhPos').innerHTML = (me + 1) + '<i>' + ordN(me + 1).replace(/\d+/, '') + '</i><u>/' + ord.length + '</u>';
-  g('lhT').textContent = fmtT(lt); g('lhB').textContent = fmtT(bestL); g('lhS').textContent = Math.round(speed / MAXS * 260) + ' KM/H'; g('lhN').style.width = clamp(nitro, 0, 100) + '%';
+  var ck = Math.ceil(lap.clock); g('lhC').textContent = ck + ' S'; g('lhC').style.color = ck <= 8 ? '#FF5A4E' : ''; g('lhT').textContent = fmtT(lt); g('lhB').textContent = fmtT(bestL); g('lhS').textContent = Math.round(speed / MAXS * 260) + ' KM/H'; g('lhN').style.width = clamp(nitro, 0, 100) + '%';
   var v = Math.max(speed, 3500), ahead = me > 0 ? ord[me - 1] : null, behind = me < ord.length - 1 ? ord[me + 1] : null, first = ord[0];
   var gl = g('lhGapL'), gv = g('lhGapV');
   if (me === 0 && behind) { gl.textContent = 'Lead over 2nd'; gv.textContent = '+' + ((lap.d - behind.d) / v).toFixed(1) + ' s'; } else if (ahead) { gl.textContent = 'To 1st'; gv.textContent = '+' + (Math.max(0, first.d - lap.d) / v).toFixed(1) + ' s'; }
@@ -2836,6 +2866,10 @@ function render(dt) {
           else { dummy.rotation.order = 'YXZ'; dummy.position.set(rcx + rlt * Math.cos(rth), 0, -(rcz - rlt * Math.sin(rth))); dummy.rotation.set(0, -rth, rrx); dummy.scale.set(rmx.sc, rmx.sc, rmx.sc); dummy.updateMatrix(); dummy.rotation.order = 'XYZ'; rivalMesh.setMatrixAt(nr, dummy.matrix); rivalMesh.setColorAt(nr, rc.set(RIDERS[rv2.ri].suit)); nr++; }   /* far away: a cheap look-alike in the same colours */
         }
       }
+      if (lap.gmesh) {
+        lap.gmesh.visible = false; var gs9 = lap.phase === 'race' && lap.ghost ? ghostAt(lap.ghost.s, time - lap.lapT0) : null;
+        if (gs9) { var gz9 = (START_Z + gs9[1]) % L, gd9 = wrapS(gz9 - pos) * M; if (gd9 > -4 && gd9 < 80) { rptFrac = frac; rptN = nseg; if (rpt(gz9, gs9[2])) { lap.gmesh.position.set(rptX, 0, rptZ); lap.gmesh.rotation.set(0, -rptT, 0); var gsc = BIKES[save.bike].look.sc; lap.gmesh.scale.set(gsc, gsc, gsc); lap.gmesh.visible = true; } } }
+      }
       var gd = wrapS(START_Z - pos), gk2 = (gd * M + frac) / SEGM + 4;
       if (gk2 >= 0 && gk2 < nseg - 1 && gd < DRAW * SEG - 400) { var gl0 = Math.floor(gk2), gf = gk2 - gl0; gantryG.position.set(lerp(Px[gl0], Px[gl0 + 1], gf), 0, -lerp(Pz[gl0], Pz[gl0 + 1], gf)); gantryG.rotation.y = -lerp(Th[gl0], Th[gl0 + 1], gf); gantryG.visible = true; } else gantryG.visible = false;
     } else { gantryG.visible = false; if (lap.rm) lap.rm.forEach(function (r) { r.mesh.visible = false; }); }
@@ -3110,7 +3144,7 @@ applyQual(); resetRun('free'); state = 'menu'; speed = 0; menuTraffic(); renderM
     if (loc && new URLSearchParams(location.search).get('screen') === 'garage') setTimeout(function () { document.getElementById('bGarage').click(); }, 300);
   } catch (e) {}
 })();
-window.__moto = { heat: function () { return { heat: heat, lv: heatLv, zone: zoneNo, tun: tunz, traffic: zoneTraffic(), night: zoneTheme() !== THEMES[themeIdx] }; }, setHeat: function (v) { heat = v; }, setDist: function (v) { dist = v; }, stunt: function () { return { air: air ? { t: air.t, h: air.h, pitch: air.pitch, yaw: air.yaw } : null, pw: pw, chain: stuntChain, coins: runCoins, bonus: bonus }; }, addRamp: function (z, off) { ramps.push({ z: z, off: off, used: false, d: 99999 }); }, addPup: function (z, off, type) { var it = { z: z, off: off, type: type, v: 0.99, taken: false, d: 99999 }; pups.push(it); return it; }, plan2: function () { return { ramps: ramps, pups: pups, risks: risks }; }, plan: function () { return { pads: pads, coins: coinsL, hz: hz, wx: wxz }; }, fair: fairBlock, qual: function () { return { quality: quality, DRAW: DRAW, q: save.qual }; }, eff: function () { return { slickT: slickT, sandT: sandT, wxK: wxK, wxType: wxType, parts: fxParts.length, draw: [hzOil.count, hzSand.count, hzBar.count, hzCone.count, hzRock.count, hzRing.count, hzOil.visible, hzOil.material.opacity], hit: hz.filter(function (h) { return h.hit; }).length }; }, addHz: function (o) { o.d = 99999; o.bl = o.bl || [1]; o.hit = false; o.t = 0; o.ls = [0, 1, 2, 3]; o.u = 0; o.ph = 0; hz.push(o); return o; }, addWx: function (a, b, type) { wxz.push({ a: a, b: b, u: 0, type: type, said: true }); }, fall: function () { return { det: fallDet, A: crashA, done: fallDone }; }, startLap: startLap, lapState: function () { return lap; }, addBonus: function (n) { bonus += n; }, run: function () { return { runTrack: runTrack, themeIdx: themeIdx, mode: mode, trafK: trafK }; }, TRACKS: TRACKS, setTrack: function (i) { pickTrack = i; },  gl: function () { return { renderer: renderer, scene: scene, camera: camera, bike: bikeRoot, THREE: THREE, models: models, apply: applyLook, state: function () { return { pos: pos, playerX: playerX }; }, horizon: horizon, segs: segs, cars: cars, carObjs: carObjs, sunMesh: sunMesh, skyMesh: skyMesh, P: { x: Px, z: Pz, t: Th }, wrapS: wrapS, M: M, SEG: SEG, ROADM: ROADM, LANES: LANES, set: function (o) { if (o.pos != null) pos = o.pos; if (o.playerX != null) playerX = o.playerX; if (o.theme != null) { themeIdx = o.theme; lastTheme = o.theme; } if (o.bgAng != null) bgAng = o.bgAng; if (o.startTheme != null) startTheme = o.startTheme; if (o.quality != null) { quality = o.quality; if (!quality) DRAW = 80; } } }; }, ui: { save: save, chal: chal, calc: calcPerf, gen: genChal, ensure: ensureChal, garage: function () { document.getElementById('bGarage').click(); }, missions: function () { document.getElementById('bMissions').click(); } }, demo: startDemo, start: startRun, get: function () { return { ahead: cars.filter(function (c) { return c.active; }).map(function (c) { return { d: wrapS(c.z - pos), off: c.off }; }).filter(function (c) { return c.d > 0 && c.d < 9000; }), recs: demoRecs, pops: pops.map(function (q) { return q.t; }), px: playerX, state: state, score: curScore(), dist: dist, speed: speed, nitro: nitro, cars: cars.filter(function (c) { return c.active; }).length }; }, crash: crash, keys: keys, sim: function (sec) { for (var t = 0; t < sec * 60 && state !== 'over'; t++) { fxFrame(1 / 60); stepSim((1 / 60) * tsc, 1 / 60); } mixTheme(THEMES[themeIdx], 1); render(1 / 60); },
+window.__moto = { race: function () { return { clock: lap.clock, timeUp: lap.timeUp, rec: lap.rec ? lap.rec.length : 0, ghost: lap.ghost ? { t: lap.ghost.t, n: lap.ghost.s.length } : null, ghostShown: !!(lap.gmesh && lap.gmesh.visible), personas: lap.rivals.map(function (r) { return r.p; }), xp: save.xp }; }, setClock: function (v) { lap.clock = v; }, setLapD: function (v) { var m = v - lap.d; lap.d = v; pos = (((START_Z + v) % L) + L) % L; }, heat: function () { return { heat: heat, lv: heatLv, zone: zoneNo, tun: tunz, traffic: zoneTraffic(), night: zoneTheme() !== THEMES[themeIdx] }; }, setHeat: function (v) { heat = v; }, setDist: function (v) { dist = v; }, stunt: function () { return { air: air ? { t: air.t, h: air.h, pitch: air.pitch, yaw: air.yaw } : null, pw: pw, chain: stuntChain, coins: runCoins, bonus: bonus }; }, addRamp: function (z, off) { ramps.push({ z: z, off: off, used: false, d: 99999 }); }, addPup: function (z, off, type) { var it = { z: z, off: off, type: type, v: 0.99, taken: false, d: 99999 }; pups.push(it); return it; }, plan2: function () { return { ramps: ramps, pups: pups, risks: risks }; }, plan: function () { return { pads: pads, coins: coinsL, hz: hz, wx: wxz }; }, fair: fairBlock, qual: function () { return { quality: quality, DRAW: DRAW, q: save.qual }; }, eff: function () { return { slickT: slickT, sandT: sandT, wxK: wxK, wxType: wxType, parts: fxParts.length, draw: [hzOil.count, hzSand.count, hzBar.count, hzCone.count, hzRock.count, hzRing.count, hzOil.visible, hzOil.material.opacity], hit: hz.filter(function (h) { return h.hit; }).length }; }, addHz: function (o) { o.d = 99999; o.bl = o.bl || [1]; o.hit = false; o.t = 0; o.ls = [0, 1, 2, 3]; o.u = 0; o.ph = 0; hz.push(o); return o; }, addWx: function (a, b, type) { wxz.push({ a: a, b: b, u: 0, type: type, said: true }); }, fall: function () { return { det: fallDet, A: crashA, done: fallDone }; }, startLap: startLap, lapState: function () { return lap; }, addBonus: function (n) { bonus += n; }, run: function () { return { runTrack: runTrack, themeIdx: themeIdx, mode: mode, trafK: trafK }; }, TRACKS: TRACKS, setTrack: function (i) { pickTrack = i; },  gl: function () { return { renderer: renderer, scene: scene, camera: camera, bike: bikeRoot, THREE: THREE, models: models, apply: applyLook, state: function () { return { pos: pos, playerX: playerX }; }, horizon: horizon, segs: segs, cars: cars, carObjs: carObjs, sunMesh: sunMesh, skyMesh: skyMesh, P: { x: Px, z: Pz, t: Th }, wrapS: wrapS, M: M, SEG: SEG, ROADM: ROADM, LANES: LANES, set: function (o) { if (o.pos != null) pos = o.pos; if (o.playerX != null) playerX = o.playerX; if (o.theme != null) { themeIdx = o.theme; lastTheme = o.theme; } if (o.bgAng != null) bgAng = o.bgAng; if (o.startTheme != null) startTheme = o.startTheme; if (o.quality != null) { quality = o.quality; if (!quality) DRAW = 80; } } }; }, ui: { save: save, chal: chal, calc: calcPerf, gen: genChal, ensure: ensureChal, garage: function () { document.getElementById('bGarage').click(); }, missions: function () { document.getElementById('bMissions').click(); } }, demo: startDemo, start: startRun, get: function () { return { ahead: cars.filter(function (c) { return c.active; }).map(function (c) { return { d: wrapS(c.z - pos), off: c.off }; }).filter(function (c) { return c.d > 0 && c.d < 9000; }), recs: demoRecs, pops: pops.map(function (q) { return q.t; }), px: playerX, state: state, score: curScore(), dist: dist, speed: speed, nitro: nitro, cars: cars.filter(function (c) { return c.active; }).length }; }, crash: crash, keys: keys, sim: function (sec) { for (var t = 0; t < sec * 60 && state !== 'over'; t++) { fxFrame(1 / 60); stepSim((1 / 60) * tsc, 1 / 60); } mixTheme(THEMES[themeIdx], 1); render(1 / 60); },
   callout: callout,
   fx: function () { return { pads: pads, coins: coinsL, runCoins: runCoins, boostT: boostT, slip: fxSlip, tsc: tsc, n: fxN, near: fxNear, crashT: crashT, L: L, pos: pos }; },
   addPad: function (z, off) { pads.push({ z: (pos + z) % L, off: off, used: false, d: 99999 }); },

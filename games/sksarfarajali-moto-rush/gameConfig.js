@@ -54,6 +54,9 @@ window.MR_CFG = {
   /* one tunnel section per lap of the road, outside the Tunnel Run track */
   tunnels: { first: 215000, len: [20000, 26000] },
 
+  /* Lap Race: countdown clock (seconds) topped up at every checkpoint (three a lap), light rubber-banding, XP by finishing place */
+  race: { clock: 34, add: 15, rubber: 0.045, timeUpCoins: 20, xp: [120, 90, 70, 55, 40, 30], xpPerRank: 500 },
+
   /* weather zones: rain or fog patches with less sight and less grip */
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
