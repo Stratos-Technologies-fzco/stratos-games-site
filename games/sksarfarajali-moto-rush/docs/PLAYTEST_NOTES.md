@@ -16,4 +16,12 @@ All checks so far ran in headless Chrome (software graphics) at a phone portrait
 - Oil and sand patches are drawn flat on the road and look thin from far away; they grow as you get close.
 - The hazard timing and the oil slide strength are first guesses. Change them in `gameConfig.js`.
 - Frame rate on a mid-range phone has not been measured; auto quality will drop the effects on a slow phone.
-- Not built yet: tunnel sections inside other tracks, ramps and stunts, power-ups, crates, shortcuts, the heat meter and zones, police chase and boss events, bike personalities, leaderboard and ghosts.
+- Not built yet: tunnel sections inside other tracks, real forked shortcuts, the heat meter and zones, police chase and boss events, bike personalities, leaderboard and ghosts.
+- Ramps, power-ups and the gold lane are in endless and Daily rides only, not in Lap Race.
+
+## Jumps and power-ups: checks that pass
+- A clean jump scores +60; a held backflip +400; a held 360 spin +300; letting go halfway through a flip crashes.
+- Jumping over a car is safe; landing on one crashes.
+- Shield absorbs one hit; magnet pulls coins from a far lane; score x2 doubles; bullet time runs at half speed; the crate pays out.
+- The Daily Run has the same ramps, power-ups and gold lane every time.
+- Crash-with-nothing-to-see cases: a car from behind, a rock still in the air and a second chance all behave.

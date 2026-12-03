@@ -35,6 +35,16 @@ window.MR_CFG = {
   slick: { time: 1.1, steerLag: 0.22, drift: 0.5 },   /* oil: seconds of slide, how slowly steering answers, sideways drift */
   sand: { slow: 0.55, time: 0.8 },                    /* sand drift: top speed share while slowed, seconds */
 
+  /* ramps and air tricks (distances in road units) */
+  ramps: { first: 52000, gap: [85000, 140000] },
+  air: { cleanDeg: 38, crashDeg: 75 },              /* how far off a full turn you may land: clean, sketchy, crash */
+
+  /* power-ups and mystery crates (seconds) */
+  power: { first: 65000, gap: [75000, 120000], magnet: 6, shield: 20, x2: 8, bullet: 3.5, nitro: 0, crateCoins: 15 },
+
+  /* the gold lane: an outer lane with double coins and oil; scoreBonus is the extra share of distance score while in it */
+  risk: { first: 130000, gap: [150000, 220000], len: [26000, 36000], scoreBonus: 0.5 },
+
   /* weather zones: rain or fog patches with less sight and less grip */
   weather: {
     first: 90000, gap: [110000, 190000], len: [45000, 80000],
