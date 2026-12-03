@@ -1,5 +1,12 @@
 # Changelog
 
+## Jumps, tricks, power-ups and the gold lane (staging)
+- **Fix:** crashes with nothing to see. Traffic no longer rear-ends you, a falling rock only hits once it has landed, a second chance or a resumed ride starts on a clear road, hazards stay readable in fog, and items just behind the start line no longer count as hit on the first frame.
+- **Ramps and air tricks:** hold left for a backflip, right for a 360 spin, NITRO for an air wheelie. Clean landings pay points and refill nitro; stunt chains stack with near-miss combos. Let go close to a full turn and the bike finishes it. Landing badly or on a car crashes you. Big jumps play in slow motion.
+- **Power-ups:** magnet, shield (one hit, separate from the second chance), score x2, bullet time, nitro refill and a mystery crate. Each has its own shape as well as colour, and a timer chip on screen.
+- **Gold lane:** an outer lane with double coins and oil that pays more while you stay in it (a simple form of a shortcut: this road has no separate branch).
+- **Risky coins:** double coins beside some hazards, and coins hanging over ramps.
+
 ## Adventure update (staging)
 - **Config file:** `gameConfig.js` holds the numbers for hazards, weather, slide, sand and boosts.
 - **Same road for everyone:** boost pads, coin trails, hazards and weather are now planned from the run's seed at fixed places. A Daily Run is the same road for every player.
