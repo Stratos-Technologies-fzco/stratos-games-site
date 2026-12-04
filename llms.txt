@@ -3,6 +3,7 @@
 Stratos Games is an indie game studio and a game portal. Play free casual, puzzle, word and party games in your browser, made by the Stratos family and the studio. Humans test, AI builds, games ship.
 
 ## Play (free browser games)
+- [Stratos Mahjong](https://stratos.games/play/stratos-mahjong/): A calm Mahjong Solitaire: match free tiles, clear ten stacked layouts and keep a daily streak. Made by Sk Sarfaraj Ali.
 - [Ramana Nishana](https://stratos.games/play/ramana-nishana/): A calm first-person target range in a golden temple courtyard: aim, steady your hands, fire in the gold and follow the bullet to the target. Made by Md. Saiqul Haque Modi.
 - [Rama Bana](https://stratos.games/play/rama-bana/): A 3D archery range with real arrow drop and wind: set your sights, draw to the gold sweet spot and clear five hits to move the target 25 m further back. Made by Md. Saiqul Haque Modi.
 - [Stratos BLITZ ARENA](https://stratos.games/play/stratos-blitz-arena/): A fast 6v6 team shooter with two modes: hold the moving hill or first to 30 kills, in about three minutes. Made by Sk Sarfaraj Ali.
