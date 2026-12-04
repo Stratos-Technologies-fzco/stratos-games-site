@@ -1,0 +1,100 @@
+[
+ {
+  "id": "first_steps",
+  "name": "First Steps",
+  "description": "Clear your first Solitaire layout.",
+  "file": "badges/first_steps.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "ten_clears",
+  "name": "Ten Down",
+  "description": "Clear 10 Solitaire layouts.",
+  "file": "badges/ten_clears.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "no_hint",
+  "name": "Pure Focus",
+  "description": "Clear a layout without hints.",
+  "file": "badges/no_hint.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "speed_clear",
+  "name": "Swift Hands",
+  "description": "Clear any layout in under 3 minutes.",
+  "file": "badges/speed_clear.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "all_layouts",
+  "name": "Cartographer",
+  "description": "Clear all 10 layouts.",
+  "file": "badges/all_layouts.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "daily_7",
+  "name": "Seven Sunrises",
+  "description": "Finish 7 Daily Challenges in a row.",
+  "file": "badges/daily_7.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "first_table_win",
+  "name": "Seat of Honour",
+  "description": "Win your first Table Mahjong hand.",
+  "file": "badges/first_table_win.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "first_riichi",
+  "name": "Ready Stick",
+  "description": "Win a hand after declaring riichi.",
+  "file": "badges/first_riichi.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "self_draw",
+  "name": "Lucky Draw",
+  "description": "Win by self-draw (tsumo).",
+  "file": "badges/self_draw.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "grand_hand",
+  "name": "Grand Hand",
+  "description": "Win with a limit / top-scoring hand.",
+  "file": "badges/grand_hand.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "full_game",
+  "name": "Full Circle",
+  "description": "Finish an East-South game.",
+  "file": "badges/full_game.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "first_place",
+  "name": "Top of the Table",
+  "description": "Finish a full game in 1st place.",
+  "file": "badges/first_place.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "three_rules",
+  "name": "Well Travelled",
+  "description": "Win a hand in Riichi, Hong Kong and MCR.",
+  "file": "badges/three_rules.svg",
+  "locked": "badges/_locked.svg"
+ },
+ {
+  "id": "coin_collector",
+  "name": "Coin Keeper",
+  "description": "Hold 5,000 Stratos Coins.",
+  "file": "badges/coin_collector.svg",
+  "locked": "badges/_locked.svg"
+ }
+]
