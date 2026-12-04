@@ -7,11 +7,13 @@
   var GEMS = ['ruby', 'sapphire', 'emerald', 'topaz', 'amethyst', 'diamond'];
   var FILES = ['crystal_01_ruby', 'crystal_02_sapphire', 'crystal_03_emerald', 'crystal_04_topaz', 'crystal_05_amethyst', 'crystal_06_diamond'];
   var CLASSIC = 'set_01_classic';
+  var GEM_ART_VERSION = 'v2';                    // 'v1' brings the first Classic gems back (assets/crystals)
+  var CLASSIC_DIR = GEM_ART_VERSION === 'v2' ? 'assets/crystals_v2' : 'assets/crystals';
 
   /* rim = the thin ring drawn around special crystals on a board that uses this set (the colours come from tools/gen_crystal_sets.py).
      worldNum = the world it belongs to; sets of worlds that are not playable yet (6-9) show as "coming soon" and stay locked. */
   var SETS = [
-    { id: CLASSIC, name: 'Classic Gems', world: 'Crystal Valley', worldNum: 1, dir: 'assets/crystals', rim: '#FFFFFF' },
+    { id: CLASSIC, name: 'Classic Gems', world: 'Crystal Valley', worldNum: 1, dir: CLASSIC_DIR, rim: '#FFFFFF' },
     { id: 'set_02_frozen_shards', name: 'Frozen Shards', world: 'Frozen Mountains', worldNum: 2, dir: 'assets/crystal_sets/set_02_frozen_shards', rim: '#DFF6FF' },
     { id: 'set_03_forest_leaves', name: 'Forest Leaves', world: 'Enchanted Forest', worldNum: 3, dir: 'assets/crystal_sets/set_03_forest_leaves', rim: '#E8D7A0' },
     { id: 'set_04_desert_relics', name: 'Desert Relics', world: 'Lost Desert', worldNum: 4, dir: 'assets/crystal_sets/set_04_desert_relics', rim: '#FFE08A' },
@@ -59,7 +61,7 @@
   }
   function setOfLevel(L) { return isSet(L && L.crystalSet) ? L.crystalSet : (L && L.world ? defaultSetFor(L.world, L.num || 1) : CLASSIC); }
 
-  var api = { GEMS: GEMS, FILES: FILES, SETS: SETS, CLASSIC: CLASSIC, PLAYABLE_WORLDS: PLAYABLE_WORLDS, GUEST_LEVELS: GUEST_LEVELS, BOSS_GLOW: BOSS_GLOW,
+  var api = { GEM_ART_VERSION: GEM_ART_VERSION, CLASSIC_DIR: CLASSIC_DIR, GEMS: GEMS, FILES: FILES, SETS: SETS, CLASSIC: CLASSIC, PLAYABLE_WORLDS: PLAYABLE_WORLDS, GUEST_LEVELS: GUEST_LEVELS, BOSS_GLOW: BOSS_GLOW,
     byId: byId, isSet: isSet, textureKey: textureKey, gemSrc: gemSrc, isGuest: isGuest, defaultSetFor: defaultSetFor, dailySet: dailySet, validateLevel: validateLevel, setOfLevel: setOfLevel };
   root.CQSets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

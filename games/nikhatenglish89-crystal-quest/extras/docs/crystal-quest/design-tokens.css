@@ -20,3 +20,15 @@
 .cq-btn--danger{background:var(--cq-grad-danger)}
 .cq-panel{background:var(--cq-grad-panel);border:5px solid var(--cq-ink);border-radius:var(--cq-radius-panel);box-shadow:var(--cq-shadow-panel)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* saga (2026-12-04), as used in ../../../saga.css */
+:root{
+  --cq-saga-panel:linear-gradient(#7458E0,#3A2793);
+  --cq-saga-cta:linear-gradient(#FFE27A,#F5A31A 60%,#E08600); --cq-saga-cta-text:#5A2C00;
+  --cq-saga-go:linear-gradient(#6BEA9E,#1FBF6A 55%,#0F8A46);
+  --cq-saga-sky:linear-gradient(#5B9BFF,#1F5FD8);
+  --cq-saga-ribbon:linear-gradient(#FF6B85,#E5324B 60%,#B8142F);
+  --cq-saga-cell-a:#2C1A73; --cq-saga-cell-b:#36228A; --cq-saga-well:#1E1050;
+  --cq-saga-frame:linear-gradient(#FFE27A,#E0A020);
+  --cq-saga-dusk:linear-gradient(#1E0F5C,#4B2AA8 34%,#A65CC6 62%,#FF9F7A 86%,#FFD08A);
+  --cq-saga-map:linear-gradient(#6FB7FF,#BFEFC8 40%,#4FAF6E);
+}

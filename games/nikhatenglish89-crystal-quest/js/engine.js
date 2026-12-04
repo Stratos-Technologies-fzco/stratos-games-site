@@ -4,6 +4,7 @@
   'use strict';
 
   var SPECIALS = ['bomb', 'lightning', 'thunder', 'rainbow', 'nova', 'star', 'fish', 'super'];
+  var SPELL_FULL = 100, SPELL_GAIN = { cascade: 8, fired: 12, made: 10 };   // how Eldrin's Spell meter fills
 
   /* Ten blockers + frost (the boss's freeze). mode: under = sits beneath a crystal; lock = holds the crystal still;
      solid = a block that fills the cell. by: what breaks it (tile = the crystal in it is cleared, adj = a clear next to it). */
@@ -50,6 +51,8 @@
     this.bossHp = level.boss ? level.boss.hp : 0;
     this.state = 'ready';           // ready | busy | win | lose
     this.stats = { specials: 0, combos: 0, bestCascade: 0, shuffles: 0 };
+    this.spell = 0;                 // Eldrin's Spell: 0 to SPELL_FULL, charged by chain reactions and special crystals
+    this._charging = false;         // true only while the player's own move is being played (boosters do not charge the spell)
     this._init();
   }
   var P = Engine.prototype;
@@ -370,6 +373,7 @@
     this.energy += (extraFx ? extraFx.length * 5 : 0) + (cascade >= 2 ? 3 * (cascade - 1) : 0) + (n >= 4 ? n - 3 : 0);
     if (this.bossHp > 0) this.bossHp = Math.max(0, this.bossHp - n);
     this.stats.bestCascade = Math.max(this.stats.bestCascade, cascade);
+    if (this._charging) this.spell = Math.min(SPELL_FULL, this.spell + (cascade >= 2 ? SPELL_GAIN.cascade : 0) + SPELL_GAIN.fired * (extraFx ? extraFx.length : 0) + SPELL_GAIN.made * madeEvents.length);
     steps.push({ k: 'clear', cells: cleared, fx: extraFx || [], makes: madeEvents, blk: blkEvents, pts: pts, cascade: cascade, hud: this.hud() });
   };
 
@@ -459,6 +463,7 @@
     this.moves--; this.moveCount++;
     steps.push({ k: 'swap', a: a, b: b, ta: ta.id, tb: tb.id });
     this.state = 'busy';
+    this._charging = true;
     if (special) {
       var fxList = [], cells;
       if (ta.sp && tb.sp) {
@@ -481,6 +486,7 @@
       this._fall(steps);
     }
     this._settle(steps, [a, b]);
+    this._charging = false;
     this._afterMove(steps, true);
     return { ok: true, steps: steps };
   };
@@ -565,7 +571,7 @@
     return this.score >= s[2] ? 3 : this.score >= s[1] ? 2 : 1;
   };
   P.hud = function () {
-    return { moves: this.moves, score: this.score, obj: this.objectiveProgress(), bossHp: this.bossHp, time: Math.ceil(this.timeLeft), timed: this.timed, energy: this.energy };
+    return { moves: this.moves, score: this.score, obj: this.objectiveProgress(), bossHp: this.bossHp, time: Math.ceil(this.timeLeft), timed: this.timed, energy: this.energy, spell: this.spell };
   };
 
   /* ---------- boosters ---------- */
@@ -612,6 +618,29 @@
     });
   };
 
+  /* ---------- Eldrin's Spell: when the meter is full, up to three plain crystals become special crystals ----------
+     It costs no move. The crystals and the kinds are drawn from the level's own seeded random numbers,
+     so the same seed and the same actions always give the same board. */
+  P.castSpell = function () {
+    var steps = [], cand = [], r, c;
+    if (this.state !== 'ready' || this.spell < SPELL_FULL) return { ok: false, steps: steps };
+    for (r = 0; r < this.rows; r++) for (c = 0; c < this.cols; c++) {
+      var t = this.grid[r][c];
+      if (t && !t.item && !t.sp && t.color >= 0 && this.playable(r, c) && !this.lockedAt(r, c)) cand.push([r, c]);
+    }
+    if (!cand.length) return { ok: false, steps: steps };
+    var list = [], kinds = ['lightning', 'thunder', 'bomb'];
+    for (var i = 0; i < 3 && cand.length; i++) {
+      var q = cand.splice(Math.floor(this.rand() * cand.length), 1)[0], tt = this.grid[q[0]][q[1]];
+      tt.sp = kinds[Math.floor(this.rand() * kinds.length)]; this.stats.specials++;
+      list.push({ id: tt.id, r: q[0], c: q[1], sp: tt.sp, color: tt.color });
+    }
+    this.spell = 0; this.state = 'busy';
+    steps.push({ k: 'spell', list: list, hud: this.hud() });
+    this._afterMove(steps, false);
+    return { ok: true, steps: steps };
+  };
+
   /* A copy of the whole game, used by test bots that look one move ahead. */
   P.clone = function () {
     var c = Object.create(Engine.prototype), k;
@@ -639,6 +668,7 @@
     return steps;
   };
 
+  Engine.SPELL_FULL = SPELL_FULL; Engine.SPELL_GAIN = SPELL_GAIN;
   Engine.BROKEN_BY = BROKEN_BY; Engine.BLOCKERS = BLOCKERS; Engine.SPECIALS = SPECIALS; Engine.rng = rng;
   root.CQEngine = Engine;
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;

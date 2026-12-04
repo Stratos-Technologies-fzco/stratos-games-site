@@ -2,7 +2,7 @@
   "title": "CRYSTAL QUEST – THE LOST KINGDOM",
   "maker": "Nikhat Sultana",
   "one_line": "A Match-3 fantasy adventure: restore the Lost Kingdom with a short, satisfying daily session.",
-  "description": "Crystal Quest is a match-3 fantasy game. The Crystal Heart of the Lost Kingdom is broken, and you help put it back together. You swap two neighbouring crystals to line up three or more of the same colour. Reach the goal before your moves run out.\n\nEvery level is a little different. Sometimes you collect crystals, break wooden boxes, free caged crystals, light up a glowing path, heal a forest or race a clock. At the end of each world you meet a boss. Line up four crystals to make a bolt crystal, and five to make a Rainbow. Boosters like the Hammer and Shuffle help when you are stuck.\n\nWhat I like most is that the kingdom comes back to life as you win. You get a daily reward and a new daily puzzle, so one short play a day is enough. It is for anyone who likes calm, colourful puzzle games, on a phone or a computer.",
+  "description": "Crystal Quest is a match-3 fantasy game. The Crystal Heart of the Lost Kingdom is broken, and you help put it back together. You swap two neighbouring crystals to line up three or more of the same colour. Reach the goal before your moves run out.\n\nEvery level is a little different. Sometimes you collect crystals, break wooden boxes, free caged crystals, light up a glowing path, heal a forest or race a clock. At the end of each world you meet a boss. Line up four crystals to make a bolt crystal, and five to make a Rainbow. Boosters like the Hammer and Shuffle help when you are stuck.\n\nWhat I like most is that the kingdom comes back to life as you win. You get a daily reward, one free spin of the Crystal Wheel and a new daily puzzle, so one short play a day is enough. Combos charge Eldrin's Spell, which turns three crystals into special ones. It is for anyone who likes calm, colourful puzzle games, on a phone or a computer.",
   "category": "puzzle",
   "github": "nikhatenglish89",
   "how_to_play": "Swap two neighbouring crystals to match 3 or more. Reach the goal before your moves run out.",
@@ -10,6 +10,7 @@
     "Swipe a crystal towards its neighbour to swap them (or tap one, then tap the next)",
     "Line up 3 or more of the same colour to clear them",
     "Tap a booster under the board, then tap a crystal if it asks you to",
+    "Tap the star beside Eldrin when the spell meter is full",
     "Tap the pause button to restart or leave a level"
   ],
   "tips": [

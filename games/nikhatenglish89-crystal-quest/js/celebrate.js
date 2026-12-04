@@ -3,15 +3,15 @@
 (function (root) {
   'use strict';
 
-  var WORDS = ['', 'Good!', 'Great!', 'Excellent!', 'Awesome!', 'Amazing!', 'Incredible!'];     // tier 0 = no word, tier 6 = the biggest
+  var WORDS = ['', 'Good!', 'Nice!', 'Brilliant!', 'Amazing!', 'Dazzling!', 'Crystal-tastic!'];     // tier 0 = no word, tier 6 = the biggest
   var SPECIAL_TYPES = ['bomb', 'lightning', 'thunder', 'nova', 'star', 'fish', 'super'];          // every special crystal except the Rainbow
 
   /* How big was the blast?
      info = { cleared: crystals that went in this step, cascade: 1 for the player's own match, 2, 3... for chain reactions,
               kinds: the special crystals that went off, for example ['rainbow'] or ['lightning', 'bomb'], combo: two specials were swapped together }
-     Returns 0 (nothing to say, an ordinary 3-match) to 6 (Incredible!).
+     Returns 0 (nothing to say, an ordinary 3-match) to 6 (Crystal-tastic!).
      A special crystal always gets a word, however few crystals it cleared:
-       any special = at least Excellent!, the Rainbow = at least Awesome!, two specials swapped together = Incredible!. */
+       any special = at least Brilliant!, the Rainbow = at least Amazing!, two specials swapped together = Crystal-tastic!. */
   function tierFor(info) {
     var n = info.cleared || 0, c = info.cascade || 1, kinds = info.kinds || [], t = 0;
     if (n >= 4 || c >= 2) t = 1;                       // a match of 4, or the first chain reaction

@@ -158,18 +158,22 @@ def centre(pts_):
     xs = [p[0] for p in pts_]; ys = [p[1] for p in pts_]
     return ((min(xs)+max(xs))/2, (min(ys)+max(ys))/2)
 
+# Crystals v2: every world keeps the same six cuts (heart, pear, emerald, round, trillion, brilliant) and lighting;
+# a set only changes the colour tint, the rim colour and the little motif.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_crystals_v2 as v2
+
 manifest = {}
 for s in SETS:
     keys = {}
-    for i, n in enumerate(ORDER, 1):
-        outer = s['shapes'][n]
-        col = mix(BASE[n], s['tint'][0], s['tint'][1])
-        c = centre(outer)
-        body, defs = gem(outer, col, k=s['k'], center=c, glow_col=s['rim'])
-        rim = '<polygon points="%s" fill="none" stroke="%s" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round" ' \
-              'transform="translate(%.1f %.1f) scale(.94) translate(%.1f %.1f)"/>' % (pts(outer), s['rim'], c[0], c[1], -c[0], -c[1])
-        svg = wrap(body + rim + s['motif'](c[0], c[1]), defs=defs)
-        name = 'crystal_%02d_%s' % (i, n)
+    for name, shape, base, light, dark, c, ts in v2.GEMS:
+        n = name.split('_')[-1]
+        tint, t = s['tint']
+        cols = [mix(x, tint, t) for x in (base, light, dark)]
+        outer = shape()
+        rim = ('<polygon points="%s" fill="none" stroke="%s" stroke-width="2.4" stroke-opacity=".9" stroke-linejoin="round" '
+               'transform="translate(%.1f %.1f) scale(.86) translate(%.1f %.1f)"/>') % (pts(outer), s['rim'], c[0], c[1], -c[0], -c[1])
+        svg = v2.svg(name, shape, cols[0], cols[1], cols[2], c, ts, extra=rim + s['motif'](c[0], c[1]))
         save('crystal_sets/' + s['id'], name, svg)
         keys[n] = 'assets/crystal_sets/%s/%s.svg' % (s['id'], name)
     manifest[s['id']] = dict(name=s['name'], world=s['world'], crystals=keys)

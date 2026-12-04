@@ -12,5 +12,10 @@
   "border": { "panel": 5, "button": 4, "board": 5 },
   "touchTargetMinPx": 44,
   "board": { "columns": 8, "rows": 8, "cellPxPortrait": 40, "cellPxDesktop": 60 },
-  "design": { "portrait": [390, 844], "desktop": [1280, 800] }
+  "design": { "portrait": [390, 844], "desktop": [1280, 800] },
+  "saga": {
+    "panel": ["#7458E0", "#3A2793"], "cta": ["#FFE27A", "#F5A31A", "#E08600"], "ctaText": "#5A2C00", "go": ["#6BEA9E", "#1FBF6A", "#0F8A46"],
+    "sky": ["#5B9BFF", "#1F5FD8"], "ribbon": ["#FF6B85", "#E5324B", "#B8142F"], "cells": ["#2C1A73", "#36228A"], "well": "#1E1050", "frame": ["#FFE27A", "#E0A020"],
+    "dusk": ["#1E0F5C", "#4B2AA8", "#A65CC6", "#FF9F7A", "#FFD08A"], "map": ["#6FB7FF", "#BFEFC8", "#4FAF6E"]
+  }
 }

@@ -8,6 +8,7 @@ Everything produced for the STRATOS.GAMES match-3 game, from the master prompt i
 - `docs/crystal-quest/AUDIO_DESIGN.md` - music, sound effects and Phaser guidance.
 - `docs/crystal-quest/ASSET_INVENTORY.md` - every asset with its honest status (Production / Placeholder / Missing).
 - `assets/` - original SVG art (crystals, specials, blockers, characters, bosses, backdrops, icons, logo) and `manifest.json`.
+- `docs/crystal-quest/SAGA_UI_PLAN.md` and `CHANGELOG.md` - the saga redesign and what changed.
 - `audio/` - 8 music themes and 15 sound effects (.ogg and .mp3).
 - `previews/` - contact sheets of the art.
 - `tools/` - scripts that regenerate the art, audio and inventory.

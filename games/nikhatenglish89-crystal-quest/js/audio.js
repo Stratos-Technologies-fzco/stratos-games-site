@@ -37,7 +37,7 @@
   function setVolume(kind, v) { level[kind] = Math.max(0, Math.min(1, +v || 0)); if (kind === 'music' && cur) { try { cur.volume = musicVol(curName); } catch (e) {} } }
   function stopMusic() { try { if (cur) { cur.pause(); } } catch (e) {} cur = null; curName = null; }
   /* Soft chimes made with the browser's own sound generator (no sound files): gentle pentatonic notes, quiet, about half a second.
-     Used for praise words ("Good!" ... "Incredible!") and the stars of a finished level. They follow the effects switch and volume. */
+     Used for praise words ("Good!" ... "Crystal-tastic!") and the stars of a finished level. They follow the effects switch and volume. */
   var ctx = null, chimeCount = 0, lastChime = '';
   var SCALE = [523.25, 659.25, 783.99, 880.00, 1046.50, 1318.51];            // C5 E5 G5 A5 C6 E6
   function audioCtx() {

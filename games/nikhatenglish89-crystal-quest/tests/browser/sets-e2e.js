@@ -15,7 +15,7 @@ const setsIn = reqs => [...new Set(reqs.filter(u => /crystal_sets\//.test(u)).ma
 
   console.log('Loading: only what is needed');
   check('home screen requests no themed set at all', setsIn(p.requests).length === 0, JSON.stringify(setsIn(p.requests)));
-  const want = { 1: 'assets/crystals/', 21: 'assets/crystal_sets/set_02_frozen_shards/', 41: 'assets/crystal_sets/set_03_forest_leaves/', 61: 'assets/crystal_sets/set_04_desert_relics/', 81: 'assets/crystal_sets/set_05_dragon_scales/' };
+  const want = { 1: 'assets/crystals_v2/', 21: 'assets/crystal_sets/set_02_frozen_shards/', 41: 'assets/crystal_sets/set_03_forest_leaves/', 61: 'assets/crystal_sets/set_04_desert_relics/', 81: 'assets/crystal_sets/set_05_dragon_scales/' };
   const order = [1, 21, 41, 61, 81];
   console.log('Each world draws its own set');
   for (const id of order) {
@@ -51,10 +51,10 @@ const setsIn = reqs => [...new Set(reqs.filter(u => /crystal_sets\//.test(u)).ma
   await ev("document.querySelector('.lbtn[data-g=classic]').click()"); await sl(250);
   check('Settings shows Classic selected', await ev("document.querySelector('.lbtn[data-g=classic]').classList.contains('on')"));
   await ev("document.getElementById('mX').click()");
-  for (const id of [21, 41, 61, 81]) { await ev(`__cq.go(${id})`); await sl(700); const t = await tileSrcs(); check(`classic style: level ${id} uses classic gems`, t.length >= 50 && t.every(s => s.startsWith('assets/crystals/'))); }
+  for (const id of [21, 41, 61, 81]) { await ev(`__cq.go(${id})`); await sl(700); const t = await tileSrcs(); check(`classic style: level ${id} uses classic gems`, t.length >= 50 && t.every(s => s.startsWith('assets/crystals_v2/'))); }
   await p.goto(URL); await sl(300);
   check('the Classic choice is still there after a reload', (await ev('__cq.save().gemStyle')) === 'classic');
-  await ev('__cq.go(41)'); await sl(700); check('after reload, level 41 is still classic', (await tileSrcs()).every(s => s.startsWith('assets/crystals/')));
+  await ev('__cq.go(41)'); await sl(700); check('after reload, level 41 is still classic', (await tileSrcs()).every(s => s.startsWith('assets/crystals_v2/')));
   await ev('__cq.home()'); await ev('__cq.settings()'); await sl(200); await ev("document.querySelector('.lbtn[data-g=themed]').click()"); await sl(200); await ev("document.getElementById('mX').click()");
   await ev('__cq.go(41)'); await sl(800); check('back to Themed: level 41 uses Forest Leaves again', (await tileSrcs()).every(s => s.indexOf('set_03_forest_leaves') > -1));
 
@@ -72,7 +72,7 @@ const setsIn = reqs => [...new Set(reqs.filter(u => /crystal_sets\//.test(u)).ma
   await p.goto(URL); await sl(300); await ev('__cq.go(61)'); await sl(1800);
   const imgs = JSON.parse(await ev("JSON.stringify([...document.querySelectorAll('#board .t img')].map(i=>({ok:i.complete&&i.naturalWidth>0,src:i.getAttribute('src')})))"));
   check('no empty tile: every gem picture is drawn', imgs.length >= 50 && imgs.every(i => i.ok), imgs.filter(i => !i.ok).length + ' empty');
-  check('the board fell back to classic gems', (await ev('__cq.curSet()')) === 'set_01_classic' && imgs.every(i => i.src.indexOf('assets/crystals/') === 0));
+  check('the board fell back to classic gems', (await ev('__cq.curSet()')) === 'set_01_classic' && imgs.every(i => i.src.indexOf('assets/crystals_v2/') === 0));
   check('a warning was logged', p.logs.some(l => /warning: .*Gem set failed|warning: .*gem set missing/i.test(l)), p.logs.filter(l => /warn/.test(l)).slice(0, 2).join(' | '));
   await p.send('Network.setBlockedURLs', { urls: [] });
 

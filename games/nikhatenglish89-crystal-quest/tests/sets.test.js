@@ -21,7 +21,7 @@ test('crystal_sets.json lists the same eight themed sets and files', function ()
   Object.keys(j).forEach(function (id) { assert.ok(Sets.isSet(id), id); Sets.GEMS.forEach(function (g) { assert.strictEqual(path.join(root, j[id].crystals[g]), path.join(root, Sets.gemSrc(g, id))); }); });
 });
 test('an unknown set falls back to classic, an unknown gem is an error', function () {
-  assert.strictEqual(Sets.gemSrc('ruby', 'set_99_nope'), 'assets/crystals/crystal_01_ruby.svg');
+  assert.strictEqual(Sets.gemSrc('ruby', 'set_99_nope'), 'assets/crystals_v2/crystal_01_ruby.svg');
   assert.throws(function () { Sets.textureKey('pearl', Sets.CLASSIC); });
 });
 

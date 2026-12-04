@@ -1,11 +1,11 @@
 {
   "images": {
-    "crystal_01_ruby": "assets/crystals/crystal_01_ruby.svg",
-    "crystal_02_sapphire": "assets/crystals/crystal_02_sapphire.svg",
-    "crystal_03_emerald": "assets/crystals/crystal_03_emerald.svg",
-    "crystal_04_topaz": "assets/crystals/crystal_04_topaz.svg",
-    "crystal_05_amethyst": "assets/crystals/crystal_05_amethyst.svg",
-    "crystal_06_diamond": "assets/crystals/crystal_06_diamond.svg",
+    "crystal_01_ruby": "assets/crystals_v2/crystal_01_ruby.svg",
+    "crystal_02_sapphire": "assets/crystals_v2/crystal_02_sapphire.svg",
+    "crystal_03_emerald": "assets/crystals_v2/crystal_03_emerald.svg",
+    "crystal_04_topaz": "assets/crystals_v2/crystal_04_topaz.svg",
+    "crystal_05_amethyst": "assets/crystals_v2/crystal_05_amethyst.svg",
+    "crystal_06_diamond": "assets/crystals_v2/crystal_06_diamond.svg",
     "special_01_ruby_bomb": "assets/special/special_01_ruby_bomb.svg",
     "special_02_lightning_crystal": "assets/special/special_02_lightning_crystal.svg",
     "special_03_vertical_thunder": "assets/special/special_03_vertical_thunder.svg",
