@@ -12,7 +12,7 @@ export interface Cmd { dx: number; dz: number; sprint: boolean; crouch: boolean;
 
 export interface BotEnv {
   time: number; actors: Actor[]; colliders: Colliders; terrain: Terrain; zone: ZoneState | null; items: GroundItem[]; shots: { x: number; z: number; t: number; id?: number }[]; rand: () => number;
-  seeThrough: (from: Actor, to: Actor) => boolean;
+  seeThrough: (from: Actor, to: Actor) => boolean; training?: boolean;
 }
 
 /** Walkable grid built once from collider data. */
@@ -57,7 +57,7 @@ const TIER_W: Record<Tier, number> = { low: 3, mid: 2.5, high: 1.5, top: 1 };
 export class BotBrain {
   state: BotState = 'drop'; stateT = 0; target: Actor | null = null; seenT = 0; react = 0.5; pathPts: [number, number][] = []; pathAt = -9; goal: [number, number] = [0, 0];
   strafe = 1; strafeT = 0; lootGoal: GroundItem | null = null; dropPoi = 0; jumpAt = 0; landedAt = 0; difficulty: 'easy' | 'normal' | 'hard'; aimT = 0; barrierT = 0; stuckT = 0; lx = 0; lz = 0; name: string;
-  lastCmd: Cmd | null = null; bad = new Map<number, number>(); lt = 0; nudge = 1; escUntil = 0; escAng = 0; escIdx = 0; invPt: [number, number] | null = null; invUntil = 0; invAt = -99; slotLock = 0; coverUntil = 0; coverPt: [number, number] | null = null; patrolGoal: [number, number] | null = null; patrolAt = -99; tactic = '';
+  lastCmd: Cmd | null = null; bad = new Map<number, number>(); lt = 0; nudge = 1; escUntil = 0; escAng = 0; escIdx = 0; invPt: [number, number] | null = null; invUntil = 0; invAt = -99; slotLock = 0; coverUntil = 0; coverPt: [number, number] | null = null; patrolGoal: [number, number] | null = null; hunt: [number, number] | null = null; patrolAt = -99; tactic = '';
   constructor(rand: () => number, difficulty: 'easy' | 'normal' | 'hard', public nav: NavGrid) {
     this.difficulty = difficulty; this.name = BOT_NAMES[Math.floor(rand() * BOT_NAMES.length)];
     let tot = 0; const ws = POIS.map((p) => (tot += TIER_W[p.tier])); const r = rand() * tot; this.dropPoi = ws.findIndex((w) => r < w); this.jumpAt = 4 + rand() * 20;
@@ -126,14 +126,14 @@ export class BotBrain {
     this.stateT += dt; const d = B.bots.difficulty[this.difficulty];
     if (a.mode === 'plane') { cmd.leavePlane = env.time >= this.jumpAt; return cmd; }
     if (a.mode === 'skydive' || a.mode === 'glide') {
-      const P = POIS[this.dropPoi], dx = P.x - a.body.x, dz = P.z - a.body.z, l = Math.hypot(dx, dz) || 1; cmd.dx = dx / l; cmd.dz = dz / l; cmd.yaw = Math.atan2(dx, dz); return cmd;
+      const P = this.hunt ? { x: this.hunt[0], z: this.hunt[1] } : POIS[this.dropPoi], dx = P.x - a.body.x, dz = P.z - a.body.z, l = Math.hypot(dx, dz) || 1; cmd.dx = dx / l; cmd.dz = dz / l; cmd.yaw = Math.atan2(dx, dz); return cmd;
     }
     if (this.state === 'drop') { this.set('loot'); this.landedAt = env.time; }
 
     // ---- perception ----
     let best: Actor | null = null, bd = B.bots.sightRange, bestScore = -1e9;
     for (const o of env.actors) {
-      if (o === a || !o.alive || o.mode !== 'ground') continue; const dist = Math.hypot(o.body.x - a.body.x, o.body.z - a.body.z); if (dist > B.bots.sightRange) continue;
+      if (o === a || !o.alive || o.mode !== 'ground' || (env.training && o.bot)) continue; const dist = Math.hypot(o.body.x - a.body.x, o.body.z - a.body.z); if (dist > B.bots.sightRange) continue;
       if (o.hidden && dist > B.player.bushHideRange) continue; if (!env.seeThrough(a, o)) continue;
       // who to fight: close, wounded, shooting at us, and the one we are already on
       const score = 100 - dist + (o.hp < 40 ? 18 : 0) + (a.lastHitBy === o && env.time - a.lastHitAt < 6 ? 40 : 0) + (this.target === o ? 12 : 0) - (o.hidden ? 25 : 0);
@@ -193,6 +193,7 @@ export class BotBrain {
         break;
       }
       default: { // loot
+        if (this.hunt && armed && Math.hypot(this.hunt[0] - a.body.x, this.hunt[1] - a.body.z) > 14) { this.go(a, env, this.hunt[0], this.hunt[1], cmd, true); cmd.yaw = Math.atan2(cmd.dx, cmd.dz); this.tactic = 'investigate'; break; }
         if (this.invPt && env.time < this.invUntil && armed && this.difficulty !== 'easy' && !this.lootGoal) { this.go(a, env, this.invPt[0], this.invPt[1], cmd, false); cmd.yaw = Math.atan2(cmd.dx, cmd.dz); this.tactic = 'investigate'; break; }
         if (!this.lootGoal || this.lootGoal.taken || Math.hypot(this.lootGoal.x - a.body.x, this.lootGoal.z - a.body.z) > 150) this.lootGoal = this.chooseLoot(a, env);
         const g = this.lootGoal;

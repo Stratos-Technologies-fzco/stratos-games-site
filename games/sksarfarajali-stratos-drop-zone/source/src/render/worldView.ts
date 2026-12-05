@@ -7,7 +7,7 @@ import { makeWindMaterial, swayWeights, windUniforms } from './wind';
 import { CELL, GRID, HALF, MAP, RIVER, RIVER_WIDTH, coastDist, roadDist, type Placement, type WorldData, baseHeight } from '../core/world';
 
 const C = (hex: number) => new THREE.Color(hex);
-const SAND = C(0xe8c98b), LOW = C(0x3e9b5f), HILL = C(0x2f7d4a), ROCK = C(0x8a7f6a), ROAD = C(0xc9a66b), LATERITE = C(0xb5543a), SEABED = C(0x2f93b3);
+const SAND = C(0xe8c98b), LOW = C(0x45a05a), HILL = C(0x256a41), ROCK = C(0x8a7f6a), ROAD = C(0xc9a66b), LATERITE = C(0xb5543a), SEABED = C(0x2f93b3);
 
 const DRY = new THREE.Color(0x8aa84a);
 const hash2 = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -41,7 +41,7 @@ export function buildTerrainMesh(w: WorldData): THREE.Mesh {
     else tmp.copy(LOW).lerp(HILL, Math.min(1, h / 24));
     if (slope > 0.45) tmp.lerp(slope > 0.8 ? ROCK : LATERITE, Math.min(1, (slope - 0.45) * 1.6));
     if (d > 0 && roadDist(x, z) < 3.2) tmp.lerp(ROAD, 0.85);
-    if (d > 0) { const n = vnoise(x * 0.018, z * 0.018) * 0.6 + vnoise(x * 0.09, z * 0.09) * 0.4; tmp.offsetHSL((n - 0.5) * 0.05, 0, (n - 0.5) * 0.1); if (h > 1.2 && n > 0.6) tmp.lerp(DRY, Math.min(0.55, (n - 0.6) * 2)); } // patches of dry and lush grass
+    if (d > 0) { const n = vnoise(x * 0.018, z * 0.018) * 0.6 + vnoise(x * 0.09, z * 0.09) * 0.4; tmp.offsetHSL((n - 0.5) * 0.07, 0, (n - 0.5) * 0.17); if (h > 1.2 && n > 0.6) tmp.lerp(DRY, Math.min(0.55, (n - 0.6) * 2)); } // patches of dry and lush grass
     colors.set([tmp.r, tmp.g, tmp.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(colors, 3)); g.computeVertexNormals();
@@ -115,8 +115,8 @@ export async function buildWorldView(w: WorldData): Promise<WorldView> {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf4c58a); scene.fog = new THREE.Fog(0xf0c898, 140, 520);
   const { sky, mat: skyMat, clouds } = buildSky(); scene.add(sky); scene.add(clouds);
-  scene.add(new THREE.HemisphereLight(0xfff0d8, 0x6b5a8a, 1.05));
-  const sun = new THREE.DirectionalLight(0xffd9a0, 2.1); sun.position.set(-120, 140, -80); scene.add(sun); scene.add(sun.target);
+  scene.add(new THREE.HemisphereLight(0xfff0d8, 0x5c4c80, 0.9));
+  const sun = new THREE.DirectionalLight(0xffd9a0, 2.4); sun.position.set(-120, 140, -80); scene.add(sun); scene.add(sun.target);
   scene.add(buildTerrainMesh(w));
   const water = buildWater(); scene.add(water);
   const chunks = await buildStaticChunks([...w.placements, ...w.vegetation, ...w.lights]);

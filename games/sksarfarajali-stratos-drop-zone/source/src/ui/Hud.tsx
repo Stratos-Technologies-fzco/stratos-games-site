@@ -16,13 +16,19 @@ const RC = B.rarity.colors;
 function Icon({ name, size }: { name: string; size?: number }) {
   const [src, setSrc] = useState('');
   useEffect(() => { let on = true; if (name) iconFor(name).then((s) => on && setSrc(s)); return () => { on = false; }; }, [name]);
-  return src ? <img src={src} alt="" style={size ? { width: size, height: size } : undefined} /> : <div style={{ height: 30 }} />;
+  return src ? <img src={src} alt="" style={size ? box({ width: size, height: size }) : undefined} /> : <div style={box({ height: 30 })} />;
 }
 
 const RARE = ['#9CA3AF', '#4EA8FF', '#A78BFA', '#FFB020'];
 /** What to do first: shown for your first matches, right after landing. */
+/** Numbers in these styles are pixels. */
+const box = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' && k !== 'opacity' ? `${v}px` : v])) as Record<string, string>;
+/** An arrow near the edge of the screen pointing at something off to one side. A positive bearing is to the left. */
+function Pointer({ a, label, cls }: { a: number; label: string; cls: string }) {
+  return <div class={`pointer ${cls}`} style={{ left: `calc(50% - ${(Math.sin(a) * 30).toFixed(1)}vw)`, top: `calc(49% - ${(Math.cos(a) * (Math.cos(a) > 0 ? 22 : 14)).toFixed(1)}vh)` }}><i style={{ transform: `rotate(${(-a).toFixed(2)}rad)` }}>▲</i><span>{label}</span></div>;
+}
 function Tutorial({ touch, fade }: { touch: boolean; fade: boolean }) {
-  const rows = touch ? [['Move', 'left stick'], ['Look', 'drag the right side'], ['Shoot', 'FIRE button'], ['Loot', 'tap the prompt'], ['Sprint', 'push the stick far']] : [['Move', 'W A S D'], ['Look', 'mouse'], ['Shoot', 'left click'], ['Aim', 'right click'], ['Loot', 'F'], ['Reload / heal', 'R / H'], ['Sprint / crouch', 'Shift / C'], ['Map', 'M'], ['This panel', '?']];
+  const rows = touch ? [['Move', 'left stick'], ['Look', 'drag the right side'], ['Shoot', 'FIRE button'], ['Loot', 'tap the prompt'], ['Sprint', 'push the stick far']] : [['Move', 'W A S D'], ['Look', 'mouse'], ['Shoot', 'left click'], ['Aim', 'right click'], ['Loot', 'F'], ['Reload / heal', 'R / H'], ['Sprint / crouch', 'Shift / C'], ['Map / backpack', 'M / Tab'], ['Pause', 'Esc'], ['This panel', '?']];
   return <div class={`tut glass${fade ? ' fade' : ''}`}><b class="t">CONTROLS</b>{rows.map(([a, b]) => <div key={a}><span>{a}</span><kbd>{b}</kbd></div>)}<small>If the mouse does nothing, click the game once</small></div>;
 }
 function drawMap(c: HTMLCanvasElement, hud: Hud, big: boolean) {
@@ -38,6 +44,8 @@ function drawMap(c: HTMLCanvasElement, hud: Hud, big: boolean) {
     ctx.setLineDash([5, 4]); ctx.strokeStyle = '#A78BFA'; ctx.beginPath(); ctx.arc(tx(hud.zone.nx), tz(hud.zone.nz), hud.zone.nr * k, 0, 7); ctx.stroke(); ctx.setLineDash([]);
   }
   for (const p of POIS) { const col = p.tier === 'top' ? '#FFB020' : p.tier === 'high' ? '#A78BFA' : '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(tx(p.x), tz(p.z), big ? 7 : 3.5, 0, 7); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx(p.x), tz(p.z), big ? 2.5 : 1.4, 0, 7); ctx.fill(); } // loot places
+  if (hud.lootDir) { ctx.strokeStyle = '#ffb62e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tx(hud.lootDir.x), tz(hud.lootDir.z), big ? 10 : 7, 0, 7); ctx.stroke(); }
+  if (big && hud.zone) { ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1b1030'; const lx = tx(hud.zone.nx), lz = tz(hud.zone.nz - hud.zone.nr) ; const ly = Math.max(14, Math.min(lz, tz(hud.zone.nz + hud.zone.nr)) - 6); ctx.strokeText('NEXT SAFE ZONE', lx, ly); ctx.fillStyle = '#d8c8ff'; ctx.fillText('NEXT SAFE ZONE', lx, ly); ctx.textAlign = 'left'; }
   for (const l of hud.loot) { ctx.fillStyle = RARE[l.r] ?? '#fff'; ctx.fillRect(tx(l.x) - 1.5, tz(l.z) - 1.5, 3, 3); } // loot on the ground near you
   ctx.fillStyle = '#FF4D5E'; for (const s of hud.shots) { ctx.globalAlpha = Math.min(1, s.t); ctx.beginPath(); ctx.arc(tx(s.x), tz(s.z), 3, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
   if (hud.marker) { ctx.fillStyle = '#4ADE80'; ctx.beginPath(); ctx.arc(tx(hud.marker.x), tz(hud.marker.z), 5, 0, 7); ctx.fill(); }
@@ -54,10 +62,10 @@ const heading = (y: number) => { const d = ((-y * 180) / Math.PI + 180 + 360 * 1
 function Crosshair({ cls, spread }: { cls: string; spread: number }) {
   const g = 6 + spread * 600;
   if (cls === 'shotgun') return <div class="xhair"><i style={{ position: 'absolute', width: g * 2 + 16, height: g * 2 + 16, left: -(g + 8), top: -(g + 8), border: '2px solid #fff', borderRadius: '50%', background: 'none', boxShadow: '0 0 2px #000' }} /><i style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%' }} /></div>;
-  if (cls === 'sniper' || cls === 'marksman') return <div class="xhair"><i style={{ position: 'absolute', width: 4, height: 4, left: -2, top: -2, borderRadius: '50%', background: '#ff4d5e' }} /><i style={{ position: 'absolute', width: 1, height: 24, left: -0.5, top: -12 }} /><i style={{ position: 'absolute', width: 24, height: 1, left: -12, top: -0.5 }} /></div>;
-  if (cls === 'pistol') return <div class="xhair"><i style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%' }} />{[-1, 1].map((s) => <><i class="b" style={{ left: s * (g * 0.7 + 6) - 4, width: 6 }} /><i class="a" style={{ top: s * (g * 0.7 + 6) - 4, height: 6 }} /></>)}</div>;
+  if (cls === 'sniper' || cls === 'marksman') return <div class="xhair"><i style={{ position: 'absolute', width: 4, height: 4, left: -2, top: -2, borderRadius: '50%', background: '#ff4d5e' }} /><i style={box({ position: 'absolute', width: 1, height: 24, left: -0.5, top: -12 })} /><i style={box({ position: 'absolute', width: 24, height: 1, left: -12, top: -0.5 })} /></div>;
+  if (cls === 'pistol') return <div class="xhair"><i style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%' }} />{[-1, 1].map((s) => <><i class="b" style={box({ left: s * (g * 0.7 + 6) - 4, width: 6 })} /><i class="a" style={box({ top: s * (g * 0.7 + 6) - 4, height: 6 })} /></>)}</div>;
   if (cls === 'melee') return <div class="xhair"><i style={{ position: 'absolute', width: 6, height: 6, left: -3, top: -3, borderRadius: '50%', opacity: 0.8 }} /></div>;
-  return <div class="xhair">{[-1, 1].map((s) => <><i class="a" style={{ top: s * g - 4 }} /><i class="b" style={{ left: s * g - 4 }} /></>)}</div>;
+  return <div class="xhair">{[-1, 1].map((s) => <><i class="a" style={box({ top: s * g - 4 })} /><i class="b" style={box({ left: s * g - 4 })} /></>)}</div>;
 }
 
 function HoldBtn({ cls, label, down, set }: { cls: string; label: string; down: boolean; set: (v: boolean) => void }) {
@@ -92,7 +100,9 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
             <div class="counters panel"><div><small>ALIVE</small><b class="t">{hud.alive}</b></div><div><small>KILLS</small><b class="t">{hud.kills}</b></div><div><small>TOKENS</small><b class="t">{hud.tokens}</b></div></div>
             {hud.feed.map((f) => <div key={f.id} class={`feed panel ${f.mine ? 'mine' : ''}`}>{f.text}</div>)}
           </div>
-          {hud.tags.map((e) => <div key={e.id} class="etag" style={{ left: e.x, top: e.y }}>{e.name} · {e.d} m</div>)}
+          {hud.lootDir && !hud.eliminated && hud.lootDir.d > 4 && <Pointer a={hud.lootDir.a} label={`Loot ${hud.lootDir.d} m`} cls="loot" />}
+          {hud.threat && !hud.eliminated && !(Math.cos(hud.threat.a) > 0.8 && hud.tags.length > 0) && <Pointer a={hud.threat.a} label={`Enemy nearby ${hud.threat.d} m`} cls="threat" />}
+          {hud.tags.map((e) => <div key={e.id} class="etag" style={box({ left: e.x, top: e.y })}>{e.name} · {e.d} m</div>)}
           {hud.reloading > 0 && <div class="reloadbar"><i style={{ width: Math.round(hud.reloading * 100) + '%' }} /></div>}
           {hud.elim && <div class="banner panel" style="top:36%;color:#fff;border-color:var(--amber);font-size:20px">{hud.elim.text}</div>}
           {hud.zoneWarn && hud.zoneWarn.dist > 0 && <div class="banner panel zonewarn">OUTSIDE THE SAFE ZONE · {hud.zoneWarn.dps} HP per second · run {Math.round(hud.zoneWarn.dist)} m to the circle</div>}
@@ -101,7 +111,7 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
           {hud.banner && <div class="banner panel">{hud.banner.text}</div>}
           {hud.hitT > 0 && <div class={`hitm ${hud.hitHead || hud.hitKill ? 'head' : ''}`} />}
           {!hud.scope && hud.hp > 0 && <Crosshair cls={hud.weaponClass} spread={hud.spread} />}
-          {hud.numbers.map((n) => <div key={n.id} class={`num ${n.head ? 'head' : ''}`} style={{ left: n.x, top: n.y }}>-{n.v}</div>)}
+          {hud.numbers.map((n) => <div key={n.id} class={`num ${n.head ? 'head' : ''}`} style={box({ left: n.x, top: n.y })}>-{n.v}</div>)}
           <div class="arc">{hud.dmgArc.map((d) => <i style={{ transform: `rotate(${(d.a * 180) / Math.PI + 180}deg)`, opacity: Math.min(1, d.t) }} />)}</div>
           {hud.reloading > 0 && <div class="chat panel" style="bottom:210px">Reloading {Math.round(hud.reloading * 100)}%</div>}
           {hud.healing > 0 && <div class="chat panel" style="bottom:210px;color:var(--green)">Healing {Math.round(hud.healing * 100)}%</div>}
@@ -127,7 +137,6 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
               <button class={`sbtn panel${hud.heals.frag + hud.heals.smoke ? '' : ' empty'}`} onClick={() => press('grenade')}>Grenade<b>{hud.heals.frag + hud.heals.smoke}</b></button>
             </div>
           </div>
-          <div style="position:fixed;right:12px;bottom:10px;display:flex;gap:6px;flex-direction:column;align-items:flex-end">{!touchUI && <div class="note">Tab pack · M map · Esc pause</div>}</div>
           {touchUI && !hud.eliminated && (
             <div class="tbtns">
               <HoldBtn cls="fire" label="FIRE" down={touch.fire} set={(v) => { touch.fire = v; force((n) => n + 1); }} />

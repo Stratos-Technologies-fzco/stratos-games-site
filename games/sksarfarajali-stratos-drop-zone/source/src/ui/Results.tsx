@@ -27,6 +27,7 @@ export function Results({ res, onAgain, onLobby }: { res: Result; onAgain: () =>
         </div>
         <div class="rs-lvl"><span>{la.level > lb.level ? `Level ${lb.level} → ${la.level}` : `Level ${la.level}`}</span><b>+{gained} XP{shards ? ` · +${shards} Shards` : ''}</b></div>
         <div class="rs-bar"><i style={{ width: `${Math.round(la.pct * 100)}%` }} /></div>
+        <p class="rs-spend"><b>Tokens</b> are spent at the purple supply kiosks during a match: bandages 25, ammo 25, repair kit 50, med kit 75. <b>Shards</b> (10 per level) mark your progress; there is no Shard shop yet. Level 5 and 10 unlock new outfits.</p>
         {lines.length > 0 && <div class="rs-extra">{lines.map((l) => <span key={l}>{l}</span>)}</div>}
         <div class="rs-btns"><button class="play sm" onClick={onAgain}>PLAY AGAIN</button><button class="pill" onClick={onLobby}><span>LOBBY</span></button><button class="pill" onClick={share}><span>SHARE</span></button></div>
       </div>

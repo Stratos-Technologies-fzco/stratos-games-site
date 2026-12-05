@@ -243,6 +243,19 @@ export function buildWorld(seed = 20241113): WorldData {
     }
   });
 
+  // cover in the open: small clusters of rocks, crates, barrels, sandbags and ruined walls between the named places
+  {
+    const cr = mulberry32(seed + 77); const KITS: string[][] = [['rock_large', 'rock_medium'], ['crate_wood', 'crate_wood', 'barrel_red'], ['fort_wall_segment', 'crate_wood'], ['sandbag_wall', 'barrel_blue'], ['rock_large', 'rock_large'], ['rock_medium', 'rock_medium', 'rock_medium']];
+    for (let t = 0, c = 0; t < 4000 && c < 55; t++) {
+      const x = cr() * 520 - 260, z = cr() * 520 - 260, h = baseHeight(x, z);
+      if (coastDist(x, z) < 14 || roadDist(x, z) < 8 || riverDist(x, z) < 14 || polyDist(x, z, RAIL) < 8 || POIS.some((p) => Math.hypot(p.x - x, p.z - z) < 52) || taken.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 12)) continue;
+      if (Math.abs(baseHeight(x + 4, z) - h) > 1 || Math.abs(baseHeight(x, z + 4) - h) > 1) continue;
+      const kit = KITS[Math.floor(cr() * KITS.length)], turn = cr() * Math.PI * 2; let placed = 0;
+      kit.forEach((m, i) => { const a = turn + (i / kit.length) * Math.PI * 2, d = i === 0 ? 0 : 3.2 + cr() * 1.5; if (place(m, x + Math.cos(a) * d, z + Math.sin(a) * d, cr() * Math.PI * 2, 0)) placed++; });
+      if (placed) c++;
+    }
+  }
+
   // ---- height map with flat pads under every building ----
   const terrain = new Terrain();
   for (let iz = 0; iz < GRID; iz++) for (let ix = 0; ix < GRID; ix++) terrain.h[iz * GRID + ix] = baseHeight(ix * CELL - HALF, iz * CELL - HALF);

@@ -34,7 +34,7 @@ export function Lobby(p: LobbyProps) {
         <div class="glass lb-chip"><Avatar outfit={p.outfit} cls="lb-av" /><div><div class="lb-name">You · Lv {p.level}</div><div class="lb-xp"><i style={{ width: `${Math.round(p.pct * 100)}%` }} /></div></div></div>
         <div class="lb-title t">STRATOS <span>DROP</span> ZONE</div>
         <div class="lb-tools">
-          <div class="glass lb-shards">◆ {p.shards} Shards</div>
+          <div class="glass lb-shards" title="Shards: 10 per level. There is no Shard shop yet; levels 5 and 10 unlock outfits. Match tokens are spent at supply kiosks.">◆ {p.shards} Shards</div>
           <button class="glass ib" aria-label={p.musicOn ? 'Music on' : 'Music off'} title="Music" onClick={p.onMusic}>{p.musicOn ? '♪' : '♪̸'}</button>
           <button class="glass ib" aria-label="How to play" title="How to play" onClick={() => p.onInfo('how')}>?</button>
           <button class="glass ib" aria-label="About" title="About" onClick={() => p.onInfo('about')}>i</button>

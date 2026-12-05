@@ -11,6 +11,10 @@ describe('island', () => {
     const tea = toWorld(320, 115), radar = toWorld(525, 125);
     expect(w.terrain.height(tea[0], tea[1])).toBeGreaterThan(15); expect(w.terrain.height(radar[0], radar[1])).toBeGreaterThan(25);
   });
+  it('has cover in the open ground between the named places', () => {
+    const open = w.placements.filter((q) => q.poi === 0 && /rock|crate|barrel|sandbag|fort_wall/.test(q.model) && !POIS.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < 45));
+    expect(open.length).toBeGreaterThan(60);
+  });
   it('places every location', () => { for (const p of POIS) expect(w.placements.filter((q) => q.poi === p.id).length).toBeGreaterThan(2); });
   it('has the extra landmarks: a stone circle, a lone watch tower and beached boats', () => {
     const sc = toWorld(200, 250); expect(w.placements.filter((p) => p.model === 'rock_large' && Math.hypot(p.x - sc[0], p.z - sc[1]) < 12).length).toBeGreaterThanOrEqual(8);
@@ -18,7 +22,7 @@ describe('island', () => {
     expect(w.placements.filter((p) => p.model === 'fishing_boat' && p.poi === 0).length).toBeGreaterThanOrEqual(1);
   });
   it('has gates in the Old Sea Fort so its loot and kiosk can be reached', () => {
-    expect(w.placements.filter((p) => p.model === 'fort_wall_segment').length).toBe(13); // 16 segments minus 3 gates
+    expect(w.placements.filter((p) => p.model === 'fort_wall_segment' && p.poi === 5).length).toBe(13); // 16 segments minus 3 gates
     const P = POIS[4]; const open = (sx: number, sz: number) => { const b: Body = { x: sx, y: w.terrain.height(sx, sz), z: sz, vy: 0, onGround: true, crouch: false }; for (let i = 0; i < 260; i++) { const tx = P.x - b.x, tz = P.z - b.z, l = Math.hypot(tx, tz) || 1; stepBody(col, b, { dx: tx / l, dz: tz / l, speed: 4.5, jump: i % 30 === 0, crouch: false }, 1 / 30); if (l < 5) return true; } return false; };
     let south = false, north = false, east = false;
     for (let d = -12; d <= 12; d += 2) { south ||= open(P.x - 5 + d, P.z + 32); north ||= open(P.x - 5 + d, P.z - 32); east ||= open(P.x + 32, P.z - 5 + d); }
