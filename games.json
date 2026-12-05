@@ -1,6 +1,6 @@
 {
  "site": "https://stratos.games",
- "count": 42,
+ "count": 41,
  "games": [
   {
    "slug": "sksarfarajali-mahjong",
@@ -12,19 +12,6 @@
    "thumb": "games/sksarfarajali-mahjong/thumbnail.png",
    "added": "2026-12-04",
    "github": "sksarfarajali",
-   "kind": "family",
-   "soon": false
-  },
-  {
-   "slug": "saiqulmodi-ramana-nishana",
-   "title": "Ramana Nishana",
-   "maker": "Md. Saiqul Haque Modi",
-   "one_line": "A calm first-person target range in a golden temple courtyard: aim, steady your hands, fire in the gold and follow the bullet to the target.",
-   "category": "sports",
-   "url": "play/ramana-nishana/",
-   "thumb": "games/saiqulmodi-ramana-nishana/thumbnail.png",
-   "added": "2026-12-02",
-   "github": "saiqulmodi",
    "kind": "family",
    "soon": false
   },
