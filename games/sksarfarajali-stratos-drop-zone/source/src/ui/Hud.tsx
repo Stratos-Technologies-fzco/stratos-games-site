@@ -83,37 +83,48 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
       ) : (
         <>
           <div class="tl"><MapCanvas hud={hud} size={280} onClick={() => press('map')} />
-            <div class="mini-sub panel t">{hud.zone ? `Phase ${hud.zone.phase} · ${hud.zone.stage === 'shrink' ? 'closing ' : ''}${fmt(hud.zone.timeLeft)}` : hud.mode === 'training' ? 'Training' : 'Landing…'}</div></div>
+            <div class="mini-sub panel"><div><span>{hud.zone ? `Phase ${hud.zone.phase}` : hud.mode === 'training' ? 'Training' : 'Landing…'}</span><b>{hud.zone ? fmt(hud.zone.timeLeft) : ''}</b></div><div><span>Zone</span><b>{hud.zoneName}</b></div></div></div>
           <div class="tc">
-            <div class="counters"><div class="panel"><small>ALIVE</small>{hud.alive}</div><div class="panel"><small>KILLS</small>{hud.kills}</div><div class="panel"><small>TOKENS</small>{hud.tokens}</div>{hud.zone && hud.zone.stage !== 'done' && <div class="panel" style={{ borderBottom: '3px solid ' + (hud.zone.stage === 'shrink' ? '#FF4D5E' : '#A78BFA') }}><small>{hud.zone.stage === 'shrink' ? 'STORM CLOSING' : 'STORM MOVES IN'}</small>{fmt(hud.zone.timeLeft)}</div>}</div>
-            <div class="compass panel"><div class="mid-tick" />{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { let d = ((a - hd + 540) % 360) - 180; const lab = dirs.find(([, v]) => v === a)?.[0] ?? String(a); return Math.abs(d) < 70 ? <span class="tick" style={{ left: `${50 + (d / 70) * 50}%` }}>{lab}</span> : null; })}</div>
+            {hud.zone && hud.zone.stage !== 'done' && <div class={`stormbox panel ${hud.zone.stage === 'shrink' ? 'closing' : ''}`}><small>{hud.zone.stage === 'shrink' ? 'STORM CLOSING' : 'STORM MOVES IN'}</small><b class="t">{fmt(hud.zone.timeLeft)}</b></div>}
+            <div class="compass panel"><div class="mid-tick" />{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const d = ((a - hd + 540) % 360) - 180; const lab = dirs.find(([, v]) => v === a)?.[0] ?? String(a); return Math.abs(d) < 70 ? <span key={a} class="tick" style={{ left: `${50 + (d / 70) * 50}%` }}>{lab}</span> : null; })}</div>
           </div>
-          <div class="tr">{hud.feed.map((f) => <div key={f.id} class={`feed panel ${f.mine ? 'mine' : ''}`}>{f.text}</div>)}</div>
-          {hud.weaponName && hud.weaponClass !== 'melee' && <div class="ammo panel"><div class="t" style="font-size:12px;color:var(--muted)">{hud.weaponName}</div><div class="t" style="font-size:28px;line-height:1">{hud.ammoMag}<span style="font-size:16px;color:var(--muted)"> / {hud.ammoReserve}</span></div></div>}
+          <div class="tr">
+            <div class="counters panel"><div><small>ALIVE</small><b class="t">{hud.alive}</b></div><div><small>KILLS</small><b class="t">{hud.kills}</b></div><div><small>TOKENS</small><b class="t">{hud.tokens}</b></div></div>
+            {hud.feed.map((f) => <div key={f.id} class={`feed panel ${f.mine ? 'mine' : ''}`}>{f.text}</div>)}
+          </div>
+          {hud.tags.map((e) => <div key={e.id} class="etag" style={{ left: e.x, top: e.y }}>{e.name} · {e.d} m</div>)}
           {hud.reloading > 0 && <div class="reloadbar"><i style={{ width: Math.round(hud.reloading * 100) + '%' }} /></div>}
           {hud.elim && <div class="banner panel" style="top:36%;color:#fff;border-color:var(--amber);font-size:20px">{hud.elim.text}</div>}
-          {hud.zoneWarn && hud.zoneWarn.dist > 0 && <div class="banner panel" style="top:30%;color:#fff;border-color:var(--red);background:rgba(120,20,40,.82);font-size:18px">OUTSIDE THE SAFE ZONE · {hud.zoneWarn.dps} HP per second · run {Math.round(hud.zoneWarn.dist)} m to the circle</div>}
+          {hud.zoneWarn && hud.zoneWarn.dist > 0 && <div class="banner panel zonewarn">OUTSIDE THE SAFE ZONE · {hud.zoneWarn.dps} HP per second · run {Math.round(hud.zoneWarn.dist)} m to the circle</div>}
           {hud.prompt && <div class="prompt panel" style={{ color: hud.prompt.color, borderColor: hud.prompt.color }} onClick={() => press('interact')}>{touchUI ? 'Tap: ' : '[F] '}{hud.prompt.text}</div>}
           {hud.chat && <div class="chat panel">{hud.chat}</div>}
           {hud.banner && <div class="banner panel">{hud.banner.text}</div>}
-          {hud.hitT > 0 && <div class={`hitm ${hud.hitHead ? 'head' : ''}`} />}
+          {hud.hitT > 0 && <div class={`hitm ${hud.hitHead || hud.hitKill ? 'head' : ''}`} />}
           {!hud.scope && hud.hp > 0 && <Crosshair cls={hud.weaponClass} spread={hud.spread} />}
-          {hud.numbers.map((n) => <div key={n.id} class={`num ${n.head ? 'head' : ''}`} style={{ left: n.x, top: n.y }}>{n.v}</div>)}
+          {hud.numbers.map((n) => <div key={n.id} class={`num ${n.head ? 'head' : ''}`} style={{ left: n.x, top: n.y }}>-{n.v}</div>)}
           <div class="arc">{hud.dmgArc.map((d) => <i style={{ transform: `rotate(${(d.a * 180) / Math.PI + 180}deg)`, opacity: Math.min(1, d.t) }} />)}</div>
           {hud.reloading > 0 && <div class="chat panel" style="bottom:210px">Reloading {Math.round(hud.reloading * 100)}%</div>}
-          {hud.healing > 0 && <div class="chat panel" style="bottom:210px;color:var(--green)">Healing {Math.round(hud.healing * 100)}%</div>}          {hud.eliminated && !res && <Elim g={g} res={hud.eliminated} spec={hud.spectating} alive={hud.alive} onLobby={onLobby} onAgain={onAgain} />}
+          {hud.healing > 0 && <div class="chat panel" style="bottom:210px;color:var(--green)">Healing {Math.round(hud.healing * 100)}%</div>}
+          {hud.eliminated && !res && <Elim g={g} res={hud.eliminated} spec={hud.spectating} alive={hud.alive} onLobby={onLobby} onAgain={onAgain} />}
           {hud.landing && <div class="banner panel" style="top:17%;color:var(--amber);border-color:var(--amber);font-size:18px">LANDING · {hud.landing.name} · {hud.landing.dist} m · {hud.landing.secs}s</div>}
+          {!hud.eliminated && (
+            <div class={`vitals panel${hud.hurtT > 0 ? ' hurt' : ''}`}>
+              <div class="vrow"><span>SHIELD{hud.helmet ? ` · helmet ${hud.helmet}` : ''}</span></div>
+              <div class="meter sh"><i style={{ width: `${Math.min(100, (hud.vest / hud.vestMax) * 100)}%` }} /><em>{hud.vest}</em></div>
+              <div class="vrow"><span>HEALTH</span></div>
+              <div class={`meter hp${hud.hp < 35 ? ' low' : ''}`}><i style={{ width: `${hud.hp}%` }} /><em>{hud.hp}</em></div>
+            </div>
+          )}
+          {!hud.eliminated && hud.weaponName && hud.weaponClass !== 'melee' && (
+            <div class={`ammo panel${hud.ammoMag <= Math.ceil(hud.magSize * 0.25) ? ' low' : ''}`}><div class="wname t">{hud.weaponName}</div><b class="t">{hud.ammoMag}</b><span class="t"> / {hud.ammoReserve}</span>
+              {hud.ammoMag === 0 && hud.reloading === 0 && <div class="needreload t">{hud.ammoReserve > 0 ? (touchUI ? 'RELOAD' : 'RELOAD [R]') : 'NO AMMO'}</div>}</div>
+          )}
           <div class={`bc${hud.eliminated ? ' gone' : ''}`}>
             <div class="weap">
-              {hud.slots.map((s, i) => <button key={i} class={`wcard panel ${s.active ? 'on' : ''}`} style={{ borderBottom: s.id ? `3px solid ${RC[s.rarity]}` : undefined }} onPointerDown={() => { input.slot = i; }}><span class="k">{i + 1}</span>{s.id ? <Icon name={s.id} /> : <div style="height:30px" />}<div>{s.label}</div>{s.id && s.id !== 'tide_machete' && <div class="am">{s.mag}{s.active ? ` / ${hud.ammoReserve}` : ''}</div>}</button>)}
-              <button class="sbtn panel" onClick={() => press('heal')}>Heal<b>{hud.heals.bandage + hud.heals.medkit}</b></button>
-              <button class="sbtn panel" onClick={() => press('barrier')}>Barrier<b>{hud.heals.barriers}</b></button>
-              <button class="sbtn panel" onClick={() => press('grenade')}>Grenade<b>{hud.heals.frag + hud.heals.smoke}</b></button>
-            </div>
-            <div class="bars" style="position:relative">
-              <div class="bar2 ar" title="Armour"><i style={{ width: `${(hud.vest / hud.vestMax) * 100}%` }} /></div>
-              <div class={`bar2 hp ${hud.hp < 35 ? 'low' : ''}`}><i style={{ width: `${hud.hp}%` }} /></div>
-              <span class="hpnum" style="right:4px;top:8px">{hud.hp}{hud.helmet ? ` · helmet ${hud.helmet}` : ''}</span>
+              {hud.slots.map((s, i) => <button key={i} class={`wcard panel ${s.active ? 'on' : ''} ${s.id ? '' : 'empty'}`} style={{ boxShadow: s.id ? `inset 0 -4px 0 ${RC[s.rarity]}` : undefined }} onPointerDown={() => { input.slot = i; }}><span class="k">{i + 1}</span>{s.id ? <Icon name={s.id} /> : <div style="height:38px" />}<div>{s.label}</div>{s.id && s.id !== 'tide_machete' && <div class="am">{s.mag}</div>}</button>)}
+              <button class={`sbtn panel${hud.heals.bandage + hud.heals.medkit ? '' : ' empty'}`} onClick={() => press('heal')}>Heal<b>{hud.heals.bandage + hud.heals.medkit}</b></button>
+              <button class={`sbtn panel${hud.heals.barriers ? '' : ' empty'}`} onClick={() => press('barrier')}>Barrier<b>{hud.heals.barriers}</b></button>
+              <button class={`sbtn panel${hud.heals.frag + hud.heals.smoke ? '' : ' empty'}`} onClick={() => press('grenade')}>Grenade<b>{hud.heals.frag + hud.heals.smoke}</b></button>
             </div>
           </div>
           <div style="position:fixed;right:12px;bottom:10px;display:flex;gap:6px;flex-direction:column;align-items:flex-end">{!touchUI && <div class="note">Tab pack · M map · Esc pause</div>}</div>
@@ -124,19 +135,19 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
               <button class="tb" style="right:26px;bottom:138px" onPointerDown={() => press('jump')}>JUMP</button>
               <button class={`tb ${touch.crouch ? 'on' : ''}`} style="right:92px;bottom:100px" onPointerDown={() => { touch.crouch = !touch.crouch; force((n) => n + 1); }}>CROUCH</button>
               <button class="tb" style="right:150px;bottom:100px" onPointerDown={() => press('reload')}>RELOAD</button>
-              <button class="tb" style="left:12px;bottom:60px" onPointerDown={() => press('inventory')}>PACK</button>
+              <button class="tb" style="left:58px;bottom:112px" onPointerDown={() => press('inventory')}>PACK</button>
               <button class="tb" style="right:12px;top:150px" onPointerDown={onPause}>II</button>
             </div>
           )}
         </>
       )}
       {hud.shield > 0 && <div class="shield-pill">LANDING PROTECTION · {Math.ceil(hud.shield)}s</div>}
-      {hud.objective && <div class="objective">{hud.objective}</div>}
+      {hud.objective && <div class={`tip panel${hud.eliminated ? ' gone' : ''}`}>{hud.objective}</div>}
       {hud.toasts.length > 0 && <div class="toasts">{hud.toasts.map((t) => <div key={t.id} class="toast" style={{ borderColor: t.color, color: t.color }}>{t.text}</div>)}</div>}
       {hud.tutorial && <Tutorial touch={touchUI} fade={hud.tutFade} />}
       {touchUI && !hud.eliminated && <button class="tb help-btn" aria-label="Controls" onPointerDown={() => { ui.help = true; }}>?</button>}
       {hud.demo && <div class="banner panel" style="top:10px;left:auto;right:10px;transform:none;font-size:15px;max-width:300px;color:var(--text);border-color:var(--amber);text-align:left"><div class="t" style="color:var(--amber)">DEMO · step {Math.min(hud.demo.step + 1, hud.demo.total)} of {hud.demo.total}</div>{hud.demo.text}{hud.demo.step >= hud.demo.total && <div><button class="btn primary" style="margin-top:8px;font-size:16px" onClick={onLobby}>Back to lobby</button></div>}</div>}
-      <button class="tb" style="left:12px;bottom:6px;width:40px;height:40px;pointer-events:auto" aria-label="Music" onClick={() => { settings.musicOn = !settings.musicOn; audio.setMusicOn(settings.musicOn); force((n) => n + 1); }}>{settings.musicOn ? '♪' : '♪̸'}</button>
+      <button class="tb" style="left:12px;bottom:112px;width:36px;height:36px;pointer-events:auto" aria-label="Music" onClick={() => { settings.musicOn = !settings.musicOn; audio.setMusicOn(settings.musicOn); force((n) => n + 1); }}>{settings.musicOn ? '♪' : '♪̸'}</button>
       {settings.fps && <div class="fps">{hud.fps} FPS · {hud.quality} · anim {hud.animMs} ms</div>}
       {hud.mapOpen && <div class="bigmap" onClick={() => press('map')}><div style="position:relative" onClick={(e) => e.stopPropagation()}><MapCanvas hud={hud} big size={720} onClick={(e) => { const r = (e.currentTarget as HTMLCanvasElement).getBoundingClientRect(); g.setMarker(((e.clientX - r.left) / r.width) * MAP - HALF, ((e.clientY - r.top) / r.height) * MAP - HALF); }} /><div class="note" style="text-align:center;margin-top:6px">Tap the map to place a marker</div></div><button class="btn close" onClick={(e) => { e.stopPropagation(); press('map'); }}>Close</button></div>}
       {hud.dropCard && <div class="dropcard" key={hud.dropCard.id}><Pic name={`cards/locations/${hud.dropCard.key}_640x360`} alt={hud.dropCard.name} lazy={false} /><div class="dc-l"><small>DROP MARKER</small>{hud.dropCard.name}</div></div>}

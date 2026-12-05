@@ -35,7 +35,7 @@ export class Game {
   rand = mulberry32(1); plane!: THREE.Object3D; planeStart = V(); planeDir = V(); planeSpeed = 0; kiosks: { x: number; z: number; y: number; last: { lastAt: number } }[] = [];
   hud: Hud; feed: FeedRow[] = []; private fx!: { tracers: THREE.Line[]; flashes: THREE.Mesh[]; puffs: THREE.Mesh[] }; private ghost: THREE.Object3D | null = null; placing = false;
   private raf = 0; private last = 0; private hudT = 0; private lootT = 0; private botT = 0; private bushT = 0; private fpsAcc = 0; private fpsN = 0; fps = 60; private lowFpsT = 0; private res = 1;
-  survivor: Survivor = 'survivor_kiran'; spectateTarget: Actor | null = null; animMs = 0; private animMsAcc = 0; rookie = false; tutT = 0; toasts: { id: number; text: string; color: string; t: number }[] = []; private toastId = 0; private lootMapT = 0; private lootMap: { x: number; z: number; r: number }[] = []; elimRes: Result | null = null; revived = false; shieldT = 0; deadT = 0; diedMatchT = 0; specYaw = 0; specPitch = 0; landInfo: { x: number; z: number; secs: number; dist: number } | null = null; private landMark!: THREE.Group; env: BotEnv; botCount = 0; botsInTraining = false; bushes: { x: number; z: number }[] = []; marker: { x: number; z: number } | null = null;
+  survivor: Survivor = 'survivor_kiran'; spectateTarget: Actor | null = null; animMs = 0; private animMsAcc = 0; hurtT = 0; hitKill = false; private tipsShown = new Set<string>(); private tipText = ''; private tipKey = ''; private tipT = 0; private tagSeen: Actor[] = []; private tagT = 0; rookie = false; tutT = 0; toasts: { id: number; text: string; color: string; t: number }[] = []; private toastId = 0; private lootMapT = 0; private lootMap: { x: number; z: number; r: number }[] = []; elimRes: Result | null = null; revived = false; shieldT = 0; deadT = 0; diedMatchT = 0; specYaw = 0; specPitch = 0; landInfo: { x: number; z: number; secs: number; dist: number } | null = null; private landMark!: THREE.Group; env: BotEnv; botCount = 0; botsInTraining = false; bushes: { x: number; z: number }[] = []; marker: { x: number; z: number } | null = null;
   private footT = 0; private chat = ''; private chatT = 0; private shake = 0; private numbers: Hud['numbers'] = []; private shotsHeard: { x: number; z: number; t: number; id?: number }[] = []; private dmgArcs: { a: number; t: number }[] = [];
   private hitT = 0; private hitHead = false; private bannerT = 0; private banner = ''; private paused = false; kioskOpen = false; inventoryOpen = false; mapOpen = false; private endT = 0; private difficulty: 'easy' | 'normal' | 'hard' = 'normal';
   private canopies: { x: number; y: number; z: number; r: number }[] = []; private canopyCells = new Map<number, number[]>(); private camDist = 3.2;
@@ -107,7 +107,7 @@ export class Game {
   // ------------------------------------------------------------------ match lifecycle
   async start(mode: Mode, survivor: Survivor, opts: { bots?: boolean; difficulty?: 'easy' | 'normal' | 'hard'; demo?: boolean; restore?: ResumeSnap } = {}) {
     this.demo = !!opts.demo; this.demoStep = 0; this.demoFlags = { reloaded: false, healed: false }; if (this.demo) track('demo_start');
-    this.cleanup(); this.mode = mode; this.survivor = survivor; this.matchSeed = opts.restore ? opts.restore.seed : (Math.random() * 1e9) | 0; this.rand = mulberry32(this.matchSeed); this.rookie = !opts.demo && mode === 'solo' && getStats().matches < 3; this.difficulty = this.rookie && (opts.difficulty ?? 'normal') === 'normal' ? 'easy' : opts.difficulty ?? 'normal'; this.botsInTraining = !!opts.bots; this.tutT = 0; this.toasts = [];
+    this.cleanup(); this.mode = mode; this.survivor = survivor; this.matchSeed = opts.restore ? opts.restore.seed : (Math.random() * 1e9) | 0; this.rand = mulberry32(this.matchSeed); this.rookie = !opts.demo && mode === 'solo' && getStats().matches < 3; this.difficulty = this.rookie && (opts.difficulty ?? 'normal') === 'normal' ? 'easy' : opts.difficulty ?? 'normal'; this.botsInTraining = !!opts.bots; this.tutT = 0; this.toasts = []; this.tipsShown.clear(); this.tipText = ''; this.tipKey = ''; this.tipT = 0; this.tagSeen = []; this.hurtT = 0; this.hitKill = false;
     this.time = 0; this.matchT = 0; this.flightT = 0; this.elimRes = null; this.revived = false; this.shieldT = 0; this.deadT = 0; this.diedMatchT = 0; this.specYaw = 0; this.specPitch = 0; this.hud.eliminated = null; spec.active = false; audio.stopEngine(); this.lastPhase = 0; this.feed = []; this.numbers = []; this.hud.result = null; this.spectateTarget = null; this.endT = 0; this.kioskOpen = this.inventoryOpen = this.mapOpen = false; this.marker = null;
     this.zonePlan = planZone(this.rand); this.zone = null; this.env.zone = null;
     this.player = await this.makeActor(settings ? 'You' : 'You', false, true, survivor);
@@ -288,7 +288,7 @@ export class Game {
     }
     for (const f of this.feed) f.t -= dt; this.feed = this.feed.filter((f) => f.t > 0);
     if (ui.help) { ui.help = false; this.tutT = this.tutT > 0 ? 0 : 10; }
-    if (this.tutT > 0) this.tutT -= dt; for (const t of this.toasts) t.t -= dt; if (this.toasts.length) this.toasts = this.toasts.filter((t) => t.t > 0);
+    if (this.tutT > 0) this.tutT -= dt; if (this.tipT > 0) this.tipT -= dt; if (this.hurtT > 0) this.hurtT -= dt; this.updateTags(dt); for (const t of this.toasts) t.t -= dt; if (this.toasts.length) this.toasts = this.toasts.filter((t) => t.t > 0);
     this.dropT = Math.max(0, this.dropT - dt); this.hitT = Math.max(0, this.hitT - dt); this.elimT = Math.max(0, this.elimT - dt); this.shake = Math.max(0, this.shake - dt * 4); this.bannerT = Math.max(0, this.bannerT - dt); this.chatT = Math.max(0, this.chatT - dt);
     this.numbers = this.numbers.filter((n) => (n.y -= dt * 40) > -120); this.dmgArcs = this.dmgArcs.filter((d) => (d.t -= dt) > 0); { const keep = this.shotsHeard.filter((s) => (s.t -= dt) > 0); this.shotsHeard.length = 0; this.shotsHeard.push(...keep); }
     audio.setTension(!!this.zone && this.zone.stage !== 'done' && this.zone.timeLeft < 20);
@@ -545,8 +545,20 @@ export class Game {
     let hp = raw; if (!ignoreArmour) { const r = applyArmour(raw, head, v.armour); hp = r.hp; v.armour.vestDur = Math.max(0, v.armour.vestDur - r.vestDamage); if (v.armour.vestDur <= 0) v.armour.vestLv = v.armour.vestDur > 0 ? v.armour.vestLv : v.armour.vestLv; }
     v.hp -= hp; v.hitFlash = 1; v.anim.hit = 1; if (by && by !== v) v.anim.hitFrom = Math.atan2(by.body.x - v.body.x, by.body.z - v.body.z); v.char.flash(0.12); if (by && by !== v) { v.lastHitBy = by; v.lastHitAt = this.time; } if (by && by !== v) { by.damage += hp; if (head) by.headshots++; }
     if (v.isPlayer && by) { const a = Math.atan2(by.body.x - v.body.x, by.body.z - v.body.z) - v.yaw; this.dmgArcs.push({ a, t: 1.2 }); this.shake = Math.max(this.shake, 0.25); }
-    if (by?.isPlayer && by !== v) { this.numbers.push({ id: nextId++, x: 0, y: 0, v: Math.round(hp), head }); this.numberPos(v.body.x, v.body.y + 2, v.body.z); }
+    if (v.isPlayer) this.hurtT = 0.45;
+    if (by?.isPlayer && by !== v) { const lethal = v.hp <= 0; this.hitKill = lethal; this.numbers.push({ id: nextId++, x: 0, y: 0, v: Math.round(hp), head: head || lethal }); this.numberPos(v.body.x, v.body.y + 2, v.body.z); }
     if (v.healT > 0 && !ignoreArmour) v.healT = 0; if (v.hp <= 0) this.kill(v, by, source);
+  }
+  /** Which enemies can the player actually see? Checked five times a second, since it needs a ray per enemy. */
+  private updateTags(dt: number) {
+    if ((this.tagT -= dt) > 0) return; this.tagT = 0.2; const p = this.player; if (!p) return;
+    this.tagSeen = p.alive && p.mode === 'ground' ? this.actors.filter((o) => o !== p && o.alive && o.mode === 'ground' && !o.hidden && Math.hypot(o.body.x - p.body.x, o.body.z - p.body.z) < 80 && this.canSee(p, o)) : [];
+  }
+  private tagV = V();
+  private tagList(p: Actor) {
+    const out: { id: number; name: string; d: number; x: number; y: number }[] = [];
+    for (const o of this.tagSeen) { if (!o.alive) continue; const q = this.tagV.set(o.body.x, o.body.y + 2.15, o.body.z).project(this.camera); if (q.z > 1 || Math.abs(q.x) > 0.98 || Math.abs(q.y) > 0.95) continue; out.push({ id: o.id, name: o.name, d: Math.round(Math.hypot(o.body.x - p.body.x, o.body.z - p.body.z)), x: (q.x * 0.5 + 0.5) * innerWidth, y: (-q.y * 0.5 + 0.5) * innerHeight }); }
+    return out.slice(0, 8);
   }
   private numberPos(x: number, y: number, z: number) { const n = this.numbers[this.numbers.length - 1]; const p = V(x, y, z).project(this.camera); n.x = (p.x * 0.5 + 0.5) * innerWidth; n.y = (-p.y * 0.5 + 0.5) * innerHeight; }
   private hitDummy(d: Dummy, dmg: number, head: boolean) {
@@ -748,7 +760,7 @@ export class Game {
   showChat(t: string) { this.chat = t; this.chatT = 2; }
   addFeed(text: string, mine: boolean) { this.feed.push({ id: nextId++, text, t: 4, mine }); if (this.feed.length > 4) this.feed.shift(); }
   private blankHud(): Hud {
-    return { phase: 'menu', mode: 'solo', hp: 100, vest: 0, vestMax: 1, helmet: 0, alive: 0, kills: 0, tokens: 0, ammoMag: 0, ammoReserve: 0, weaponName: '', slots: [], heals: { bandage: 0, medkit: 0, repair: 0, barriers: 0, frag: 0, smoke: 0 }, prompt: null, feed: [], banner: null, zone: null, px: 0, pz: 0, yaw: 0, alt: 0, hitT: 0, hitHead: false, dmgArc: [], reloading: 0, healing: 0, scope: 0, aim: false, spread: 0, fps: 60, numbers: [], shots: [], marker: null, planeX: 0, planeZ: 0, planeDir: [1, 0], canJump: false, autoJumpIn: 0, kioskNear: false, kioskOpen: false, inventoryOpen: false, mapOpen: false, stack: [], capacity: 6, chat: '', demo: null, elim: null, dropCard: null, weaponClass: '', zoneWarn: null, result: null, eliminated: null, landing: null, animMs: 0, airborne: false, shield: 0, tutorial: false, tutFade: false, objective: '', toasts: [], loot: [], quality: 'auto', shake: 0, inBush: false, inZoneDanger: false, spectating: null };
+    return { phase: 'menu', mode: 'solo', hp: 100, vest: 0, vestMax: 1, helmet: 0, alive: 0, kills: 0, tokens: 0, ammoMag: 0, ammoReserve: 0, weaponName: '', slots: [], heals: { bandage: 0, medkit: 0, repair: 0, barriers: 0, frag: 0, smoke: 0 }, prompt: null, feed: [], banner: null, zone: null, px: 0, pz: 0, yaw: 0, alt: 0, hitT: 0, hitHead: false, dmgArc: [], reloading: 0, healing: 0, scope: 0, aim: false, spread: 0, fps: 60, numbers: [], shots: [], marker: null, planeX: 0, planeZ: 0, planeDir: [1, 0], canJump: false, autoJumpIn: 0, kioskNear: false, kioskOpen: false, inventoryOpen: false, mapOpen: false, stack: [], capacity: 6, chat: '', demo: null, elim: null, dropCard: null, weaponClass: '', zoneWarn: null, result: null, eliminated: null, landing: null, animMs: 0, airborne: false, shield: 0, tutorial: false, tutFade: false, objective: '', zoneName: '', hurtT: 0, magSize: 0, hitKill: false, tags: [], toasts: [], loot: [], quality: 'auto', shake: 0, inBush: false, inZoneDanger: false, spectating: null };
   }
   private snapshot() {
     const h = this.hud, p = this.player; if (!p) return; h.phase = this.phase; h.mode = this.mode; h.hp = Math.max(0, Math.round(p.hp)); h.vest = Math.round(p.armour.vestDur); h.vestMax = p.armour.vestLv ? B.armour.vest.durability[p.armour.vestLv - 1] : 1; h.helmet = p.armour.helmetLv;
@@ -769,7 +781,16 @@ export class Game {
     h.elim = this.elimT > 0 ? { text: this.elimText, t: this.elimT } : null; h.weaponClass = g ? W[g.id].class : ''; h.zoneWarn = this.zone && p.alive && this.phase === 'playing' ? { dist: Math.hypot(p.body.x - this.zone.cx, p.body.z - this.zone.cz) - this.zone.radius, dps: this.zone.dps } : null;
     h.kioskNear = !!kiosk; h.kioskOpen = this.kioskOpen; h.inventoryOpen = this.inventoryOpen; h.mapOpen = this.mapOpen; h.stack = [...p.inv.stacks].map(([id, qty]) => ({ id, qty })); h.capacity = p.inv.capacity; h.chat = this.chatT > 0 ? this.chat : '';
     h.shake = this.shake; h.inBush = p.hidden; h.inZoneDanger = !!this.zone && zoneDamage(this.zone, p.body.x, p.body.z) > 0; h.spectating = !p.alive ? this.spectateTarget?.name ?? null : null; h.quality = this.effQuality; h.airborne = p.mode !== 'ground'; h.shield = Math.max(0, this.shieldT); h.tutorial = this.tutT > 0 && p.alive; h.tutFade = this.tutT < 1.5; h.toasts = this.toasts.map((t) => ({ id: t.id, text: t.text, color: t.color }));
-    { const hasGun = !!(p.inv.main[0] || p.inv.main[1]); h.objective = !p.alive ? '' : p.mode !== 'ground' ? (this.phase === 'flight' ? 'Pick your landing spot: the ring on the ground is where you will land' : '') : h.inZoneDanger ? 'Run into the safe circle' : !hasGun ? 'Find a better gun: follow the glowing rings' : 'Outlast the other players'; }
+    {
+      const hasGun = !!(p.inv.main[0] || p.inv.main[1]);
+      const key = !p.alive ? '' : p.mode !== 'ground' ? (this.phase === 'flight' ? 'land' : '') : h.inZoneDanger ? 'zone' : !hasGun ? 'gun' : 'win';
+      const TIPS: Record<string, string> = { land: 'Pick your landing spot: the ring on the ground is where you will land', zone: 'Run into the safe circle', gun: 'Find a better gun: follow the gold arrow', win: 'Outlast the other players' };
+      if (key && key !== this.tipKey && !this.tipsShown.has(key)) { this.tipsShown.add(key); this.tipKey = key; this.tipText = TIPS[key]; this.tipT = 6; }
+      if (this.tipKey !== key && this.tipKey !== '') this.tipT = Math.min(this.tipT, 0); // the situation changed: the old tip goes
+      h.objective = this.tipT > 0 ? this.tipText : '';
+    }
+    { const np = POIS.reduce((b, q) => Math.hypot(q.x - p.body.x, q.z - p.body.z) < Math.hypot(b.x - p.body.x, b.z - p.body.z) ? q : b); h.zoneName = Math.hypot(np.x - p.body.x, np.z - p.body.z) < 110 ? np.name : 'Open ground'; }
+    h.hurtT = Math.max(0, this.hurtT); h.magSize = g && g.id !== 'tide_machete' ? W[g.id].mag : 0; h.hitKill = this.hitKill; h.tags = this.tagList(p);
     if (--this.lootMapT <= 0) { this.lootMapT = 30; this.lootMap = this.items.filter((g) => !g.taken && (g.crate || g.rarity >= 1)).sort((u, v) => Math.hypot(u.x - p.body.x, u.z - p.body.z) - Math.hypot(v.x - p.body.x, v.z - p.body.z)).slice(0, 36).map((g) => ({ x: g.x, z: g.z, r: g.rarity })); } h.loot = this.lootMap;
     const li = this.landInfo; this.landInfo = null; this.landMark.visible = !!li; h.eliminated = this.hud.eliminated;
     if (li) { this.landMark.position.set(li.x, this.world.terrain.height(li.x, li.z) + 0.3, li.z); const np = POIS.reduce((b, q) => Math.hypot(q.x - li.x, q.z - li.z) < Math.hypot(b.x - li.x, b.z - li.z) ? q : b); h.landing = { dist: Math.round(li.dist), secs: Math.ceil(li.secs), name: Math.hypot(np.x - li.x, np.z - li.z) < 110 ? np.name : 'open ground' }; } else h.landing = null;
