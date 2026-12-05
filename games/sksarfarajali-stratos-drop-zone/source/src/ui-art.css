@@ -190,7 +190,7 @@ canvas#view:focus { outline: none; }
 .rs-spend { margin: 0; font-size: 12px; line-height: 1.35; opacity: .85; max-width: 520px; } .rs-spend b { color: #ffb62e; }
 @media (max-height: 640px) { .rs-spend { font-size: 11px; } }
 .tut { top: 214px !important; transform: none !important; animation: none !important; }
-@media (max-height: 640px) { .tut { top: 168px !important; font-size: 11px; line-height: 1.15; } }
+@media (max-height: 640px) { .tut { top: 206px !important; font-size: 11px; line-height: 1.15; gap: 2px; padding: 6px 12px; } .tut b { font-size: 13px; } .tut kbd { font-size: 10px; } }
 .hud .wcard img { object-fit: contain; transform: scale(1.35); }
 .hud button.gone { display: none; }
 .hud .wcard img { transform: scale(1.65); filter: brightness(1.5) drop-shadow(0 0 2px rgba(255,255,255,.35)); }
