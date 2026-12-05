@@ -194,3 +194,12 @@ canvas#view:focus { outline: none; }
 .hud .wcard img { object-fit: contain; transform: scale(1.35); }
 .hud button.gone { display: none; }
 .hud .wcard img { transform: scale(1.65); filter: brightness(1.5) drop-shadow(0 0 2px rgba(255,255,255,.35)); }
+/* phones in landscape: keep the left column and the thumb buttons from covering each other */
+@media (pointer: coarse) {
+  .vitals { top: 204px !important; }
+  .tb.packbtn { left: 190px !important; bottom: auto !important; top: 12px !important; }
+  .tb[aria-label="Music"] { left: 190px !important; bottom: auto !important; top: 76px !important; }
+  .help-btn { right: 70px !important; top: 100px !important; }
+  .ammo { top: auto !important; bottom: 6px !important; right: 8px !important; }
+  .tut { left: 190px !important; top: 130px !important; }
+}

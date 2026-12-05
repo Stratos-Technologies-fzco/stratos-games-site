@@ -29,7 +29,7 @@ function Pointer({ a, label, cls }: { a: number; label: string; cls: string }) {
 }
 function Tutorial({ touch, fade }: { touch: boolean; fade: boolean }) {
   const rows = touch ? [['Move', 'left stick'], ['Look', 'drag the right side'], ['Shoot', 'FIRE button'], ['Loot', 'tap the prompt'], ['Sprint', 'push the stick far']] : [['Move', 'W A S D'], ['Look', 'mouse'], ['Shoot', 'left click'], ['Aim', 'right click'], ['Loot', 'F'], ['Reload / heal', 'R / H'], ['Sprint / crouch', 'Shift / C'], ['Map / backpack', 'M / Tab'], ['Pause', 'Esc'], ['This panel', '?']];
-  return <div class={`tut glass${fade ? ' fade' : ''}`}><b class="t">CONTROLS</b>{rows.map(([a, b]) => <div key={a}><span>{a}</span><kbd>{b}</kbd></div>)}<small>If the mouse does nothing, click the game once</small></div>;
+  return <div class={`tut glass${fade ? ' fade' : ''}`}><b class="t">CONTROLS</b>{rows.map(([a, b]) => <div key={a}><span>{a}</span><kbd>{b}</kbd></div>)}{!touch && <small>If the mouse does nothing, click the game once</small>}</div>;
 }
 function drawMap(c: HTMLCanvasElement, hud: Hud, big: boolean) {
   const ctx = c.getContext('2d')!; const S = c.width; const k = S / MAP; const tx = (x: number) => (x + HALF) * k, tz = (z: number) => (z + HALF) * k;
@@ -143,7 +143,7 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
               <button class="tb" style="right:26px;bottom:138px" onPointerDown={() => press('jump')}>JUMP</button>
               <button class={`tb ${touch.crouch ? 'on' : ''}`} style="right:92px;bottom:100px" onPointerDown={() => { touch.crouch = !touch.crouch; force((n) => n + 1); }}>CROUCH</button>
               <button class="tb" style="right:150px;bottom:100px" onPointerDown={() => press('reload')}>RELOAD</button>
-              <button class={`tb${hud.eliminated ? ' gone' : ''}`} style="left:58px;bottom:112px" onPointerDown={() => press('inventory')}>PACK</button>
+              <button class={`tb packbtn${hud.eliminated ? ' gone' : ''}`} style="left:58px;bottom:112px" onPointerDown={() => press('inventory')}>PACK</button>
               <button class="tb" style="right:12px;top:150px" onPointerDown={onPause}>II</button>
             </div>
           )}
