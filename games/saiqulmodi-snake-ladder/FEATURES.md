@@ -79,6 +79,17 @@
 - If it lands on a frog, or a frog lands on it, that frog goes to **square 70** (−25 points per square). A 🛡 shield blocks it.
 - `BOSS_MIN`, `BOSS_MAX`, `BOSS_SEND_TO`, `BOSS_STEP_MIN`, `BOSS_STEP_MAX` at the top of the script.
 
+## 7e. 🎯 Daily challenge and streak
+- One goal a day (`DAILY` in the script): stars, ladders, snakes hopped over, catches or lily pads. Counted on this phone, same-screen games only.
+- Done on days in a row = 🏅 streak. **One missed day is forgiven** per streak. It gives no points and no coins.
+
+## 7f. 🏁 Result card after each 100
+- Shows who leads and, for both frogs: square, points, stars collected, snakes dodged, times caught, plus the best score to beat.
+- Same screen: the game waits for **Keep going**. Online: it shows 5 seconds on both phones and the game goes on.
+
+## 7g. 🛡+ Buy a shield
+- Costs one Stratos Coins `boost` (the site sets the price). For the frog whose turn it is, max 1 shield. Never online.
+
 ## 8. Endless hundreds
 - Reaching **100 pays +1000** and fireworks. The frog then hops on to **101** (square 1 of the next hundred).
 - The **first frog into a new hundred brings a fresh board** of snakes and ladders, which grows in for both frogs.
@@ -152,3 +163,4 @@
 | 23 Nov 2026 | `a678262` | Extra live snakes: +1 per 500 points of the moving frog's team, max 5; Q / 🐍⇄ switches the steered snake |
 | 23 Nov 2026 | `f0bbcbb` | 🌐 Online on two phones with a 4-digit room code (PeerJS, no account); no coins and no save online; page text updated (9 snakes, extra snakes, online) |
 | 24 Nov 2026 | (published 2 Dec) | 🪷 shield lily pads, 🟣⭐ swap star, 👑🐍 boss snake (90-99 ➜ 70); "Red/Blue got a new live snake!" message; stars never on a snake square; `ONLINE-PLAN.md` (PeerJS vs Firebase vs Supabase) |
+| 3 Dec 2026 | (#115) | Rules, tips and buttons in words, big bright board numbers, every button 44 px or more, Top 5 behind a 🏆 button; daily challenge with streak, result card after each 100, shield for Stratos Coins |

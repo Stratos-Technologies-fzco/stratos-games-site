@@ -4,12 +4,13 @@
   "github": "saiqulmodi",
   "category": "arcade",
   "how_to_play": "Two players share one screen or play online on two phones with a room code: the red and blue frogs take turns rolling two dice, while the other player steers their own live snake to catch the frog that is moving. Climb ladders, dodge snake heads, grab the numbered stars, and keep going past 100, 200, 300 and on.",
-  "description": "Snake Ladder is the classic 1 to 100 board game rebuilt as a two-player duel on one phone or computer. The red team and the blue team each have a frog and a live snake. The frogs only move with the dice: roll two dice and your frog steps forward 2 to 12 squares, one square at a time, so every move is easy to follow.\n\nThe twist is that the hands swap after every roll. While the red player rolls for the red frog, the blue player steers the blue snake with a finger, the mouse or the arrow keys, and tries to catch the red frog before its move is over. Then the dice passes: blue rolls, red hunts. The snake moves at the same speed as a hopping frog, starts just behind it, and if its head reaches the frog, the frog drops ten squares and the snake grows longer. The further a team pulls ahead, the harder it is hunted: for every 500 points a frog's team has, the other team gets one more live snake, up to five, and switches between them with Q or the snake button.\n\nThe board has its own dangers and helpers for both teams. Nine idle snakes peek out of holes with small fangs: land on a snake head and you slide down to its tail. Seven ladders lift any frog up and pay 200 points. Colourful stars worth 1 to 6 are scattered on random squares; land on one or hop over it for 100 to 600 points, and collect several in one move for a chain bonus.\n\nThere is no game over. Reaching 100 pays 1000 points and the frog carries straight on to 101 on a fresh board of snakes and ladders, then 201, 301 and onward for as long as you both want to play. You can also play online on two phones: one phone taps the globe-plus button and gets a four-digit room code, the other taps the globe-number button and types it. Each phone then rolls for its own frog and steers its own team's snakes, with no account and no sign-up.\n\nThe Reset button starts a new game on a new board with both frogs back on square 1 while keeping both scores. Your game saves after every move, so Continue brings both frogs, the board and the stars back exactly where you left them.",
+  "description": "Snake Ladder is the classic 1 to 100 board game rebuilt as a two-player duel on one phone or computer. The red team and the blue team each have a frog and a live snake. The frogs only move with the dice: roll two dice and your frog steps forward 2 to 12 squares, one square at a time, so every move is easy to follow.\n\nThe twist is that the hands swap after every roll. While the red player rolls for the red frog, the blue player steers the blue snake with a finger, the mouse or the arrow keys, and tries to catch the red frog before its move is over. Then the dice passes: blue rolls, red hunts. The snake moves at the same speed as a hopping frog, starts just behind it, and if its head reaches the frog, the frog drops ten squares and the snake grows longer. The further a team pulls ahead, the harder it is hunted: for every 500 points a frog's team has, the other team gets one more live snake, up to five, and switches between them with Q or the snake button.\n\nThe board has its own dangers and helpers for both teams. Nine idle snakes peek out of holes with small fangs: land on a snake head and you slide down to its tail. Seven ladders lift any frog up and pay 200 points. Colourful stars worth 1 to 6 are scattered on random squares; land on one or hop over it for 100 to 600 points, and collect several in one move for a chain bonus.\n\nThere is no game over. Reaching 100 pays 1000 points and the frog carries straight on to 101 on a fresh board of snakes and ladders, then 201, 301 and onward for as long as you both want to play. You can also play online on two phones: one phone taps Make room and gets a four-digit room code, the other taps Join room and types it. Each phone then rolls for its own frog and steers its own team's snakes, with no account and no sign-up.\n\nThree more things keep the board alive. Lily pads give a frog a shield that stops the next snake. A purple star appears every eight turns, and touching it swaps the two frogs' places. A crowned boss snake walks along squares 90 to 99 and sends a frog back to 70.\n\nThere is a small daily challenge, such as collecting six stars or climbing three ladders. Finish it on days in a row to build a streak, with one missed day forgiven. Each time a frog reaches a hundred, a result card shows who leads, the stars collected and the snakes dodged.\n\nThe Reset button starts a new game on a new board with both frogs back on square 1 while keeping both scores. Your game saves after every move, so Continue brings both frogs, the board and the stars back exactly where you left them.",
   "controls": [
     "Roll the dice for the frog whose turn it is: R or Space, the 🎲 button, or the round dice button on a phone",
     "Steer your team's live snake while the other frog moves: hold a finger or the mouse on the board, or use the Arrow keys / WASD",
     "Several live snakes: Q or the 🐍⇄ button switches which one you steer",
-    "Online on two phones: 🌐➕ makes a room and shows a 4-digit code, 🌐🔢 joins it; 🏠 leaves the room",
+    "🛡+ buys a shield with Stratos Coins for the frog whose turn it is (same-screen play)",
+    "Online on two phones: Make room shows a 4-digit code, Join room types it; 🏠 leaves the room",
     "🔄 Reset (tap twice): both frogs back to square 1 on a new board, scores kept",
     "P to pause, M to mute, H or 🏠 to save and go home"
   ],
@@ -19,7 +20,8 @@
     "Big stars are worth more: a ⭐6 pays 600 points, and two or more stars in one move earn a chain bonus.",
     "Ladders help both teams and snake heads hurt both teams, so read the board before you roll.",
     "Reaching 100 pays 1000 points and brings a new board for the next hundred.",
-    "Use 🔄 Reset for a fresh board when you want a new game without losing your scores."
+    "Use 🔄 Reset for a fresh board when you want a new game without losing your scores.",
+    "Save a shield for squares 90 to 99, where the boss snake walks."
   ],
   "faq": [
     {
@@ -28,11 +30,15 @@
     },
     {
       "q": "Can two people play online on two phones?",
-      "a": "Yes. One phone taps 🌐➕ and gets a four-digit room code, the other taps 🌐🔢 and types it. No account or sign-up is needed. Online games are not saved for Continue and do not use Stratos Coins."
+      "a": "Yes. One phone taps Make room and gets a four-digit room code, the other taps Join room and types it. No account or sign-up is needed. Online games are not saved for Continue and do not use Stratos Coins."
     },
     {
       "q": "Does the game end at 100?",
       "a": "No. Reaching 100 pays 1000 points and the frog goes on to 101 on a new board, then 200, 300 and onward with no limit."
+    },
+    {
+      "q": "Is there a daily challenge?",
+      "a": "Yes. The home screen shows one small goal a day for games on one screen. Doing it on days in a row builds a streak, and one missed day is forgiven."
     }
   ],
   "story": "Inspired by childhood evenings playing Snakes and Ladders on a wooden board, rebuilt so two friends can race their frogs and hunt each other with their own snakes.",

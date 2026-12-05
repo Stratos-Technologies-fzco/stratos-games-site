@@ -100,10 +100,10 @@
       border: 1px solid var(--amber);
       box-shadow: 0 6px 22px rgba(245, 158, 11, 0.3);
       color: var(--amber-light); font-weight: 800; font-size: 12.5px; letter-spacing: 0.5px;
-      padding: 5px 16px; border-radius: 999px;
+      padding: 5px 16px; border-radius: 16px;
       opacity: 0; pointer-events: none; z-index: 15;
       transition: opacity 0.22s ease, transform 0.22s ease;
-      white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
+      width: max-content; max-width: calc(100vw - 24px); text-align: center; line-height: 1.25;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -174,7 +174,7 @@
       background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(147, 197, 253, 0.45);
     }
     #net-panel.show { display: block; }
-    #net-code { font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #fde68a; }
+    #net-code { font-size: 26px; font-weight: 900; letter-spacing: 3px; color: #fde68a; }
     #net-join-row { display: none; gap: 8px; justify-content: center; align-items: center; }
     #net-join-row.show { display: flex; }
     #net-input {
@@ -182,7 +182,7 @@
       padding: 4px 6px; border-radius: 10px; border: 2px solid #93c5fd;
       background: rgba(0, 0, 0, 0.35); color: #fde68a;
     }
-    #net-status { font-size: 22px; min-height: 28px; margin: 4px 0; }
+    #net-status { font-size: 15px; min-height: 28px; margin: 4px 0; }
     .btn-play {
       cursor: pointer; border: none; border-radius: 999px;
       padding: 11px 22px; font-size: 15px; font-weight: 800; letter-spacing: 0.4px;
@@ -202,6 +202,32 @@
       transition: transform 0.14s;
     }
     .btn-secondary:hover { transform: scale(1.03); }
+
+    /* every button is at least a thumb wide (44 px) */
+    .btn-action, .btn-icon, .btn-secondary, .btn-play, #second-chance, #mobile-swap { min-height: 44px; }
+    .btn-action, .btn-icon, .btn-secondary, #mobile-swap { min-width: 44px; }
+    .btn-icon { padding: 4px 6px; font-size: 15px; }
+    #mobile-dice { line-height: 1; padding: 0; }
+    #dice-sub { min-height: 2.5em; display: flex; align-items: center; }   /* always two lines high, so the board never jumps */
+    .pill.team.turn { transform: scale(1.03); }
+    .badge { letter-spacing: 0.3px; text-transform: none; font-size: 12px; }
+    #daily-box {
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(110, 231, 183, 0.5); border-radius: 12px;
+      padding: 7px 11px; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: #d1fae5; line-height: 1.35;
+    }
+    #daily-box small { display: block; font-size: 12px; font-weight: 600; color: #a7f3d0; }
+    /* result card after each 100 */
+    #lap-card { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 10px; z-index: 18; background: rgba(14, 9, 6, 0.6); }
+    #lap-card.show { display: flex; }
+    #lap-card.live { background: none; pointer-events: none; }   /* online: the game goes on behind it */
+    #lap-card.live button { display: none; }
+    #lap-box { width: min(340px, 100%); background: rgba(32, 20, 14, 0.97); border: 2px solid #fbbf24; border-radius: 18px; padding: 12px 16px; text-align: center; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); }
+    #lap-box h2 { font-size: 20px; color: #fde68a; }
+    #lap-lead { font-size: 15px; font-weight: 800; margin: 3px 0 6px; }
+    #lap-box table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 8px; }
+    #lap-box td, #lap-box th { padding: 3px 4px; border-bottom: 1px dashed rgba(245, 158, 11, 0.2); }
+    #lap-box td:first-child, #lap-box th:first-child { text-align: left; color: var(--muted); }
+    #lap-box td { font-weight: 800; font-variant-numeric: tabular-nums; }
 
     #final-stats {
       margin-bottom: 8px; font-size: 13px; color: var(--cream);
@@ -235,9 +261,8 @@
       position: fixed; left: 50%; top: 80px; transform: translateX(-50%) scale(0.92);
       background: rgba(16, 60, 44, 0.96); border: 2px solid #6ee7b7;
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
-      color: #ecfdf5; font-weight: 800; font-size: 17px; letter-spacing: 0.5px;
-      padding: 8px 18px; border-radius: 16px; white-space: nowrap;
-      max-width: calc(100vw - 24px); overflow: hidden;
+      color: #ecfdf5; font-weight: 800; font-size: 16px; line-height: 1.3; text-align: center;
+      padding: 8px 16px; border-radius: 16px; width: max-content; max-width: min(420px, calc(100vw - 24px));
       opacity: 0; pointer-events: none; z-index: 14;
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
@@ -252,7 +277,7 @@
       animation: sl-pulse 1s ease-in-out infinite;
     }
     #second-chance.show { display: block; }
-    .goal { font-size: 22px; font-weight: 900; color: #fde68a; margin-bottom: 6px; letter-spacing: 1px; }
+    .goal { font-size: 18px; font-weight: 900; color: #fde68a; margin-bottom: 4px; line-height: 1.25; }
     @keyframes sl-pulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.75); }
       50% { box-shadow: 0 0 0 10px rgba(253, 230, 138, 0); }
@@ -260,14 +285,14 @@
     .pulse { animation: sl-pulse 1s ease-in-out infinite; }
     @media (pointer: coarse) {
       .mobile-controls { display: flex; }
-      .btn-action, .btn-icon { padding: 6px 12px; min-height: 30px; }
     }
     @media (max-width: 520px) {
       #hud { top: 4px; left: 4px; right: 4px; gap: 4px; }
       .hud-group { gap: 4px; }
       .pill { padding: 3px 7px; font-size: 10.5px; }
       .pill.dice-pill span.val { font-size: 12px; }
-      .btn-action, .btn-icon { font-size: 10.5px; padding: 5px 9px; }
+      .btn-action { padding: 4px 8px; }
+      .btn-icon { padding: 4px; }
       #dice-badge { left: 8px; bottom: 10px; padding: 5px 9px; gap: 6px; }
       #dice-num { font-size: 19px; }
       #dice-sub { font-size: 10px; max-width: 118px; }
@@ -278,16 +303,67 @@
       .card { padding: 10px 14px; }
       h1 { font-size: 24px; margin-bottom: 2px; }
       p.sub { font-size: 11.5px; margin-bottom: 6px; }
-      .controls-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
-      .ctrl-card { padding: 4px 6px; font-size: 10px; }
+      .controls-grid { gap: 4px; margin-bottom: 6px; }
+      .ctrl-card { padding: 4px 6px; }
       .lb-box { margin-bottom: 6px; padding: 5px 9px; }
-      .btn-play { padding: 8px 16px; font-size: 13px; }
+      .btn-play { padding: 6px 12px; font-size: 14px; }
       #dice-badge { bottom: 8px; padding: 3px 8px; }
       #dice-num { font-size: 16px; }
       #dice-sub { font-size: 9.5px; }
-      .mobile-controls { bottom: 8px; }
+      .mobile-controls { bottom: 4px; }
+      #lap-box { padding: 8px 14px; }
+      #lap-box h2 { font-size: 17px; }
+      #lap-box table { font-size: 12.5px; margin-bottom: 5px; }
+      #lap-box td, #lap-box th { padding: 2px 4px; }
       #mobile-dice, #mobile-hop { width: 46px; height: 46px; }
     }
+    /* the Top 5 and the rules share one place: the trophy button swaps them, so the home screen never scrolls */
+    .card .lb-box { display: none; }
+    .card.show-lb .lb-box { display: block; }
+    .card.show-lb .controls-grid { display: none; }
+    .actions .btn-play { flex: 1 1 100%; }
+    .actions .btn-secondary { flex: 1 1 20%; padding: 4px 6px; }
+    .card:has(#net-panel.show) #daily-box { display: none; }
+    @media (max-height: 700px) {
+      .card { padding: 10px 12px; }
+      #overlay { padding: 8px; }
+      .top-badges { margin-bottom: 3px; }
+      .badge { padding: 2px 9px; }
+      h1 { font-size: 26px; margin-bottom: 2px; }
+      .goal { font-size: 16px; }
+      p.sub { font-size: 12.5px; margin-bottom: 6px; }
+      .controls-grid, #daily-box, .lb-box { margin-bottom: 7px; }
+      .ctrl-card { padding: 4px 8px; }
+      .btn-play { padding: 4px 12px; font-size: 15px; }
+      #net-panel { padding: 5px 8px; margin-top: 6px; }
+    }
+    @media (max-width: 350px) { p.sub { display: none; } .ctrl-card { font-size: 10.5px; padding: 3px 6px; } .goal { font-size: 14.5px; } .actions { gap: 5px; } .actions .btn-secondary { font-size: 11px; } #daily-box { font-size: 13px; padding: 4px 8px; } }
+    /* phone held sideways */
+    @media (max-height: 560px) and (min-width: 540px) {
+      .card { max-width: 660px; }
+      .top-badges, p.sub { display: none; }
+      .goal { font-size: 14px; margin-bottom: 5px; }
+      .controls-grid { grid-template-columns: repeat(3, 1fr); }
+      .ctrl-card { font-size: 10.5px; }
+      #daily-box { padding: 4px 9px; font-size: 13px; }
+      #daily-box small { display: inline; margin-left: 8px; }
+      .lb-row { padding: 0; font-size: 11px; line-height: 1.25; }
+      .actions { flex-wrap: nowrap; gap: 5px; }
+      .actions .btn-play { flex: 1.6 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; }
+      .actions .btn-secondary { flex: 1 1 0; padding: 2px 4px; font-size: 11.5px; min-width: 0; }
+      .card:has(#net-panel.show) .actions { display: none; }
+    }
+    @media (max-height: 340px) { h1 { font-size: 19px; } .goal { font-size: 13px; } .ctrl-card { line-height: 1.15; } }
+    /* sideways on a phone the big dice button is right under the thumb, so the small one makes room for the board */
+    @media (max-height: 560px) and (pointer: coarse) {
+      #btn-roll, .pill.dice-pill { display: none; }   /* the dice badge and the dice button show the same */
+      #hud { flex-wrap: nowrap; align-items: flex-start; }
+      #hud .hud-group:first-child { flex: 1; gap: 3px; }
+      #hud .hud-group:last-child { flex-wrap: nowrap; }
+      .pill { font-size: 10.5px; padding: 3px 7px; }
+      .pill.combo:not(.active) { display: none; }
+    }
+    @media (max-width: 350px) and (pointer: coarse) { #btn-roll { display: none; } .hud-group { gap: 2px; } #mobile-swap { font-size: 13px; padding: 0 6px; } .mobile-controls { gap: 5px; } #dice-badge { padding: 5px 6px; gap: 4px; } }
   </style>
 </head>
 <body>
@@ -303,6 +379,7 @@
       <button class="btn-action" id="btn-roll" title="R / Space">🔴 🎲 R</button>
       <div class="pill" id="flute-pill" style="display:none; border-color:#c084fc">🎶 <span class="val">1</span></div>
       <button class="btn-icon" id="btn-flute" style="display:none" title="Flute">🎶+</button>
+      <button class="btn-icon" id="btn-shield" style="display:none" title="Shield for the frog whose turn it is (Stratos Coins)">🛡+</button>
       <button class="btn-icon" id="btn-swap" style="display:none" title="Steer the next live snake (Q)">🐍⇄</button>
       <button class="btn-icon" id="btn-reset" title="Reset: both frogs to 1 on a new board, scores kept">🔄</button>
       <button class="btn-icon" id="btn-home" title="Home (H)">🏠</button>
@@ -313,7 +390,7 @@
 
   <div id="dice-badge">
     <div id="dice-num">🎲 -</div>
-    <div id="dice-sub">🎲🎲 🐸 +2 … +12</div>
+    <div id="dice-sub">Two dice: hop 2 to 12</div>
   </div>
 
   <div id="toast"></div>
@@ -326,42 +403,49 @@
                 <span class="badge" id="streak-badge">🔥 1</span>
         <span class="badge" id="day-badge">🗓</span>
       </div>
-      <h1 id="ov-title">🐍 🪜 🐸</h1>
-      <div class="goal">🔴🐸 🆚 🔵🐸 ➜ 🏁 100 ➜ 200 ➜ ♾️</div>
-      <p class="sub" id="ov-sub" style="font-size:20px">🎲 ➜ 🐸 ➜ 🏁 &nbsp; 🪜 ⬆ &nbsp; 🐍 ⬇ &nbsp; ⭐1…6 ➕</p>
+      <h1 id="ov-title">Snake Ladder</h1>
+      <div class="goal">Roll the dice, climb ladders, dodge snakes. Race to 100, then keep going!</div>
+      <p class="sub" id="ov-sub">Two players: 🔴 Red frog against 🔵 Blue frog.</p>
       <div id="final-stats"></div>
-      <div class="controls-grid" style="text-align:center;font-size:16px">
-        <div class="ctrl-card">🐸🎲 = R / ␣</div>
-        <div class="ctrl-card">🐍 = ⬅⬆➡⬇ / 👆</div>
-        <div class="ctrl-card">🔴🐸🎲 + 🔵🐍</div>
-        <div class="ctrl-card">🔵🐸🎲 + 🔴🐍</div>
-        <div class="ctrl-card">🪜 = ⬆ &nbsp; 🐍 = ⬇</div>
-        <div class="ctrl-card">🐍💥🐸 = ⬇10</div>
-        <div class="ctrl-card">🏁 100 = ⭐+1000 ➜ 101</div>
-        <div class="ctrl-card">🔄 = 🐸🐸 ➜ 1 &nbsp; ⭐ ✔</div>
+      <div class="controls-grid">
+        <div class="ctrl-card"><strong>🎲 Your turn</strong><span id="how-roll">Tap the dice to hop</span></div>
+        <div class="ctrl-card"><strong>🐍 Their turn</strong><span id="how-steer">Steer your snake with a finger to catch them</span></div>
+        <div class="ctrl-card"><strong>🪜 Ladder up</strong>Land on one: +200 points</div>
+        <div class="ctrl-card"><strong>🐍 Snake down</strong>Land on a head: you slide</div>
+        <div class="ctrl-card"><strong>⭐ Stars</strong>100 to 600 points each</div>
+        <div class="ctrl-card"><strong>🪷 Lily pad</strong>A shield against one snake</div>
       </div>
+      <div id="daily-box"></div>
       <div class="lb-box">
-        <div class="lb-title"><span>🏆 5</span><span>⭐ • 🐸</span></div>
+        <div class="lb-title"><span>🏆 Top 5</span><span>⭐ points • 🐸 square</span></div>
         <div id="lb-list"></div>
       </div>
       <div class="actions">
         <button class="btn-play" id="btn-continue" style="display:none; background:linear-gradient(135deg,#6ee7b7,#10b981);">▶</button>
-        <button class="btn-play" id="btn-start" title="Play">▶</button>
-        <button class="btn-secondary" id="btn-test-av">🔔</button>
-        <button class="btn-secondary" id="btn-host" title="Online: make a room">🌐➕</button>
-        <button class="btn-secondary" id="btn-join" title="Online: join a room">🌐🔢</button>
+        <button class="btn-play" id="btn-start" title="Play">▶ Play</button>
+        <button class="btn-secondary" id="btn-test-av" title="Sound test">🔔 Sound</button>
+        <button class="btn-secondary" id="btn-host" title="Online: make a room">🌐 Make room</button>
+        <button class="btn-secondary" id="btn-join" title="Online: join a room">🌐 Join room</button>
+        <button class="btn-secondary" id="btn-top5" title="Top 5 scores">🏆 Top 5</button>
       </div>
       <div id="net-panel">
         <div id="net-code"></div>
         <div id="net-join-row">
           <input id="net-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="····" aria-label="Room code">
-          <button class="btn-secondary" id="btn-join-go" title="Join">▶</button>
+          <button class="btn-secondary" id="btn-join-go" title="Join">▶ Join</button>
         </div>
         <div id="net-status"></div>
-        <button class="btn-secondary" id="btn-net-cancel" title="Cancel">✖</button>
+        <button class="btn-secondary" id="btn-net-cancel" title="Cancel">✖ Cancel</button>
       </div>
     </div>
   </div>
+
+  <div id="lap-card"><div id="lap-box">
+    <h2 id="lap-title"></h2>
+    <div id="lap-lead"></div>
+    <table><thead><tr><th></th><th>🔴 Red</th><th>🔵 Blue</th></tr></thead><tbody id="lap-rows"></tbody></table>
+    <button class="btn-play" id="btn-lap-go">▶ Keep going</button>
+  </div></div>
 
   <div class="mobile-controls">
     <button id="mobile-swap" style="display:none" title="Steer the next live snake">🐍⇄</button>
@@ -506,8 +590,8 @@
   const btnHome = document.getElementById('btn-home');
   const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-  // One-time picture tips (tutorial while playing)
-  const TIPS_KEY = 'stratos_snake_ladder_tips_v1';
+  // One-time tips in words (tutorial while playing). v2: the old tips were only symbols, so everybody sees these once
+  const TIPS_KEY = 'stratos_snake_ladder_tips_v2';
   let tipsSeen = {};
   try { tipsSeen = JSON.parse(localStorage.getItem(TIPS_KEY) || '{}') || {}; } catch {}
   const coachQueue = [];
@@ -526,7 +610,7 @@
     coachBusy = true;
     coachEl.textContent = t;
     coachEl.classList.add('show');
-    setTimeout(() => { coachEl.classList.remove('show'); setTimeout(nextCoach, 350); }, 3800);
+    setTimeout(() => { coachEl.classList.remove('show'); setTimeout(nextCoach, 350); }, 4600);
   }
 
   const hudTeam = [0, 1].map((i) => ({
@@ -605,7 +689,7 @@
       }
     } catch {}
     try { localStorage.setItem(STREAK_KEY, JSON.stringify(data)); } catch {}
-    streakBadge.textContent = `🔥 ${data.count}`;
+    streakBadge.textContent = `🔥 ${data.count} ${data.count === 1 ? 'day' : 'days'} played`;
   }
 
   function saveActiveRun() {
@@ -613,7 +697,7 @@
     storeTurn();
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        frogs: frogs.map((f) => ({ tile: f.tile, lap: f.lap, score: f.score, flute: f.flute, shield: f.shield || 0, shieldPad: f.shieldPad })),
+        frogs: frogs.map((f) => ({ tile: f.tile, lap: f.lap, score: f.score, flute: f.flute, shield: f.shield || 0, shieldPad: f.shieldPad, st: f.st })),
         runId,
         boardSeed,
         turn: turnEndPending ? 1 - turn : turn,   // a finished move means the dice already belongs to the other frog
@@ -640,13 +724,108 @@
           saved.frogs.some((f) => f.tile > 1 || f.lap > 0 || f.score > 0)) {
         const at = (f) => (f.lap || 0) * 100 + f.tile;
         btnContinue.style.display = 'inline-block';
-        btnContinue.textContent = `▶ 🔴 ${at(saved.frogs[0])} · 🔵 ${at(saved.frogs[1])}`;
+        btnContinue.textContent = `▶ Continue  🔴 ${at(saved.frogs[0])} · 🔵 ${at(saved.frogs[1])}`;
         return saved;
       }
     } catch {}
     btnContinue.style.display = 'none';
     return null;
   }
+
+  // 🎯 Daily challenge: one small goal a day, done together on this phone (same-screen games only).
+  // Finishing it on days in a row builds a streak; one missed day is forgiven per streak.
+  const DAILY_KEY = 'stratos_snake_ladder_daily_v1';
+  const DAILY = [
+    { id: 'stars', n: 6, text: 'Collect 6 stars ⭐' },
+    { id: 'ladders', n: 3, text: 'Climb 3 ladders 🪜' },
+    { id: 'dodged', n: 8, text: 'Hop over 8 snake heads 🐍' },
+    { id: 'catches', n: 2, text: 'Catch a frog 2 times with your snake 🐍' },
+    { id: 'pads', n: 2, text: 'Pick up 2 lily-pad shields 🪷' }
+  ];
+  const dailyBox = document.getElementById('daily-box');
+  function dayNumber() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  function dailyGoal(day) { return DAILY[day % DAILY.length]; }
+  function loadDaily() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null'); } catch {}
+    if (!d || typeof d !== 'object') d = {};
+    d = { day: d.day | 0, got: d.got | 0, streak: d.streak | 0, last: d.last | 0, forgiven: !!d.forgiven };
+    const today = dayNumber();
+    if (d.day !== today) { d.day = today; d.got = 0; }
+    const gap = today - d.last;   // 1 = done yesterday, 2 = one missed day
+    if (d.streak && (gap > 2 || (gap === 2 && d.forgiven))) { d.streak = 0; d.forgiven = false; }
+    return d;
+  }
+  function renderDaily() {
+    const d = loadDaily(), g = dailyGoal(d.day), done = d.last === d.day;
+    const days = `${d.streak} ${d.streak === 1 ? 'day' : 'days'}`;
+    const note = done ? `🏅 Streak: ${days}. New challenge tomorrow!`
+      : d.streak && d.day - d.last === 2 ? `🏅 Streak: ${days}. Yesterday is forgiven, do it today to keep it!`
+      : d.streak ? `🏅 Streak: ${days}. Do it today to keep it!` : 'Do it each day to build a streak 🏅';
+    dailyBox.innerHTML = `🎯 Today: ${g.text} ${done ? '✅' : `(${Math.min(d.got, g.n)}/${g.n})`}<small>${note}</small>`;
+  }
+  function dailyStep(id) {
+    if (net) return;
+    const d = loadDaily(), g = dailyGoal(d.day);
+    if (g.id !== id || d.last === d.day) return;
+    d.got++;
+    if (d.got >= g.n) {
+      if (!d.streak) d.forgiven = false;
+      else if (d.day - d.last === 2) d.forgiven = true;
+      d.streak++; d.last = d.day;
+      setTimeout(() => {
+        showToast(`🎯 Challenge done! 🏅 Streak: ${d.streak} ${d.streak === 1 ? 'day' : 'days'}`);
+        const p = getTileCenter(55);
+        spawnBurst(p.x, p.y, '#6ee7b7', 34);
+        sfxLadderBoost();
+      }, 700);
+      trackEvent('challenge_done', { goal: g.id, streak: d.streak });
+    } else {
+      const p = frogSpot(boardTile);
+      addPopup(p.x, p.y - 30, `🎯 ${d.got}/${g.n}`, '#6ee7b7');
+    }
+    try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch {}
+    renderDaily();
+  }
+  renderDaily();
+
+  // 🏁 Result card after each 100: who leads, stars collected, snakes dodged and times caught in this game
+  let state = 'MENU';   // 'CARD' = the result card is open, the game waits
+  const newStats = (s) => ({ stars: (s && s.stars) | 0, dodged: (s && s.dodged) | 0, caught: (s && s.caught) | 0 });
+  const lapCard = document.getElementById('lap-card');
+  let lapPending = null, lapTimer = null;
+  function showLapCard(c) {   // c = { team, done, rows: [[square, points, stars, dodged, caught] x 2], best }
+    const num = (v) => Number(v) || 0;
+    const T = TEAMS[c.team === 1 ? 1 : 0];
+    const rows = c.rows.map((x) => [0, 1, 2, 3, 4].map((k) => num(x[k])));
+    const lead = rows[0][0] - rows[1][0], L = TEAMS[lead >= 0 ? 0 : 1];
+    document.getElementById('lap-title').textContent = `🏁 ${T.icon} ${T.name} reached ${num(c.done)}!`;
+    document.getElementById('lap-lead').textContent = lead === 0 ? 'Side by side!' : `${L.icon} ${L.name} leads by ${Math.abs(lead)} ${Math.abs(lead) === 1 ? 'square' : 'squares'}`;
+    document.getElementById('lap-rows').innerHTML = ['🐸 Square', '🎯 Points', '⭐ Stars collected', '🐍 Snakes dodged', '💥 Times caught']
+      .map((n, k) => `<tr><td>${n}</td><td>${rows[0][k]}</td><td>${rows[1][k]}</td></tr>`).join('')
+      + `<tr><td>🏆 Best to beat</td><td colspan="2">${num(c.best)}</td></tr>`;
+    lapCard.classList.toggle('live', !!net);
+    lapCard.classList.add('show');
+    clearTimeout(lapTimer);
+    if (net) lapTimer = setTimeout(hideLapCard, 5000);   // online: shown on both phones, the game never stops
+    else state = 'CARD';
+  }
+  function hideLapCard() {
+    clearTimeout(lapTimer);
+    lapPending = null;
+    lapCard.classList.remove('show');
+    if (state === 'CARD') state = 'PLAYING';
+  }
+  document.getElementById('btn-lap-go').addEventListener('click', hideLapCard);
+  if (!isTouch) {
+    document.getElementById('how-roll').textContent = 'Press Space to roll and hop';
+    document.getElementById('how-steer').textContent = 'Steer your snake: arrow keys or mouse';
+  }
+
+  const btnTop5 = document.getElementById('btn-top5');
+  btnTop5.addEventListener('click', () => {
+    btnTop5.textContent = document.querySelector('.card').classList.toggle('show-lb') ? '📖 Rules' : '🏆 Top 5';
+  });
 
   renderTop5();
   updateDailyStreak();
@@ -673,7 +852,7 @@
     BOARD.bottom = Math.floor(H - Math.max(4, reserve + 4));
     if (BOARD.bottom - BOARD.top < 200) BOARD.bottom = Math.min(H - 4, BOARD.top + 200);
     toastEl.style.top = (BOARD.top + 6) + 'px';
-    coachEl.style.top = (BOARD.top + 44) + 'px';
+    coachEl.style.top = (BOARD.top + 52) + 'px';
     secondChanceBtn.style.bottom = (H - BOARD.bottom + 14) + 'px';
   }
   function resize() {
@@ -686,6 +865,13 @@
     layoutBoard();
     if (gameObjectsReady) onBoardResized();
   }
+  // the top buttons can wrap to a second row (bigger scores, coin buttons): the board moves down under them
+  const hudSizes = window.ResizeObserver && new ResizeObserver(() => {
+    const old = BOARD.top, oldB = BOARD.bottom;
+    layoutBoard();
+    if ((old !== BOARD.top || oldB !== BOARD.bottom) && gameObjectsReady) onBoardResized();
+  });
+  if (hudSizes) { hudSizes.observe(hudEl); hudSizes.observe(diceBadgeEl); hudSizes.observe(mobileControlsEl); }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 150));
   resize();
@@ -754,7 +940,6 @@
     sfxLadderBoost();
   });
 
-  let state = 'MENU';
   let score = 0;
   let boardTile = 1;
   let lastDice = null;
@@ -781,6 +966,7 @@
       anim: null, animQueue: [],
       tailHistory: [],
       tile: 1, lap: 0, score: 0, flute: 0,  // tile 1..100 inside the current hundred; lap = hundreds finished
+      st: newStats(),                       // stars, dodged snakes, times caught (result card)
       shield: 0, shieldPad: -1              // 🛡 from a lily pad (and which pad gave it)
     };
   }
@@ -825,11 +1011,11 @@
     loadTurn(1 - turn);
     const T = TEAMS[turn];
     paintTurnUi();
-    diceSubEl.textContent = `${T.icon}🐸 🎲🎲  ·  ${TEAMS[1 - turn].icon}🐍`;
-    showToast(`${T.icon}🐸 🎲   ${TEAMS[1 - turn].icon}🐍 ➜ ${T.icon}🐸`);
+    diceSubEl.textContent = `${TEAMS[turn].icon} ${TEAMS[turn].name} rolls\n${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`;
+    showToast(`${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`);
     turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
     spawnHunterBehind();
-    coach('turns', '🔴🐸🎲 + 🔵🐍  ➜  🔵🐸🎲 + 🔴🐍');
+    coach('turns', 'Take turns: one rolls for the frog, the other steers the snake. Then you swap.');
     saveActiveRun();
     updateHud();
   }
@@ -929,7 +1115,7 @@
       const h = hunters[n - 1];
       addPopup(h.x, h.y - 14, `${T.icon}🐍 ➕`, T.light);
       sfxLadderBoost();
-      coach('morehunters', `⭐${LIVE_SNAKE_EVERY} ➜ 🐍➕   Q / 🐍⇄`);
+      coach('morehunters', `Every ${LIVE_SNAKE_EVERY} points brings one more snake after you. Switch snakes with ${isTouch ? '' : 'Q or '}🐍⇄`);
     }
     huntersShown[owner] = n;
   }
@@ -1032,7 +1218,7 @@
     f.shieldPad = -1;
     spawnBurst(f.x, f.y, '#86efac', 22);
     addPopup(f.x, f.y - 14, `🛡 ${what} ❌`, '#bbf7d0');
-    showToast(`${TEAMS[i].icon}🐸 🛡  ${what} ❌`);
+    showToast(`${TEAMS[i].icon} ${TEAMS[i].name}'s shield 🛡 stopped ${what}`);
     [659.25, 880].forEach((n, k) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.08), k * 90));
     haptic([15, 20]);
     movePad(padId);
@@ -1045,12 +1231,13 @@
     if (!p || (f.shield || 0) >= SHIELD_MAX) return;
     f.shield = Math.min(SHIELD_MAX, (f.shield || 0) + 1);
     f.shieldPad = p.id;
+    dailyStep('pads');
     const pos = getTileCenter(p.tile);
     spawnBurst(pos.x, pos.y, '#86efac', 16);
     addPopup(pos.x, pos.y - 14, '🪷 🛡 +1', '#bbf7d0');
-    showToast(`${TEAMS[i].icon}🐸 🪷 ➜ 🛡`);
+    showToast(`${TEAMS[i].icon} ${TEAMS[i].name} got a shield 🛡`);
     [523.25, 783.99].forEach((n, k) => setTimeout(() => playTone(n, 0.16, 'sine', 0.08), k * 100));
-    coach('shield', '🪷 = 🛡   🐍💥 ❌');
+    coach('shield', 'Lily pad 🪷: a shield that stops the next snake.');
   }
 
   // 👑🐍 the boss meets frog i: it goes to square BOSS_SEND_TO (−25 points per square), unless a shield blocks it
@@ -1071,8 +1258,8 @@
     triggerShake(0.22, 3.5);
     spawnBurst(a.x, a.y, '#f87171', 22);
     addPopup(b.x, b.y - 12, `👑🐍 ⬇${down}  -${penalty}`, '#fca5a5');
-    showToast(`👑🐍💥${TEAMS[i].icon}🐸 ${f.lap * 100 + from} ➜ ${f.lap * 100 + BOSS_SEND_TO}  ⭐ -${penalty}`);
-    coach('boss', `👑🐍 ${BOSS_MIN}…${BOSS_MAX} ➜ ${BOSS_SEND_TO}   🛡 ❌`);
+    showToast(`👑 Boss snake got ${TEAMS[i].icon} ${TEAMS[i].name}! ${f.lap * 100 + from} ➜ ${f.lap * 100 + BOSS_SEND_TO}  ⭐ -${penalty}`);
+    coach('boss', `The boss snake 👑 lives on ${BOSS_MIN} to ${BOSS_MAX} and sends you back to ${BOSS_SEND_TO}. A shield 🛡 stops it.`);
   }
   // every turn the boss slides 1-2 squares along 90 … 99, turning round at the ends
   function moveBoss() {
@@ -1114,7 +1301,7 @@
     [523.25, 392, 659.25].forEach((n, k) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.08), k * 90));
     haptic([15, 25]);
     showToast(`🟣⭐ 🔴🐸 ⇄ 🔵🐸  Swap!  🔴 ${frogAt(a)} · 🔵 ${frogAt(b)}`);
-    coach('swap', '🟣⭐ = 🔴🐸 ⇄ 🔵🐸');
+    coach('swap', 'Purple star: touch it and the two frogs swap places!');
   }
   // at each change of turn: the boss moves, the swap star counts down, and every SWAP_STAR_EVERY turns a new one appears
   function turnEvents() {
@@ -1134,7 +1321,7 @@
         const p = getTileCenter(tile);
         spawnBurst(p.x, p.y, '#c084fc', 16);
         addPopup(p.x, p.y - 14, '🟣⭐ ⇄', '#e9d5ff');
-        coach('swapstar', '🟣⭐ = 🔴🐸 ⇄ 🔵🐸');
+        coach('swapstar', 'Purple star: touch it and the two frogs swap places!');
       }
     }
     moveBoss();
@@ -1156,6 +1343,7 @@
     if (e.code === 'KeyR' && state === 'PLAYING') {
       requestRoll();
     }
+    if ((e.code === 'Space' || e.code === 'Enter') && state === 'CARD') { e.preventDefault(); hideLapCard(); return; }
     if (e.code === 'Space') {
       if (state === 'PLAYING') requestRoll();
       else if ((state === 'MENU' || state === 'GAMEOVER') && !overlay.classList.contains('hidden')) startGame(state === 'MENU' && btnContinue.style.display !== 'none');
@@ -1218,7 +1406,7 @@
   }
 
   function togglePause() {
-    if (state === 'OFFER') return;
+    if (state === 'OFFER' || state === 'CARD') return;
     if (state === 'PLAYING') {
       state = 'PAUSED';
       btnPause.textContent = '▶';
@@ -1289,13 +1477,14 @@
       const destTile = Math.min(100, BOARD_LADDERS[tileNum]);
       boardTile = destTile;
       score += 200;
+      dailyStep('ladders');
       const pos = frogSpot(boardTile);
       animateFrogTo(pos.x, pos.y, 0.55);
       sfxLadderBoost();
       spawnBurst(pos.x, pos.y, '#fde68a', 20);
       addPopup(pos.x, pos.y - 12, `🪜 ${boardTile}  +200`, '#fde68a');
-      showToast(`${TEAMS[turn].icon}🐸 🪜 ${player.lap * 100 + tileNum} ➜ ${player.lap * 100 + boardTile}  ⭐ +200`);
-      coach('ladder', '🪜 = ⬆ ⬆   +200');
+      showToast(`${TEAMS[turn].icon} ${TEAMS[turn].name} climbs 🪜 ${player.lap * 100 + tileNum} ➜ ${player.lap * 100 + boardTile}  ⭐ +200`);
+      coach('ladder', 'Ladder 🪜: you climb up and get 200 points.');
       return true;
     }
 
@@ -1305,7 +1494,7 @@
       const pos = getTileCenter(tileNum);
       spawnBurst(pos.x, pos.y, '#c084fc', 22);
       addPopup(pos.x, pos.y - 14, '🎶 🐍💤', '#e9d5ff');
-      showToast('🎶 🐍💤');
+      showToast('🎶 The flute puts a snake to sleep');
       [783.99, 659.25, 523.25].forEach((n, k) => setTimeout(() => playTone(n, 0.2, 'sine', 0.08), k * 120));
       return true;
     }
@@ -1328,9 +1517,9 @@
       sfxSnakeSlide();
       spawnBurst(pos.x, pos.y, '#fca5a5', 14);
       addPopup(pos.x, pos.y - 12, `🐍 ⬇${tilesDown}  -${penalty}`, '#fca5a5');
-      coach('snakesq', '🐍 = ⬇   −25 × ▦');
+      coach('snakesq', 'Snake head: you slide down and lose 25 points a square.');
       offerSecondChance(tileNum, scoreBefore);
-      showToast(`${TEAMS[turn].icon}🐸 🐍 ${player.lap * 100 + tileNum} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
+      showToast(`${TEAMS[turn].icon} ${TEAMS[turn].name} slides 🐍 ${player.lap * 100 + tileNum} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
       return true;
     }
 
@@ -1437,6 +1626,11 @@
       swapPending = true;
     }
 
+    if (stepQueue > 0 && boardTile < 100 && (STATIONARY_SNAKES[boardTile] || boardTile === boss.tile)) {   // hopped over a snake head
+      player.st.dodged++;
+      dailyStep('dodged');
+    }
+
     if (stepQueue === 0 || boardTile >= 100) {
       stepQueue = 0;
       if (checkTileBoardEffect(boardTile)) collectStarAt(boardTile);   // a ladder top / snake tail star counts too
@@ -1493,7 +1687,7 @@
     if (net) return;   // no Stratos Coins in online play
     if (secondChanceUsed || fromTile - boardTile < 10 || !SC()) return;
     pendingRevert = { idx: turn, tile: fromTile, score: scoreBefore };
-    secondChanceBtn.textContent = `↩ ${TEAMS[turn].icon}🐸 ${player.lap * 100 + fromTile}`;
+    secondChanceBtn.textContent = `↩ Second chance: ${TEAMS[turn].icon} back to ${player.lap * 100 + fromTile}`;
     secondChanceBtn.classList.add('show');
     trackEvent('reward_offered', { item: 'continue', tile: fromTile });
     clearTimeout(secondChanceTimer);
@@ -1528,7 +1722,7 @@
     const coins = SC();
     try {
       if (coins && typeof coins.offer === 'function') {
-        coins.offer('continue', done, { title: '↩ 🐸 ?', what: `↩ ${TEAMS[r.idx].icon}🐸 ${r.tile}`, onCancel: () => { clearTimeout(fallback); resume(); } });
+        coins.offer('continue', done, { title: 'Second chance?', what: `${TEAMS[r.idx].name} frog back to ${r.tile}`, onCancel: () => { clearTimeout(fallback); resume(); } });
         return;
       }
     } catch {}
@@ -1540,8 +1734,9 @@
   function updateFluteHud() {
     const showPill = fluteCharge > 0 ? '' : 'none';
     if (flutePill.style.display !== showPill) flutePill.style.display = showPill;
-    const showBtn = (fluteCharge === 0 && state === 'PLAYING' && !net && SC()) ? '' : 'none';   // no coins online
+    const showBtn = (fluteCharge === 0 && !net && SC()) ? '' : 'none';   // no coins online
     if (btnFlute.style.display !== showBtn) btnFlute.style.display = showBtn;
+    btnFlute.style.visibility = state === 'PLAYING' ? '' : 'hidden';   // keeps its place, so the board never jumps
   }
   btnFlute.addEventListener('click', () => {
     if (fluteCharge > 0 || state !== 'PLAYING') return;
@@ -1553,7 +1748,7 @@
       clearTimeout(fallback);
       fluteCharge = 1;
       spawnBurst(player.x, player.y, '#c084fc', 18);
-      showToast('🎶 🐍💤');
+      showToast('🎶 The flute puts a snake to sleep');
       trackEvent('reward_taken', { item: 'boost', what: 'flute' });
       saveActiveRun();
       resume();
@@ -1562,11 +1757,42 @@
     const coins = SC();
     try {
       if (coins && typeof coins.offer === 'function') {
-        coins.offer('boost', done, { title: '🎶 ?', what: '🎶 🐍💤', onCancel: () => { clearTimeout(fallback); resume(); } });
+        coins.offer('boost', done, { title: 'Get a flute?', what: 'Puts the next snake to sleep', onCancel: () => { clearTimeout(fallback); resume(); } });
         return;
       }
     } catch {}
     done();
+  });
+
+  // 🛡 Buy a shield for the frog whose turn it is (Stratos Coins 'boost'): same-screen play only, like the flute
+  const btnShield = document.getElementById('btn-shield');
+  function updateShieldBtn() {
+    const show = (!net && SC()) ? '' : 'none';   // keeps its place while hidden, so the board never jumps
+    if (btnShield.style.display !== show) btnShield.style.display = show;
+    btnShield.style.visibility = state === 'PLAYING' && !player.shield ? '' : 'hidden';
+  }
+  btnShield.addEventListener('click', () => {
+    const coins = SC();
+    if (net || state !== 'PLAYING' || player.shield || !coins || typeof coins.offer !== 'function') return;
+    const f = player, i = turn;
+    state = 'OFFER';
+    const resume = () => { if (state === 'OFFER') state = 'PLAYING'; };
+    const fallback = setTimeout(resume, 30000);
+    trackEvent('reward_offered', { item: 'boost', what: 'shield' });
+    const done = () => {
+      clearTimeout(fallback);
+      f.shield = 1;
+      f.shieldPad = -1;   // bought, so no lily pad moves when it is used
+      spawnBurst(f.x, f.y, '#86efac', 18);
+      showToast(`${TEAMS[i].icon} ${TEAMS[i].name} got a shield 🛡`);
+      trackEvent('reward_taken', { item: 'boost', what: 'shield' });
+      saveActiveRun();
+      resume();
+      updateHud();
+    };
+    try {
+      coins.offer('boost', done, { title: 'Get a shield?', what: `Stops the next snake for the ${TEAMS[i].name} frog`, onCancel: () => { clearTimeout(fallback); resume(); } });
+    } catch { clearTimeout(fallback); resume(); }
   });
 
   function runSeconds() { return runStartedAt ? Math.round((Date.now() - runStartedAt) / 1000) : 0; }
@@ -1581,12 +1807,13 @@
     saveActiveRun();
     trackEvent('game_over', { level: player.lap + 1, seconds: runSeconds(), score, tile: frogAt(player) });
     state = 'MENU';
-    ovTitle.textContent = '🐍 🪜 🐸';
+    ovTitle.textContent = 'Snake Ladder';
     ovSub.innerHTML = ovSubDefault;
     finalStats.style.display = 'none';
-    btnStart.textContent = '🆕 ▶';
+    btnStart.textContent = '🆕 New game';
     btnPause.textContent = '⏸';
     renderTop5();
+    renderDaily();
     checkSavedRun();
     overlay.classList.remove('hidden');
   }
@@ -1611,7 +1838,8 @@
     storeTurn();
     stepQueue = 0;
     turnEndPending = false;
-    for (const f of frogs) { f.tile = 1; f.lap = 0; f.anim = null; f.animQueue = []; f.shield = 0; f.shieldPad = -1; }
+    for (const f of frogs) { f.tile = 1; f.lap = 0; f.anim = null; f.animQueue = []; f.shield = 0; f.shieldPad = -1; f.st = newStats(); }
+    lapPending = null;
     loadTurn(0);   // red rolls first; scores stay in the frogs
     boardSeed = (Math.random() * 1e9) >>> 0;
     swapStar = null; swapPending = false; turnCount = 0;
@@ -1630,7 +1858,7 @@
     });
     spawnHunterBehind(true);
     paintTurnUi();
-    diceSubEl.textContent = `${TEAMS[0].icon}🐸 🎲🎲  ·  ${TEAMS[1].icon}🐍`;
+    diceSubEl.textContent = `${TEAMS[0].icon} ${TEAMS[0].name} rolls\n${TEAMS[1].icon} ${TEAMS[1].name} steers 🐍`;
     sfxLadderBoost();
     showToast(`🔄 🔴🐸 1 · 🔵🐸 1   ⭐ ${frogs[0].score} · ${frogs[1].score}`);
     if (state === 'PAUSED') { state = 'PLAYING'; btnPause.textContent = '⏸'; }
@@ -1694,6 +1922,8 @@
     if (i < 0) return;
     const s = stars[i];
     stars.splice(i, 1);
+    player.st.stars++;
+    dailyStep('stars');
     if (chainTimer > 0) chainCount++;
     else chainCount = 1;
     chainTimer = 1.4;
@@ -1706,11 +1936,12 @@
     spawnBurst(pos.x, pos.y, col, 12 + s.value * 3);
     addPopup(pos.x, pos.y - 14, chainCount >= 2 ? `⭐${s.value} 🔗x${chainCount} +${pts}` : `⭐${s.value} +${pts}`, col);
     if (chainCount >= 3) triggerShake(0.14, 2.5);
-    coach('stars', '⭐1 … ⭐6  =  +100 … +600');
+    coach('stars', 'Stars are worth 100 to 600 points. Hopping over them counts too.');
     spawnStar();
   }
 
   function startGame(resumeSaved = false) {
+    hideLapCard();
     if (!net) cancelNetWait();   // ▶ on this phone while a room was waiting: drop the room
     initAudio();
     const saved = resumeSaved ? checkSavedRun() : null;
@@ -1722,6 +1953,7 @@
       f.lap = s && s.lap > 0 ? Math.floor(s.lap) : 0;
       f.score = s ? s.score : 0;
       f.flute = s && s.flute ? 1 : 0;
+      f.st = newStats(s && s.st);
       f.shield = s && s.shield ? 1 : 0;
       f.shieldPad = s && f.shield && Number.isFinite(s.shieldPad) ? s.shieldPad : -1;
     });
@@ -1786,7 +2018,7 @@
 
     paintTurnUi();
     diceNumEl.textContent = lastDice ? diceText(lastDice) : '🎲 -';
-    diceSubEl.textContent = `${TEAMS[turn].icon}🐸 🎲🎲  ·  ${TEAMS[1 - turn].icon}🐍`;
+    diceSubEl.textContent = `${TEAMS[turn].icon} ${TEAMS[turn].name} rolls\n${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`;
 
     overlay.classList.add('hidden');
     finalStats.style.display = 'none';
@@ -1802,8 +2034,8 @@
       mobileDice.classList.add('pulse');
     }
     const me = TEAMS[turn].icon, rival = TEAMS[1 - turn].icon;
-    coach('roll2p', isTouch ? `${me}🐸 👉 🎲  =  🎲🎲  +2 … +12` : `${me}🐸  R / ␣ / 🎲  =  🎲🎲  +2 … +12`);
-    coach('steer2p', isTouch ? `${rival}🐍 = 👆 ➜ ${me}🐸` : `${rival}🐍 = ⬅ ⬆ ➡ ⬇ / W A S D ➜ ${me}🐸`);
+    coach('roll2p', isTouch ? `${me} ${TEAMS[turn].name}: tap the dice 🎲 to hop 2 to 12 squares.` : `${me} ${TEAMS[turn].name}: press Space or R to roll and hop 2 to 12 squares.`);
+    coach('steer2p', isTouch ? `${rival} ${TEAMS[1 - turn].name}: hold a finger on the board to steer your snake and catch the frog.` : `${rival} ${TEAMS[1 - turn].name}: steer your snake with the arrow keys or the mouse and catch the frog.`);
   }
 
   btnStart.addEventListener('click', () => startGame(false));
@@ -1822,7 +2054,7 @@
     triggerShake(0.3, 3);
     addPopup(top.x, top.y + 10, `${T.icon} 🏁 ${done}  +1000`, '#fde68a');
     showToast(`${T.icon}🐸 🏁 ${done} 🎉  ➜  ${done + 1}`);
-    coach('hundreds', `🏁 100 ➜ 101 … 200 ➜ 201 … ♾️`);
+    coach('hundreds', 'You reached 100: +1000 points! The race goes on to 200, 300 and more.');
     player.lap += 1;
     boardTile = 1;
     storeTurn();
@@ -1834,6 +2066,7 @@
     const mid = getTileCenter(50);
     animateFrogTo(start.x, start.y, 0.9, { x: mid.x, y: mid.y - getTileCellRect(1).h * 3 });
     if (player.lap > boardLap) newHundredBoard(player.lap);
+    lapPending = { team: turn, done };   // the card opens when this move has landed
   }
   // swap in the next hundred's snakes and ladders; they grow in on the board
   function newHundredBoard(lap) {
@@ -1856,6 +2089,7 @@
       hudTeam[i].pill.classList.toggle('turn', i === turn);
     });
     updateFluteHud();
+    updateShieldBtn();
     hudDice.textContent = diceText(lastDice);
 
     if (chainCount >= 2 && chainTimer > 0) {
@@ -1955,6 +2189,16 @@
     if (turnEndPending && stepQueue === 0 && !player.anim) {
       turnEndPending = false;
       switchTurn();
+      if (lapPending) {
+        const top = loadTop5()[0];
+        const c = Object.assign({}, lapPending, {
+          rows: frogs.map((f) => [frogAt(f), f.score, f.st.stars, f.st.dodged, f.st.caught]), best: top ? top.score : 0
+        });
+        lapPending = null;
+        if (isHost()) netFx(['lap', c]);
+        showLapCard(c);
+        if (state !== 'PLAYING') return;
+      }
     }
 
     // Live team snake: the OTHER player steers it (arrow keys / WASD, or drag on the board) to catch the frog
@@ -2027,6 +2271,8 @@
       const tilesDown = fromTile - toTile;
       const penalty = Math.min(score, tilesDown * 25);
       const scoreBefore = score;
+      player.st.caught++;
+      dailyStep('catches');
       stepQueue = 0;
       player.anim = null;
       player.animQueue = [];
@@ -2041,8 +2287,8 @@
       animateFrogTo(pos.x, pos.y, 0.5);
       teamSnakeLen[owner] = Math.min(46, teamSnakeLen[owner] + 3);
       addPopup(catcher.x, catcher.y - 14, '🐍 ➕', TEAMS[owner].light);
-      showToast(`${TEAMS[owner].icon}🐍💥${TEAMS[turn].icon}🐸 ${player.lap * 100 + fromTile} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
-      coach('grow', '🐍💥🐸 = ⬇10   🐍➕');
+      showToast(`${TEAMS[owner].icon} ${TEAMS[owner].name} caught ${TEAMS[turn].icon} ${TEAMS[turn].name}! ${player.lap * 100 + fromTile} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
+      coach('grow', 'Caught! The frog drops 10 squares and the snake grows longer.');
       saveActiveRun();
       offerSecondChance(fromTile, scoreBefore);
       if (swapPending) doSwap();   // a swap star it already passed still counts
@@ -2238,8 +2484,8 @@
     // numbered squares: 1-100, then 101-200 … for the hundred the frog whose turn it is stands in
     ctx.save();
     const lapBase = state === 'MENU' ? 0 : player.lap * 100;
-    const fontSize = Math.max(9, Math.min(13, Math.floor(Math.min(cw, ch) * (lapBase >= 900 ? 0.2 : 0.24))));
-    ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+    const fontSize = Math.max(12, Math.min(20, Math.floor(Math.min(cw * (lapBase >= 900 ? 0.34 : 0.4), ch * 0.52))));   // #115: big, bright numbers
+    ctx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
 
@@ -2268,15 +2514,15 @@
       if (isCurrent) {
         ctx.fillStyle = TEAMS[frogHere].light;
       } else if (isLadderBase) {
-        ctx.fillStyle = 'rgba(110, 231, 183, 0.78)';
+        ctx.fillStyle = '#86efac';
       } else if (isSnakeHead) {
-        ctx.fillStyle = 'rgba(252, 165, 165, 0.85)';
+        ctx.fillStyle = '#fca5a5';
       } else if (isLadderTop || tileNum === 100) {
-        ctx.fillStyle = 'rgba(253, 230, 138, 0.65)';
+        ctx.fillStyle = '#fde68a';
       } else {
-        ctx.fillStyle = 'rgba(214, 195, 179, 0.36)';
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.82)';
       }
-      ctx.fillText(String(lapBase + tileNum), cell.x + 4, cell.y + 3);
+      ctx.fillText(String(lapBase + tileNum), cell.x + 3, cell.y + 2);
     }
     ctx.restore();
 
@@ -2779,8 +3025,8 @@
     lbBox.style.display = 'none';
     rulesGrid.style.display = 'none';
     netJoinRow.classList.toggle('show', mode === 'join');
-    netCodeEl.textContent = mode === 'host' ? '🌐 ⏳' : '🌐🔢';
-    netStatus.textContent = mode === 'host' ? '🔴🐸 = 📱 · 🔵🐸 = 📱 ⏳' : '🔵🐸 = 📱';
+    netCodeEl.textContent = mode === 'host' ? '🌐 ⏳' : 'Type the code';
+    netStatus.textContent = mode === 'host' ? 'Waiting for the other phone. Share the code above.' : 'You will play 🔵 Blue';
   }
   function hideNetPanel() {
     netPanel.classList.remove('show');
@@ -2795,7 +3041,7 @@
   function netFail(sym) {
     if (netWait && netWait.peer) { try { netWait.peer.destroy(); } catch (e) {} }
     netWait = null;
-    netStatus.textContent = sym || '📶❌';
+    netStatus.textContent = sym || '📶 No connection. Please try again.';
   }
 
   // 🌐➕ make a room: this phone is 🔴 and shows a 4-digit code for the other phone
@@ -2838,7 +3084,7 @@
       peer.on('error', (err) => {
         if (netWait !== wait) return;
         clearTimeout(giveUp);
-        netFail(err && err.type === 'peer-unavailable' ? `🌐 ${code} ❌` : '📶❌');
+        netFail(err && err.type === 'peer-unavailable' ? `🌐 ${code} ❌` : '📶 No connection. Please try again.');
       });
     }, () => netFail());
   }
@@ -2872,7 +3118,7 @@
     btnPause.style.display = 'none';
     if (role === 'host') {
       startGame(false);
-      showToast(`🌐 ${code}   🔴🐸 = 📱  ·  🔵🐸 = 📱`);
+      showToast(`🌐 Room ${code}: you are 🔴 Red`);
     } else {
       startGuest();
     }
@@ -2893,7 +3139,7 @@
     paintTurnUi();
     paintSwapButtons();
     updateHud();
-    showToast(`🌐 ${net.code}   🔵🐸 = 📱`);
+    showToast(`🌐 Room ${net.code}: you are 🔵 Blue`);
   }
 
   // host ➜ guest: the whole board, ~20 times a second (positions as 0..1 of the board)
@@ -2981,6 +3227,7 @@
       case 'shake': triggerShake(ev[1], ev[2]); break;
       case 'tone': playTone(ev[1], ev[2], ev[3], ev[4], ev[5]); break;
       case 'coach': coach(ev[1], ev[2]); break;
+      case 'lap': if (ev[1] && Array.isArray(ev[1].rows) && ev[1].rows.length === 2 && ev[1].rows.every(Array.isArray)) showLapCard(ev[1]); break;
     }
   }
   // guest's frame: glide frogs and snakes towards the host's latest positions
@@ -3036,7 +3283,7 @@
     leaveOnline(true);
     showNetPanel('lost');
     netCodeEl.textContent = '🌐';
-    netStatus.textContent = '📶❌';
+    netStatus.textContent = '📶 No connection. Please try again.';
   }
   function leaveOnline(lost = false) {
     if (!net) return;
@@ -3053,14 +3300,16 @@
     snake = makeHunter();
     hunters.push(snake);
     btnPause.style.display = '';
+    hideLapCard();
     btnRoll.style.opacity = ''; mobileDice.style.opacity = '';
     paintSwapButtons();
     state = 'MENU';
-    ovTitle.textContent = '🐍 🪜 🐸';
+    ovTitle.textContent = 'Snake Ladder';
     ovSub.innerHTML = ovSubDefault;
     finalStats.style.display = 'none';
     btnPause.textContent = '⏸';
     renderTop5();
+    renderDaily();
     checkSavedRun();
     overlay.classList.remove('hidden');
   }
