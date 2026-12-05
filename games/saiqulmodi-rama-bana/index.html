@@ -520,6 +520,21 @@
               else if (t < 0.24) g.fillRect(x + w * 0.4, base - h - 22, 4, 22);
               x += w + rr() * 6;
             }
+          } else if (sk.style === 'sea') { // open sea to the horizon, a few far ships
+            if (i) return;
+            g.fillRect(0, hor - 1, W, H);
+            for (let k = 0; k < 7; k++) { const x = rr() * W, w = 20 + rr() * 30; g.fillRect(x, hor - 6, w, 6); g.fillRect(x + w * 0.3, hor - 11, w * 0.3, 5); }
+          } else if (sk.style === 'snow') { // far mountain ranges, the highest one under snow
+            const amp = 90 - i * 28, path = new Path2D();
+            path.moveTo(0, H);
+            for (let x = 0; x <= W; x += 6) { const a = x * Math.PI * 2 / W; path.lineTo(x, hor - 4 - amp * (0.35 + 0.65 * Math.abs(Math.sin(a * (3 + i * 2) + i * 1.3))) * (0.6 + 0.4 * Math.abs(Math.sin(a * (9 + i * 4) + i)))); }
+            path.lineTo(W, H); path.closePath();
+            g.fill(path);
+            if (i === 0) { g.save(); g.clip(path); g.fillStyle = 'rgba(248,250,255,.9)'; g.fillRect(0, 0, W, hor - amp * 0.62); g.restore(); }
+          } else if (sk.style === 'dunes') { // long soft sand dunes
+            g.beginPath(); g.moveTo(0, H);
+            for (let x = 0; x <= W; x += 8) { const a = x * Math.PI * 2 / W; g.lineTo(x, hor - (24 - i * 9) - Math.sin(a * (3 + i * 2) + i * 1.7) * (12 - i * 3) - Math.sin(a * (7 + i * 3) + i) * 5); }
+            g.lineTo(W, H); g.fill();
           } else { // hills
             g.beginPath(); g.moveTo(0, H);
             for (let x = 0; x <= W; x += 8) {
@@ -530,6 +545,10 @@
           }
         });
         g.globalAlpha = 1;
+        if (sk.stars) for (let i = 0; i < 260; i++) { // first stars of the evening
+          g.fillStyle = `rgba(255,248,230,${0.25 + rr() * 0.6})`; const s = rr() < 0.1 ? 3 : 2;
+          g.fillRect(rr() * W, rr() * hor * 0.5, s, s);
+        }
         skyTex.needsUpdate = true;
       }
 
@@ -614,6 +633,7 @@
       const glowMat = new THREE.MeshBasicMaterial({ color: lin(0x6e2f12) });
       const goldMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: lin(0x8a5200), emissiveIntensity: 0.55 });
       const floodMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: lin(0x4a2a12), emissiveIntensity: 0.45 });
+      const nightMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: lin(0x8a5a2a), emissiveIntensity: 0.6 }); // a palace lit up at night
       // Still water: a mask marks the pool, the landmark is drawn upside down inside it, the water lies on top
       const maskMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
       const mirrorMat = new THREE.MeshLambertMaterial({ vertexColors: true, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc });
@@ -685,8 +705,8 @@
         mesh(geo, mat = litMat, shadow = true) { const m = new THREE.Mesh(geo, mat); m.castShadow = shadow; return m; }
       };
       // Rows on both sides of the range (arcades, hedges, lamps): they stop before the landmark
-      function sideRow(geo, x, step, n = 27, z0 = 2) {
-        const im = new THREE.InstancedMesh(geo, litMat, n * 2);
+      function sideRow(geo, x, step, n = 27, z0 = 2, mat = litMat) {
+        const im = new THREE.InstancedMesh(geo, mat, n * 2);
         for (let i = 0; i < n; i++) [-1, 1].forEach((s, k) => im.setMatrixAt(i * 2 + k, tmpM.makeTranslation(s * x, 0, z0 - i * step)));
         im.castShadow = true; im.frustumCulled = false;
         im.userData = { n, step, z0 };
@@ -722,15 +742,44 @@
         placeGroup.add(im); scenery.trees.push(im);
       }
       // A still pool around or in front of the landmark, with the landmark mirrored in it
-      function pool(w, d, x, z, color) {
+      function pool(w, d, x, z, color, tilt = 0) { // tilt: the far side rises a little, so a lake far away still shows
         const geo = new THREE.PlaneGeometry(w, d);
         const mask = new THREE.Mesh(geo, maskMat), water = new THREE.Mesh(geo, waterMat);
-        [mask, water].forEach((m, i) => { m.rotation.x = -Math.PI / 2; m.position.set(x, 0.04 + i * 0.01, z); });
+        [mask, water].forEach((m, i) => { m.rotation.x = -Math.PI / 2 + tilt; m.position.set(x, 0.04 + i * 0.01 + d / 2 * Math.sin(tilt), z); });
         mask.renderOrder = -5;
         waterMat.color.copy(lin(color));
         landmark.add(mask, water);
       }
       function mirror(geo) { const m = new THREE.Mesh(geo, mirrorMat); m.scale.y = -1; m.position.y = 0.09; landmark.add(m); }
+      // Small glowing lamps (diyas), all in one draw call
+      const diyaMat = new THREE.MeshBasicMaterial({ color: lin(0xffb347) }), diyaGeo = new THREE.SphereGeometry(1, 6, 4);
+      keepGeo.add(diyaGeo);
+      // Light bulbs outlining a building at night: a cheap shape, many of them
+      const bulbMat = new THREE.MeshBasicMaterial({ color: lin(0xffe08a) }), bulbGeo = new THREE.OctahedronGeometry(1, 0), glowRowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+      keepGeo.add(bulbGeo);
+      function lamps(pts, r = 0.22, mat = diyaMat, geo = diyaGeo) {
+        const im = new THREE.InstancedMesh(geo, mat, pts.length);
+        pts.forEach((p, i) => im.setMatrixAt(i, tmpM.compose(tmpV.set(...p), tmpQ.identity(), tmpS.set(r, r * 0.8, r))));
+        landmark.add(im);
+      }
+      // A low-poly mountain, with a snow cap that follows its slopes
+      function peak(b, x, z, r, h, rock, rockTop, snow, cap = 0.45, seg = 7) {
+        const ry = rnd() * 3;
+        b.add(new THREE.ConeGeometry(r, h, seg), rock, [x, h / 2, z], [0, ry, 0], [1, 1, 1], rockTop);
+        if (cap > 0) b.add(new THREE.ConeGeometry(r * cap * 1.03, h * cap * 1.01, seg), snow, [x, h - h * cap / 2 + 0.06, z], [0, ry, 0]);
+      }
+      // A thick wall with one big pointed arch through it (gateways, Charminar). ry turns it round its centre
+      function archWall(b, o) {
+        const { x = 0, z = 0, ry = 0, w, half, spring, apex, top, d, col, colTop = col } = o, cs = Math.cos(ry), sn = Math.sin(ry);
+        const put = (geo, c, lx, y, lz, s, ct) => b.add(geo, c, [x + lx * cs + lz * sn, y, z - lx * sn + lz * cs], [0, ry, 0], s, ct);
+        const pw = w / 2 - half;
+        [-1, 1].forEach(s => put(BOX, col, s * (half + pw / 2), top / 2, 0, [pw, top, d], colTop));       // the two piers
+        const c = (half * half - (apex - spring) * (apex - spring)) / (-2 * half), rr = half + c, n = 16;  // two arcs meeting at a point
+        for (let i = 0; i < n; i++) {
+          const lx = -half + (i + 0.5) * 2 * half / n, ya = spring + Math.sqrt(Math.max(0, rr * rr - (c + Math.abs(lx)) ** 2));
+          put(BOX, col, lx, (ya + top) / 2, 0, [2 * half / n + 0.02, top - ya, d], colTop);
+        }
+      }
 
       // ---------- The places ----------
       const PLACES = [
@@ -782,7 +831,7 @@
           }
         },
         { // 2 ---------------------------------------------------------------- Taj Mahal
-          name: 'Taj Mahal, Agra', back: 70, h: 48, petals: null, end: 24,
+          name: 'Taj Mahal, Agra', back: 70, h: 48, front: 64, petals: null, end: 24,
           sky: { top: '#78acd9', mid: '#e6dccb', low: '#f8ead2', hill: ['#c3c4a6', '#a3a88a', '#848d70'], cloud: '255,250,240', style: 'trees' },
           fog: [0xe9dfcd, 0.0033], light: { sun: 0xfff1da, sunI: 1.25, sky: 0xeef0ff, gnd: 0x8a7a64, hemiI: 0.9 },
           stone: { grout: '#6b3a2a', h: 10, s: 42, l: 47 }, field: { base: '#7c9a4a', h: 70, hr: 40, s: 34, l: 30 },
@@ -862,7 +911,7 @@
           }
         },
         { // 4 ---------------------------------------------------------------- Golden Temple
-          name: 'Golden Temple, Amritsar', back: 58, h: 33, petals: null, end: 20,
+          name: 'Golden Temple, Amritsar', back: 58, h: 33, front: 36, petals: null, end: 20,
           sky: { top: '#26336a', mid: '#b9728c', low: '#ffb47c', hill: ['#c9adab', '#a88e96', '#85737f'], cloud: '255,190,190', style: 'city', sun: [-80, 34, 0.8] },
           fog: [0xc79a8e, 0.0032], light: { sun: 0xffc494, sunI: 1.05, sky: 0xffe4cc, gnd: 0x7a6656, hemiI: 0.9 },
           stone: { grout: '#8e8a84', h: 35, s: 10, l: 80 }, field: { base: '#d9d3ca', style: 'tiles', line: 'rgba(120,110,100,.35)' },
@@ -922,6 +971,507 @@
             b.add(BOX, P1, [0, 1.6, 1.3], [0, 0, 0], [8, 3.2, 1], P2).add(archGeo(3.4, 5), D, [0, 0, 1.85]);
             landmark.add(G.mesh(b.geo(), litMat, false));
           }
+        },
+        { // 6 ---------------------------------------------------------------- Varanasi ghats
+          name: 'Ghats of Varanasi', back: 60, h: 39, front: 54, petals: 0xff9d2e, end: 6,
+          sky: { top: '#1f2552', mid: '#b5657a', low: '#ff9a5c', hill: ['#8a5a66', '#6a4658', '#4c3548'], cloud: '255,170,150', style: 'city', sun: [70, 26, 0.9], stars: 1 },
+          fog: [0xa86a6a, 0.0034], light: { sun: 0xff9a5a, sunI: 0.95, sky: 0xc8a8d8, gnd: 0x5a4038, hemiI: 0.85 },
+          stone: { grout: '#5a3e2c', h: 28, s: 30, l: 52 }, field: { base: '#a88a64', h: 32, hr: 14, s: 28, l: 46, style: 'sand' },
+          build() {
+            const umb = Builder().add(cyl(0.06, 0.08, 3, 6), 0x6b4a2a, [0, 1.5, -3]).add(new THREE.ConeGeometry(1.9, 0.9, 12), 0xc9a25a, [0, 3.3, -3], [0, 0, 0], [1, 1, 1], 0xe7c47a)
+              .add(BOX, 0x8a6a4a, [0, 0.25, -8], [0, 0, 0], [2.2, 0.5, 1.4]);                    // straw umbrellas and wooden seats
+            sideRow(umb.geo(), 10.2, 12);
+            plantTrees('banyan', 16, { z0: 4, x0: 20 });
+            const b = Builder(), cols = [0xd9a066, 0xc47a5a, 0xe8c48a, 0xb86a4a, 0xd8b48a, 0xc98f6a, 0xe0a87a];
+            for (let i = 0; i < 14; i++) b.add(BOX, 0xb08460, [0, 0.35 + i * 0.7, 6 - i * 1.4], [0, 0, 0], [140, 0.7, 1.6], 0xd4a67c); // the ghat steps
+            for (let x = -70; x < 66;) {                                                            // tall old houses along the top
+              const w = 5 + rnd() * 6, hh = 8 + rnd() * 14, c = cols[Math.floor(rnd() * cols.length)];
+              b.add(BOX, c, [x + w / 2, 9.8 + hh / 2, -18], [0, 0, 0], [w, hh, 10]);
+              for (let f = 0; f < Math.floor(hh / 3.5); f++) b.add(BOX, 0x3a2418, [x + w / 2, 11.6 + f * 3.5, -12.95], [0, 0, 0], [w * 0.45, 1.4, 0.1]);
+              b.add(BOX, 0xf2d8b0, [x + w / 2, 9.8 + hh + 0.2, -18], [0, 0, 0], [w + 0.4, 0.4, 10.4]);
+              x += w + 0.3;
+            }
+            const shikhara = (cx, cz, w, h) => {                                                    // temple towers
+              b.add(BOX, 0xd9a878, [cx, 9.8 + h * 0.15, cz], [0, 0, 0], [w * 1.1, h * 0.3, w * 1.1], 0xe8c08e);
+              for (let i = 0; i < 9; i++) {
+                const ww = w * (1 - Math.pow(i / 9, 1.6) * 0.75), hh = h * 0.6 / 9, y = 9.8 + h * 0.3 + i * hh;
+                b.add(BOX, 0xe0b080, [cx, y + hh / 2, cz], [0, 0, 0], [ww, hh * 0.85, ww], 0xf0cc98).add(BOX, 0xa0643c, [cx, y + hh * 0.92, cz], [0, 0, 0], [ww * 0.94, hh * 0.18, ww * 0.94]);
+              }
+              b.add(ball(w * 0.2, 12), 0xf0cc98, [cx, 9.8 + h * 0.9 + w * 0.05, cz], [0, 0, 0], [1, 0.45, 1]).add(new THREE.ConeGeometry(w * 0.06, w * 0.35, 8), 0xffc83a, [cx, 9.8 + h * 0.9 + w * 0.3, cz]);
+            };
+            shikhara(0, -12, 10, 26); shikhara(-34, -12, 6, 15); shikhara(30, -12, 6, 14);
+            [-24, -8, 8, 24].forEach(x => b.add(BOX, 0x7a5032, [x, 1.1, 7.5], [0, 0, 0], [4, 0.4, 4]).add(cyl(0.08, 0.08, 3, 6), 0x6b4a2a, [x, 2.6, 7.5])
+              .add(new THREE.ConeGeometry(2.2, 1, 12), 0xc9a25a, [x, 4.3, 7.5], [0, 0, 0], [1, 1, 1], 0xe7c47a));  // aarti platforms
+            for (let k = 0; k < 7; k++) {                                                           // wooden boats on the Ganga
+              const x = (k % 2 ? 1 : -1) * (12 + rnd() * 45), z = 16 + rnd() * 32, ry = (rnd() - 0.5) * 0.6;
+              b.add(BOX, 0x5a3a22, [x, 0.35, z], [0, ry, 0], [7, 0.7, 2], 0x7a5232).add(BOX, 0x8a6a4a, [x, 0.75, z], [0, ry, 0], [3, 0.15, 1.6]);
+            }
+            const geo = b.geo();
+            landmark.add(G.mesh(geo, litMat, false)); mirror(geo);
+            pool(220, 46, 0, 31, 0x3a3a5a);                                                        // the river
+            const pts = [];
+            [0, 3, 6, 9, 13].forEach(i => { for (let x = -66; x <= 66; x += 3.3) pts.push([x + (i % 2) * 1.6, 0.82 + i * 0.7, 6.6 - i * 1.4]); });
+            [-24, -8, 8, 24].forEach(x => [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]].forEach(([a, c]) => pts.push([x + a, 1.45, 7.5 + c])));
+            for (let k = 0; k < 60; k++) pts.push([(rnd() - 0.5) * 120, 0.12, 10 + rnd() * 36]);    // diyas floating on the water
+            lamps(pts, 0.24);
+            const pole = new THREE.Mesh(cyl(0.07, 0.07, 4, 6), poleMat); pole.position.set(0, 37.6, -12);
+            const f = new THREE.Mesh(flagGeos[2], flagMats[0]); f.position.set(0, 38.7, -12); f.userData.far = true;
+            landmark.add(pole, f); placePennants.push(f);
+          }
+        },
+        { // 7 ---------------------------------------------------------------- Gateway of India
+          name: 'Gateway of India, Mumbai', back: 52, h: 31, petals: null, end: 22,
+          sky: { top: '#3f7fc0', mid: '#bcd6e6', low: '#e9eef0', hill: ['#8fa8b8'], cloud: '255,255,255', style: 'sea' },
+          fog: [0xc9d8e0, 0.003], light: { sun: 0xfff0d8, sunI: 1.25, sky: 0xdfeeff, gnd: 0x707a80, hemiI: 0.9 },
+          stone: { grout: '#4a4a4e', h: 30, s: 8, l: 58 }, field: { base: '#b9b2a6', style: 'tiles', line: 'rgba(90,80,70,.35)' },
+          build() {
+            const rail = Builder().add(BOX, 0x3a3a3e, [0, 0.95, -6], [0, 0, 0], [0.12, 0.12, 12]).add(BOX, 0x3a3a3e, [0, 0.5, -6], [0, 0, 0], [0.1, 0.1, 12]);
+            for (let k = 0; k < 4; k++) rail.add(BOX, 0x3a3a3e, [0, 0.5, -k * 3], [0, 0, 0], [0.12, 1, 0.12]);
+            rail.add(cyl(0.08, 0.12, 4.6, 6), 0x2b2b30, [0, 2.3, -1]).add(ball(0.36, 10), 0xfff1c4, [0, 4.7, -1]);
+            sideRow(rail.geo(), 10.4, 12);                                                          // sea-front railings and lamps
+            plantTrees('palm', 22, { x0: 15, xr: 30 });
+            const Y1 = 0xc2a070, Y2 = 0xe2c698, DK = 0x5a4632, b = Builder(), y0 = 1.2, top = y0 + 22;
+            b.add(BOX, 0x9a8a78, [0, 0.6, 0], [0, 0, 0], [50, 1.2, 22], 0xb5a590);
+            [4.5, -4.5].forEach(z => archWall(b, { z, w: 22, half: 5, spring: y0 + 11, apex: y0 + 18, top, d: 4, col: Y1, colTop: Y2 })); // the great arch
+            [-1, 1].forEach(s => {
+              b.add(BOX, Y1, [s * 8, top / 2, 0], [0, 0, 0], [6, top, 5], Y2);
+              b.add(BOX, Y1, [s * 16.5, 8, 0], [0, 0, 0], [11, 16, 14], Y2).add(BOX, Y2, [s * 16.5, 16.3, 0], [0, 0, 0], [11.6, 0.6, 14.6]);    // side halls
+              b.add(archGeo(3.6, 8), DK, [s * 16.5, y0, 7.05]);
+              [[s * 8, y0 + 3], [s * 8, y0 + 13]].forEach(([x, y]) => b.add(archGeo(2.2, 4), DK, [x, y, 6.56]));
+              [6.6, -6.6].forEach(z => {                                                            // turrets with little domes
+                b.add(cyl(1.6, 1.8, top + 4, 8), Y1, [s * 11, (top + 4) / 2, z], [0, 0, 0], [1, 1, 1], Y2).add(halfBall(1.8, 10), Y2, [s * 11, top + 4, z], [0, 0, 0], [1, 1.4, 1]);
+                b.add(new THREE.ConeGeometry(0.2, 1.4, 6), Y2, [s * 11, top + 7.1, z]);
+                b.add(cyl(1, 1.1, 18, 8), Y1, [s * 21.5, 9, z], [0, 0, 0], [1, 1, 1], Y2).add(halfBall(1.1, 8), Y2, [s * 21.5, 18, z], [0, 0, 0], [1, 1.4, 1]);
+              });
+            });
+            b.add(BOX, Y2, [0, top + 0.6, 0], [0, 0, 0], [23, 1.2, 14]).add(BOX, DK, [0, y0 + 20, 6.56], [0, 0, 0], [8, 1.6, 0.1]);
+            for (let k = -10; k <= 10; k++) b.add(BOX, Y2, [k, top + 1.7, 6.6], [0, 0, 0], [0.45, 1, 0.45]);
+            b.add(halfBall(6, 16), Y2, [0, top + 1.2, 0], [0, 0, 0], [1, 0.55, 1]);
+            b.add(BOX, 0x8a8478, [0, 0.5, -11.5], [0, 0, 0], [140, 1, 1]);                         // sea wall
+            for (let k = 0; k < 6; k++) {                                                           // boats in the harbour
+              const x = (k % 2 ? 1 : -1) * (14 + rnd() * 50), z = -20 - rnd() * 70, c = [0x2f6db0, 0xd94a3a, 0xf2f2ee][k % 3];
+              b.add(BOX, c, [x, 0.5, z], [0, rnd() * 3, 0], [7, 1, 2.2], 0xf6f4ee).add(BOX, 0xf6f4ee, [x, 1.5, z], [0, 0, 0], [2.4, 1.2, 1.6]);
+            }
+            landmark.add(G.mesh(b.geo(), litMat, false));
+            pool(1400, 1000, 0, -512, 0x2f5f7e);                                                   // the Arabian Sea behind it
+          }
+        },
+        { // 8 ---------------------------------------------------------------- Qutub Minar
+          name: 'Qutub Minar, Delhi', back: 50, h: 72, petals: null, end: 26,
+          sky: { top: '#4f8fd0', mid: '#c4dcea', low: '#efe6d4', hill: ['#a9b49a', '#8d9a80', '#727f68'], cloud: '255,255,255', style: 'trees' },
+          fog: [0xdcdcd0, 0.0032], light: { sun: 0xfff0d8, sunI: 1.3, sky: 0xe6f0ff, gnd: 0x7a6a58, hemiI: 0.88 },
+          stone: { grout: '#6a4a38', h: 18, s: 30, l: 56 }, field: { base: '#6f9a44', h: 80, hr: 30, s: 38, l: 30 },
+          build() {
+            arcade({ plinth: [0x8a6a58, 0xa88470], pillar: [0x9a8a7a, 0xb8a898], trim: 0xc8b8a4, beam: [0xa47258, 0xbc8a6c], cornice: 0x8a5a44, wall: [0x8a6a58, 0xa88470], arch: [0xa47258, 0xbc8a6c], ball: 0xc8b8a4 });
+            plantTrees('ashoka', 20, { near: 14 }); plantTrees('banyan', 18, { flip: 1, z0: 3, x0: 22 });
+            const R1 = 0xa4573a, R2 = 0xc87650, WM = 0xe8dccb, DK = 0x3a2418, b = Builder();
+            b.add(BOX, 0x9a8a72, [0, 0.4, 0], [0, 0, 0], [96, 0.8, 40], 0xb0a088);
+            let y = 0.8;
+            [[7.2, 6, 22, R1, R2], [5.8, 4.9, 16, R1, R2], [4.7, 4.1, 12, R1, R2], [4, 3.6, 8, WM, 0xf6efe4], [3.5, 3.1, 7, WM, R2]].forEach(([r0, r1, h, c, ct], k) => {
+              b.add(cyl(r1 * 0.93, r0 * 0.93, h, 16), c, [0, y + h / 2, 0], [0, 0, 0], [1, 1, 1], ct);
+              const tilt = Math.atan((r0 - r1) / h), rm = (r0 + r1) / 2 * 0.93;
+              for (let i = 0; i < 16; i++) { const a = (i + 0.5) * Math.PI / 8; b.add(cyl(r1 * 0.17, r0 * 0.17, h, 6), c, [Math.cos(a) * rm, y + h / 2, Math.sin(a) * rm], [0, -a, tilt], [1, 1, 1], ct); } // flutes
+              if (k < 3) [0.3, 0.62].forEach(f => b.add(cyl(r0 - (r0 - r1) * f + 0.1, r0 - (r0 - r1) * f + 0.1, 0.6, 16), 0xd8b48a, [0, y + h * f, 0]));  // carved bands
+              y += h;
+              b.add(cyl(r1 + 1.4, r1 + 0.3, 1.2, 20), 0x7a4430, [0, y - 0.3, 0], [0, 0, 0], [1, 1, 1], 0xc88a62).add(cyl(r1 + 1.4, r1 + 1.4, 0.8, 20), 0xd8b48a, [0, y + 0.6, 0]); // balcony
+            });
+            chhatri(b, 0, y + 1, 0, 2.2, 0xd8c2a0, WM, WM, 0xd8b48a);
+            // the ruined mosque screen with its tall arch, a grey colonnade, the iron pillar and Alai Darwaza
+            archWall(b, { x: -30, z: 6, w: 22, half: 5, spring: 9, apex: 16, top: 19, d: 2.4, col: 0x9a6a4a, colTop: 0xb8845c });
+            [-1, 1].forEach(s => b.add(archGeo(3, 6), DK, [-30 + s * 8.4, 2, 7.25]));
+            for (let k = 0; k < 7; k++) b.add(BOX, 0xa87652, [-40 + k * 3.3, 19 + 1, 6], [0, 0, 0], [2.4, 0.5 + rnd() * 3, 2.4]);
+            for (let k = 0; k < 9; k++) [-4, -9].forEach(z => b.add(cyl(0.42, 0.48, 5, 8), 0x9a9288, [-46 + k * 4, 3.3, z]));
+            [-4, -9].forEach(z => b.add(BOX, 0x8a8278, [-30, 6, z], [0, 0, 0], [34, 0.6, 1.2]));
+            b.add(cyl(0.25, 0.3, 7.2, 10), 0x3b3530, [-12, 4.4, 10]).add(ball(0.42, 8), 0x3b3530, [-12, 8.1, 10]);
+            b.add(BOX, R1, [30, 6.3, 4], [0, 0, 0], [12, 11, 12], R2).add(archGeo(6, 9.5), WM, [30, 0.8, 10.04]).add(archGeo(4.6, 8), DK, [30, 0.8, 10.08]);
+            b.add(halfBall(6.5, 16), 0xb8a890, [30, 11.8, 4], [0, 0, 0], [1, 0.75, 1], 0xd8ccb8).add(new THREE.ConeGeometry(0.3, 1.6, 6), 0xb8a890, [30, 17.4, 4]);
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
+        },
+        { // 9 ---------------------------------------------------------------- Victoria Memorial
+          name: 'Victoria Memorial, Kolkata', back: 60, h: 47, front: 52, petals: null, end: 24,
+          sky: { top: '#6a9ccc', mid: '#dcdccf', low: '#f4e8d0', hill: ['#9aa88c', '#7f8f74', '#66765e'], cloud: '255,252,245', style: 'trees' },
+          fog: [0xdedad0, 0.0033], light: { sun: 0xfff2dc, sunI: 1.2, sky: 0xe8f0ff, gnd: 0x6a7058, hemiI: 0.92 },
+          stone: { grout: '#7a7670', h: 40, s: 10, l: 74 }, field: { base: '#5f9440', h: 90, hr: 30, s: 40, l: 30 },
+          build() {
+            const bal = Builder().add(BOX, 0xeeeae2, [0, 0.9, -6], [0, 0, 0], [0.4, 0.25, 12]).add(BOX, 0xdcd6cc, [0, 0.15, -6], [0, 0, 0], [0.5, 0.3, 12]);
+            for (let k = 0; k < 12; k++) bal.add(cyl(0.1, 0.12, 0.6, 6), 0xeeeae2, [0, 0.6, -k - 0.5]);
+            bal.add(cyl(0.08, 0.12, 4.8, 6), 0x2b2b30, [0, 2.4, -1]).add(ball(0.36, 10), 0xfff1c4, [0, 4.9, -1]);
+            sideRow(bal.geo(), 10.6, 12);                                                           // white balustrade and lamps
+            plantTrees('banyan', 22, { z0: 3, x0: 18 }); plantTrees('cypress', 24, { near: 13.5, flip: 1 });
+            const W1 = 0xe6e3dc, W2 = 0xfbfaf6, DK = 0x5a5a60, BR = 0x3a3a32, b = Builder();
+            b.add(BOX, 0xcfcac0, [0, 1, 0], [0, 0, 0], [80, 2, 44], W1);
+            for (let k = 0; k < 4; k++) b.add(BOX, W1, [0, 0.25 + k * 0.5, 25.5 - k], [0, 0, 0], [24, 0.5, 2], W2);
+            b.add(BOX, W1, [0, 9, 0], [0, 0, 0], [64, 14, 32], W2).add(BOX, W2, [0, 16.4, 0], [0, 0, 0], [66, 0.8, 34]);  // main hall
+            for (let i = -6; i <= 6; i++) if (Math.abs(i) > 1) {
+              [5.5, 11].forEach(yw => b.add(BOX, DK, [i * 4.6, yw, 16.05], [0, 0, 0], [1.6, 3, 0.1]));
+              b.add(cyl(0.35, 0.4, 13, 8), W2, [i * 4.6 + 2.3, 8.5, 16.4]);
+            }
+            b.add(BOX, W1, [0, 11, 18], [0, 0, 0], [16, 18, 6], W2).add(archGeo(7, 12), DK, [0, 2, 21.05]);   // front porch
+            [[14, 20.5], [10, 21.5], [5, 22.5]].forEach(([w, y]) => b.add(BOX, W2, [0, y, 18], [0, 0, 0], [w, 1, 6]));
+            [[-28, -12], [28, -12], [-28, 12], [28, 12]].forEach(([x, z]) => {                        // corner towers
+              b.add(BOX, W1, [x, 12, z], [0, 0, 0], [9, 20, 9], W2).add(cyl(3.6, 3.8, 2, 16), W2, [x, 23, z]);
+              b.add(lathe([[3.6, 0], [3.7, 1.5], [3.2, 3.2], [2, 4.6], [0.6, 5.6], [0, 6]], 16), W1, [x, 24, z], [0, 0, 0], [1, 1, 1], W2).add(cyl(0.3, 0.5, 2, 8), W2, [x, 31, z]);
+            });
+            b.add(cyl(12, 12, 3, 32), W2, [0, 18.3, 0]).add(cyl(10, 10, 6, 32), W1, [0, 22.8, 0], [0, 0, 0], [1, 1, 1], W2);  // drum
+            for (let k = 0; k < 16; k++) b.add(cyl(0.35, 0.35, 5.6, 6), W2, [Math.cos(k * Math.PI / 8) * 10.4, 22.8, Math.sin(k * Math.PI / 8) * 10.4]);
+            b.add(lathe([[10.4, 0], [10.3, 2.5], [9.6, 5], [8.2, 7.4], [6.2, 9.5], [3.8, 11.2], [1.6, 12.3], [0, 12.6]], 32), W1, [0, 25.8, 0], [0, 0, 0], [1, 1, 1], W2); // the great dome
+            b.add(cyl(1.6, 1.8, 3, 12), W2, [0, 39.6, 0]).add(halfBall(1.8, 10), W1, [0, 41.1, 0]);
+            b.add(cyl(0.5, 0.3, 0.6, 8), BR, [0, 43.3, 0]).add(new THREE.ConeGeometry(0.55, 2.4, 8), BR, [0, 44.6, 0]).add(ball(0.32, 8), BR, [0, 46, 0]); // Angel of Victory
+            [-1, 1].forEach(s => b.add(BOX, BR, [s * 0.9, 45.2, 0], [0, 0, s * 0.6], [1.6, 0.3, 0.12]));
+            const geo = b.geo();
+            landmark.add(G.mesh(geo, litMat, false)); mirror(geo);
+            pool(56, 24, 0, 40, 0x3a5e78);                                                         // reflecting pool in front
+          }
+        },
+        { // 10 --------------------------------------------------------------- Charminar
+          name: 'Charminar, Hyderabad', back: 52, h: 50, petals: null, end: 26,
+          sky: { top: '#3d6aa8', mid: '#e6b07a', low: '#ffcf8e', hill: ['#b98a6a', '#9a7058', '#7c5a4a'], cloud: '255,222,190', style: 'city', sun: [60, 40, 0.9] },
+          fog: [0xe0b48c, 0.0034], light: { sun: 0xffc08a, sunI: 1.2, sky: 0xffe0c0, gnd: 0x7a5a44, hemiI: 0.88 },
+          stone: { grout: '#5a4a3a', h: 34, s: 18, l: 56 }, field: { base: '#a8987e', h: 34, hr: 12, s: 16, l: 52, style: 'sand' },
+          build() {
+            const stall = (c1, c2) => {                                                             // bangle stalls of the bazaar
+              const s = Builder().add(BOX, 0x7a5a3a, [0, 1.2, -3], [0, 0, 0], [2.4, 2.4, 5]).add(BOX, 0xd8c8a8, [0, 1.5, -3], [0, 0, 0], [2.8, 0.3, 4.6]);
+              [-1, 1].forEach(k => s.add(BOX, c1, [k * 0.75, 2.85, -3], [0, 0, -k * 0.4], [1.8, 0.1, 5.4], c2));
+              [0xe23b6a, 0x2fa84f, 0xf2c02e, 0x3a7fe0].forEach((c, k) => s.add(BOX, c, [0, 1.75, -1.2 - k * 1.2], [0, 0, 0], [2.2, 0.3, 0.8]));
+              return s.geo();
+            };
+            sideRow(stall(0xd9342b, 0xf0604a), 10.2, 12); sideRow(stall(0x2f7fd0, 0x55a0f0), 10.2, 12, 27, -4);
+            plantTrees('ashoka', 10, { x0: 24 });
+            const C1 = 0xc9b089, C2 = 0xe6d3ae, DK = 0x4a3a2a, b = Builder(), T = 20;
+            b.add(BOX, 0xa89878, [0, 0.5, 0], [0, 0, 0], [30, 1, 30], 0xbcae90);
+            [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(ry => {
+              const cs = Math.cos(ry), sn = Math.sin(ry), at = (lx, y, lz) => [lx * cs + lz * sn, y, -lx * sn + lz * cs];
+              archWall(b, { x: sn * 10.5, z: cs * 10.5, ry, w: 24, half: 6, spring: 10, apex: 17, top: T, d: 3, col: C1, colTop: C2 }); // a great arch on every side
+              [-9, 9].forEach(lx => [3, 11].forEach(y => b.add(archGeo(2.2, 4.4), DK, at(lx, y, 12.05), [0, ry, 0])));
+              for (let k = -4; k <= 4; k++) b.add(archGeo(1.6, 2.8), DK, at(k * 2.4, T + 0.6, 12.05), [0, ry, 0]);            // the gallery
+              for (let k = -3; k <= 3; k++) b.add(archGeo(1.6, 2.4), DK, at(k * 2.4, T + 5, 10.05), [0, ry, 0]);
+              b.add(cyl(1.2, 1.2, 0.2, 16), 0xf6f2e8, at(0, 18.6, 12.1), [Math.PI / 2, ry, 0, 'YXZ']);                                   // clock
+            });
+            b.add(BOX, C1, [0, T + 2, 0], [0, 0, 0], [24, 4, 24], C2).add(BOX, C2, [0, T + 4.3, 0], [0, 0, 0], [26, 0.6, 26]);
+            b.add(BOX, C1, [0, T + 6.4, 0], [0, 0, 0], [20, 3.6, 20], C2).add(BOX, C2, [0, T + 8.4, 0], [0, 0, 0], [21, 0.5, 21]);
+            [[-12, -12], [12, -12], [-12, 12], [12, 12]].forEach(([x, z]) => {                      // the four minarets
+              b.add(cyl(2.3, 2.5, T + 9, 8), C1, [x, (T + 9) / 2, z], [0, 0, 0], [1, 1, 1], C2);
+              [10, T, T + 9, T + 18].forEach(y => b.add(cyl(3.2, 2.6, 1, 12), C2, [x, y, z]));
+              b.add(cyl(1.9, 2.1, 9, 8), C1, [x, T + 13.5, z], [0, 0, 0], [1, 1, 1], C2).add(cyl(1.6, 1.8, 6, 8), C1, [x, T + 21, z], [0, 0, 0], [1, 1, 1], C2);
+              b.add(lathe([[1.7, 0], [2.3, 1.2], [2.2, 2.4], [1.4, 3.6], [0.4, 4.6], [0, 5]], 12), C2, [x, T + 24, z]).add(new THREE.ConeGeometry(0.15, 1.6, 6), 0xd8b45a, [x, T + 29.6, z]);
+            });
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
+        },
+        { // 11 --------------------------------------------------------------- Mysore Palace at night
+          name: 'Mysore Palace by night', back: 56, h: 48, petals: null, end: 24,
+          sky: { top: '#060a22', mid: '#16204a', low: '#33305e', hill: ['#262a4a', '#1c2040', '#141834'], cloud: '120,130,190', style: 'trees', sun: [-90, 120, 0.3], glow: 0xb8c8ff, stars: 1 },
+          fog: [0x1c2244, 0.003], light: { sun: 0xa8b8ff, sunI: 0.7, sky: 0x7080c0, gnd: 0x3a3028, hemiI: 0.8 },
+          stone: { grout: '#3a3430', h: 30, s: 14, l: 48 }, field: { base: '#2f4a26', h: 95, hr: 25, s: 30, l: 18 },
+          build() {
+            sideRow(Builder().add(BOX, 0x2a4a22, [0, 0.5, -6], [0, 0, 0], [1.2, 1, 11.4], 0x3f6a30).add(cyl(0.07, 0.1, 5.2, 6), 0x2b2b30, [0.9, 2.6, -1]).geo(), 10.6, 12);
+            sideRow(Builder().add(ball(0.42, 8), 0xffe08a, [0.9, 5.3, -1]).add(ball(0.2, 6), 0xffe08a, [0.9, 1.1, -4]).add(ball(0.2, 6), 0xffe08a, [0.9, 1.1, -8]).geo(), 10.6, 12, 27, 2, glowRowMat); // lamps and bulbs on the hedges
+            plantTrees('cypress', 22, { near: 14 }); plantTrees('banyan', 16, { flip: 1, z0: 3, x0: 22 });
+            const S1 = 0x9a928c, S2 = 0xc4bab0, DK = 0x5a3a24, GD = 0xd8a040, GT = 0xf0c860, PK = 0xc87a70, b = Builder(), pts = [];
+            const line = (x0, y0, z0, x1, y1, z1, st = 1.1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / st)); for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, z0 + (z1 - z0) * i / n]); };
+            const frame = (x, w, y0, y1, z) => { line(x - w / 2, y1, z, x + w / 2, y1, z); line(x - w / 2, y0, z, x - w / 2, y1, z); line(x + w / 2, y0, z, x + w / 2, y1, z); };
+            const arch = (cx, y, z, w, h) => {                                                       // a glowing arch with bulbs round it
+              b.add(archGeo(w, h), DK, [cx, y, z]);
+              const r = w / 2, sh = h - w * 0.62;
+              [-1, 1].forEach(s => { line(cx + s * r, y, z + 0.05, cx + s * r, y + sh, z + 0.05); for (let i = 1; i <= 6; i++) { const t = i / 6, u = 1 - t; pts.push([cx + s * (u * u * r + 2 * u * t * r), y + u * u * sh + 2 * u * t * (sh + w * 0.45) + t * t * h, z + 0.05]); } });
+            };
+            const dome = (x, y, z, prof, s, col, top) => {
+              b.add(lathe(prof, 20), col, [x, y, z], [0, 0, 0], [s, s, s], top);
+              for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; prof.forEach(([r, h]) => pts.push([x + Math.cos(a) * r * s * 1.03, y + h * s, z + Math.sin(a) * r * s * 1.03])); }
+            };
+            const onion = [[5.2, 0], [6.2, 1.6], [6.4, 3.6], [5.6, 5.8], [4, 7.8], [2.2, 9.4], [0.8, 10.6], [0, 11.2]];
+            b.add(BOX, S1, [0, 1, 0], [0, 0, 0], [84, 2, 30], S2).add(BOX, S1, [0, 9, 0], [0, 0, 0], [76, 14, 20], S2).add(BOX, S2, [0, 16.4, 0], [0, 0, 0], [78, 0.8, 22]);
+            [-1, 1].forEach(s => b.add(BOX, S1, [s * 41, 6, 0], [0, 0, 0], [8, 8, 18], S2));
+            for (let x = -33.8; x <= 34; x += 5.2) if (Math.abs(x) > 11) { arch(x, 2, 10.05, 3.4, 6.5); arch(x, 9.3, 10.05, 2.6, 5); }
+            b.add(BOX, S1, [0, 12, 12], [0, 0, 0], [20, 20, 6], S2); arch(0, 2, 15.05, 9, 14);    // the porch
+            [-6.5, 6.5].forEach(x => arch(x, 16, 15.05, 2.4, 4.4));
+            b.add(BOX, S1, [0, 27, 6], [0, 0, 0], [12, 10, 12], S2); arch(0, 24, 12.05, 4, 6.5);   // the central tower
+            [[-5, 1], [5, 1], [-5, 11], [5, 11]].forEach(([x, z]) => chhatri(b, x, 32, z, 1.4, S2, S2, PK, GT));
+            b.add(cyl(5, 5.2, 3, 16), S2, [0, 33.5, 6]); dome(0, 35, 6, onion, 1, GD, GT);
+            b.add(new THREE.ConeGeometry(0.3, 2.4, 6), GT, [0, 47.3, 6]);
+            [-1, 1].forEach(s => {                                                                 // the side towers
+              b.add(BOX, S1, [s * 30, 21, 4], [0, 0, 0], [9, 10, 9], S2); arch(s * 30, 18, 8.55, 3, 5.5);
+              b.add(cyl(3.6, 3.7, 1.6, 14), S2, [s * 30, 26.8, 4]); dome(s * 30, 27.6, 4, onion, 0.62, PK, 0xe8a090);
+              b.add(new THREE.ConeGeometry(0.2, 1.6, 6), GT, [s * 30, 35.3, 4]);
+              frame(s * 30, 9, 16.8, 26, 8.6);
+              [14, 21].forEach(x => chhatri(b, s * x, 16.8, 6, 1.8, S2, S2, PK, GT));
+            });
+            line(-38, 16.9, 10.2, 38, 16.9, 10.2); line(-42, 2.05, 15.1, 42, 2.05, 15.1); frame(0, 20, 2, 22.1, 15.2); frame(0, 12, 22, 32.1, 12.2);
+            [-1, 1].forEach(s => { line(s * 38, 2, 10.2, s * 38, 16.9, 10.2); frame(s * 41, 8, 2, 10.1, 9.1); });
+            landmark.add(G.mesh(b.geo(), nightMat, false));
+            lamps(pts, 0.38, bulbMat, bulbGeo);
+          }
+        },
+        { // 12 --------------------------------------------------------------- Meenakshi Temple
+          name: 'Meenakshi Temple, Madurai', back: 52, h: 56, petals: 0xff9d2e, end: 24,
+          sky: { top: '#3f86d0', mid: '#bcd8ea', low: '#f2e4c8', hill: ['#a8a090', '#8e887a', '#767064'], cloud: '255,255,255', style: 'city' },
+          fog: [0xe0dcd0, 0.0032], light: { sun: 0xfff0d8, sunI: 1.3, sky: 0xe8f0ff, gnd: 0x7a6a58, hemiI: 0.9 },
+          stone: { grout: '#5a554e', h: 35, s: 10, l: 60 }, field: { base: '#c8b090', h: 30, hr: 12, s: 30, l: 56, style: 'sand' },
+          build() {
+            arcade({ plinth: [0x8a8478, 0xa49e92], pillar: [0x9a948a, 0xb6b0a4], trim: 0xd8b45a, beam: [0x9a948a, 0xb6b0a4], cornice: 0xc84a3a, wall: [0x8a8478, 0xa49e92], arch: [0xa8a296, 0xc0baae], ball: 0xf2c22e });
+            plantTrees('palm', 22, { x0: 17, z0: 4 });
+            const b = Builder(), cols = [0xe23b3b, 0x2f8fd8, 0x3cb35a, 0xf2c22e, 0xe86ac0, 0xf28a2e, 0x8a5ae0, 0x35c4c4];
+            const gopuram = (cx, cz, w, d, h, tiers) => {                                         // a gateway tower covered in painted figures
+              b.add(BOX, 0x9a8a78, [cx, h * 0.12, cz], [0, 0, 0], [w, h * 0.24, d], 0xb8a890).add(BOX, 0x3a2a20, [cx, h * 0.09, cz + d / 2 + 0.05], [0, 0, 0], [w * 0.22, h * 0.18, 0.1]);
+              let y = h * 0.24; const th = h * 0.64 / tiers;
+              for (let i = 0; i < tiers; i++) {
+                const t = i / tiers, ww = w * (1 - t * 0.58), dd = d * (1 - t * 0.45);
+                b.add(BOX, 0xe2d6bc, [cx, y + th * 0.4, cz], [0, 0, 0], [ww, th * 0.8, dd], 0xf0e6d2);
+                b.add(BOX, cols[i % cols.length], [cx, y + th * 0.88, cz], [0, 0, 0], [ww * 1.05, th * 0.24, dd * 1.05]);
+                const n = Math.max(3, Math.floor(ww / 1.3));
+                for (let k = 0; k < n; k++) b.add(BOX, cols[Math.floor(rnd() * cols.length)], [cx - ww / 2 + (k + 0.5) * ww / n, y + th * 0.42, cz + dd / 2 + 0.2], [0, 0, 0], [ww / n * 0.62, th * 0.56, 0.4]);
+                y += th;
+              }
+              const tw = w * 0.42, r = d * 0.22;
+              b.add(cyl(r, r, tw, 12), 0xd84a3a, [cx, y + r * 0.5, cz], [0, 0, Math.PI / 2], [1, 1, 1], 0xf06a4a);         // barrel-vault roof
+              for (let k = 0; k < 7; k++) b.add(new THREE.ConeGeometry(r * 0.22, r * 1.1, 8), 0xf2c22e, [cx - tw / 2 + (k + 0.5) * tw / 7, y + r * 1.9, cz]); // golden kalashas
+            };
+            b.add(BOX, 0x9a8a78, [0, 4, -2], [0, 0, 0], [110, 8, 2.4], 0xb8a890);                   // the outer wall
+            gopuram(0, 0, 22, 14, 50, 11); gopuram(-32, -18, 14, 9, 34, 9); gopuram(32, -18, 14, 9, 34, 9);
+            b.add(BOX, 0xc89a3a, [16, 6, -12], [0, 0, 0], [6, 12, 6], 0xf0c050).add(halfBall(3, 12), 0xf0c050, [16, 12, -12], [0, 0, 0], [1, 1.2, 1]);   // golden shrine tower
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
+        },
+        { // 13 --------------------------------------------------------------- Konark Sun Temple
+          name: 'Sun Temple, Konark', back: 52, h: 44, petals: null, end: 24,
+          sky: { top: '#4a88cc', mid: '#d4e0e4', low: '#f0e8d8', hill: ['#7f9a78', '#6a8466', '#566e54'], cloud: '255,255,255', style: 'trees' },
+          fog: [0xdfe2da, 0.0032], light: { sun: 0xfff0d6, sunI: 1.3, sky: 0xe6f0ff, gnd: 0x7a6a58, hemiI: 0.88 },
+          stone: { grout: '#4a3a2e', h: 22, s: 22, l: 46 }, field: { base: '#d4c098', h: 40, hr: 10, s: 34, l: 62, style: 'sand' },
+          build() {
+            plantTrees('palm', 24, { x0: 16 }); plantTrees('cypress', 24, { near: 14, flip: 1 });
+            const K1 = 0x7e6550, K2 = 0xa08470, KD = 0x5e4a3a, b = Builder();
+            b.add(BOX, K1, [0, 3, 0], [0, 0, 0], [52, 6, 24], K2);                                 // the chariot's platform
+            [1.2, 5.2].forEach(y => b.add(BOX, KD, [0, y, 12.1], [0, 0, 0], [52, 0.5, 0.2]));
+            for (let k = 0; k < 6; k++) {                                                           // the great stone wheels
+              const x = -21 + k * 8.4, y = 3.2, z = 12.3, r = 2.9;
+              b.add(new THREE.TorusGeometry(r, 0.34, 6, 24), K1, [x, y, z], [0, 0, 0], [1, 1, 1], K2).add(new THREE.TorusGeometry(r * 0.3, 0.2, 6, 14), K1, [x, y, z]);
+              b.add(cyl(0.5, 0.5, 0.6, 12), K2, [x, y, z + 0.1], [Math.PI / 2, 0, 0]);
+              for (let s = 0; s < 4; s++) b.add(BOX, K1, [x, y, z], [0, 0, s * Math.PI / 4], [0.28, r * 2, 0.3]);
+            }
+            b.add(BOX, K1, [0, 12, 0], [0, 0, 0], [24, 12, 22], K2).add(BOX, 0x2e241c, [0, 9.5, 11.05], [0, 0, 0], [4, 7, 0.1]);  // the hall
+            [-7, 7].forEach(x => b.add(archGeo(2.4, 4), KD, [x, 8, 11.05]));
+            let y = 18;
+            for (let t = 0; t < 3; t++) {                                                           // the stepped pyramid roof
+              for (let s = 0; s < 5; s++) { const w = 27 - t * 6.5 - s * 1.1; b.add(BOX, K1, [0, y + 0.45, 0], [0, 0, 0], [w, 0.9, w * 0.9], K2); y += 1; }
+              const w = 21 - t * 6.5; b.add(BOX, KD, [0, y + 0.9, 0], [0, 0, 0], [w, 1.8, w * 0.9]); y += 1.8;
+            }
+            b.add(ball(3.2, 16), K2, [0, y + 1.2, 0], [0, 0, 0], [1, 0.42, 1]).add(ball(1, 10), K2, [0, y + 3, 0]).add(new THREE.ConeGeometry(0.35, 1.6, 8), K2, [0, y + 4.4, 0]);
+            const horse = (x, z) => {                                                               // the seven horses (three shown)
+              b.add(ball(1, 10), K1, [x, 3.6, z], [0, 0, 0], [2.2, 1.1, 0.9], K2);
+              [[-1.5, -0.5], [-1.5, 0.5], [1.4, -0.5], [1.4, 0.5]].forEach(([a, c]) => b.add(BOX, K1, [x + a, 1.4, z + c], [0, 0, 0], [0.4, 2.8, 0.4]));
+              b.add(BOX, K1, [x - 2.3, 4.8, z], [0, 0, 0.7], [0.8, 2.6, 0.7], K2).add(BOX, K1, [x - 3.2, 5.6, z], [0, 0, 0.5], [1.6, 0.7, 0.6]);
+            };
+            horse(-30, 8); horse(-32, 3); horse(-30, -2);
+            b.add(BOX, K1, [14, 5, -20], [0, 0, 0], [16, 10, 16], K2);                             // what is left of the main tower
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
+        },
+        { // 14 --------------------------------------------------------------- Hampi
+          name: 'Stone ruins of Hampi', back: 50, h: 24, petals: null, end: 24,
+          sky: { top: '#5a8fc8', mid: '#e8c8a0', low: '#f8dcb0', hill: ['#b98060', '#9a6a4e', '#7c563e'], cloud: '255,240,220', style: 'hills' },
+          fog: [0xe8c8a4, 0.0034], light: { sun: 0xffd8a8, sunI: 1.3, sky: 0xffe8d0, gnd: 0x7a5a44, hemiI: 0.88 },
+          stone: { grout: '#5a4636', h: 28, s: 24, l: 54 }, field: { base: '#b8a060', h: 44, hr: 16, s: 40, l: 46, style: 'sand' },
+          build() {
+            const pil = Builder().add(BOX, 0xa89078, [0, 2.5, -2], [0, 0, 0], [0.8, 5, 0.8], 0xc0a88e).add(BOX, 0xa89078, [0, 5.2, -2], [0, 0, 0], [1.3, 0.4, 1.3])
+              .add(BOX, 0xa89078, [0, 1.6, -8], [0, 0, 0], [0.8, 3.2, 0.8], 0xc0a88e);
+            sideRow(pil.geo(), 10.4, 12);                                                           // rows of old stone pillars
+            plantTrees('palm', 20, { x0: 18 }); plantTrees('banyan', 10, { flip: 1, x0: 24 });
+            const G1 = 0x9a8470, G2 = 0xbca88e, b = Builder(), c = Builder();
+            // the stone chariot
+            c.add(BOX, G1, [0, 0.6, 0], [0, 0, 0], [9, 1.2, 12], G2).add(BOX, G1, [0, 2.8, 0], [0, 0, 0], [6, 3.2, 8], G2);
+            [2.2, 3.4].forEach(y => c.add(BOX, 0x8a7460, [0, y, 0], [0, 0, 0], [6.4, 0.3, 8.4]));
+            [-1, 1].forEach(s => [-2.4, 2.4].forEach(z => c.add(cyl(2, 2, 0.7, 20), G1, [s * 3.4, 2.2, z], [0, 0, Math.PI / 2]).add(cyl(0.5, 0.5, 0.9, 10), 0x7a6450, [s * 3.5, 2.2, z], [0, 0, Math.PI / 2])));
+            for (let i = 0; i < 3; i++) c.add(BOX, G2, [0, 4.9 + i * 1.1, 0], [0, 0, 0], [5 - i * 1.2, 1, 6.6 - i * 1.6]);
+            c.add(halfBall(1.4, 10), G2, [0, 8.1, 0]);
+            [-1.6, 1.6].forEach(x => {                                                              // two stone elephants
+              c.add(ball(1, 10), G1, [x, 2.2, 7.4], [0, 0, 0], [1.1, 1, 1.6], G2).add(ball(0.75, 10), G1, [x, 2.6, 9.1]);
+              [[-0.6, 6.6], [0.6, 6.6], [-0.6, 8.2], [0.6, 8.2]].forEach(([a, z]) => c.add(cyl(0.35, 0.35, 1.6, 8), G1, [x + a, 0.8, z]));
+              c.add(new THREE.ConeGeometry(0.25, 1.8, 8), G1, [x, 1.7, 9.6], [Math.PI, 0, 0]);
+            });
+            const ch = G.mesh(c.geo(), litMat, false); ch.scale.setScalar(1.6); ch.rotation.y = 0.55; ch.position.set(-4, 0, 6); landmark.add(ch);
+            // the Vittala hall behind: rows of pillars, half its roof fallen
+            b.add(BOX, G1, [0, 0.75, -20], [0, 0, 0], [44, 1.5, 16], G2);
+            for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) b.add(BOX, G1, [-20 + i * 5, 4.5, -14 - j * 6], [0, 0, 0], [1.1, 6, 1.1], G2).add(BOX, G2, [-20 + i * 5, 7.7, -14 - j * 6], [0, 0, 0], [1.8, 0.5, 1.8]);
+            b.add(BOX, G1, [-8, 8.3, -20], [0, 0, 0], [26, 0.8, 16], G2);
+            for (let k = 0; k < 5; k++) b.add(BOX, G1, [8 + rnd() * 12, 0.6 + rnd() * 0.4, -10 - rnd() * 4], [rnd(), rnd(), rnd() * 0.4], [2 + rnd() * 2, 0.8, 1.2]);
+            b.add(BOX, G1, [30, 4, -12], [0, 0, 0], [12, 8, 8], G2);                                // a broken gateway tower
+            for (let i = 0; i < 4; i++) b.add(BOX, 0xa46a4a, [30, 8.6 + i * 1.4, -12], [0, 0, 0], [11 - i * 1.6, 1.2, 7 - i * 0.8], 0xbc8060);
+            const rockCols = [0xb0704a, 0xc8875a, 0x9a6040, 0xb88a64];                              // piles of round boulders
+            for (let k = 0; k < 46; k++) {
+              const side = k % 2 ? 1 : -1, far = k > 30, r = far ? 4 + rnd() * 4.5 : 2 + rnd() * 3.5;
+              const x = far ? (rnd() - 0.5) * 140 : side * (24 + rnd() * 40), z = far ? -42 - rnd() * 30 : -4 - rnd() * 36;
+              b.add(new THREE.IcosahedronGeometry(1, 1), rockCols[k % 4], [x, r * (far ? 0.7 + rnd() * 0.6 : 0.7), z], [rnd() * 3, rnd() * 3, 0], [r * 1.2, r * 0.85, r], 0xd8a07a);
+            }
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
+        },
+        { // 15 --------------------------------------------------------------- Jaisalmer fort
+          name: 'Jaisalmer Fort, Thar Desert', back: 56, h: 40, petals: null, end: 26,
+          sky: { top: '#4f8ed6', mid: '#cfe0ee', low: '#f4e0b8', hill: ['#e0b878', '#d0a466', '#bf9256'], cloud: '255,250,240', style: 'dunes' },
+          fog: [0xf0dcb4, 0.0032], light: { sun: 0xffe2b0, sunI: 1.35, sky: 0xfff0dc, gnd: 0x8a6a40, hemiI: 0.85 },
+          stone: { grout: '#8a6434', h: 36, s: 46, l: 58 }, field: { base: '#d8b070', h: 36, hr: 10, s: 50, l: 58, style: 'sand' },
+          build() {
+            const camel = Builder().add(ball(1, 10), 0xb08050, [0, 2.3, -6], [0, 0, 0], [0.8, 0.8, 1.5], 0xc89a66).add(ball(0.6, 8), 0xc89a66, [0, 3, -6])
+              .add(BOX, 0xc0302a, [0, 2.9, -6.6], [0, 0, 0], [1.5, 0.12, 1.2]);
+            [[-0.4, -7], [0.4, -7], [-0.4, -5], [0.4, -5]].forEach(([x, z]) => camel.add(cyl(0.12, 0.1, 2, 6), 0xa87848, [x, 1, z]));
+            camel.add(cyl(0.18, 0.24, 1.8, 6), 0xb08050, [0, 3, -4.2], [0.7, 0, 0]).add(BOX, 0xb08050, [0, 3.7, -3.6], [0, 0, 0], [0.4, 0.45, 0.9]);
+            sideRow(camel.geo(), 11, 24, 14, -4);                                                   // camels resting by the range
+            plantTrees('palm', 8, { x0: 22, dz: 40 });
+            const J1 = 0xc8954e, J2 = 0xe8bb72, DK = 0x4a2a14, b = Builder();
+            b.add(lathe([[70, 0], [62, 4], [52, 9], [44, 12], [40, 13], [0, 13]], 24), 0xb08850, [0, 0, -20], [0, 0, 0], [1, 1, 0.55], 0xc89a5c);  // Trikuta hill
+            let last = null;
+            for (let k = -5; k <= 5; k++) {                                                         // walls and round bastions
+              const a = k * 0.22, x = Math.sin(a) * 40, z = -20 + Math.cos(a) * 22;
+              b.add(cyl(3.6, 4.2, 11, 12), J1, [x, 18, z], [0, 0, 0], [1, 1, 1], J2);
+              for (let c = 0; c < 8; c++) b.add(BOX, J2, [x + Math.cos(c * 0.785) * 3.4, 24, z + Math.sin(c * 0.785) * 3.4], [0, -c * 0.785, 0], [0.9, 1, 0.6]);
+              if (last) { const dx = x - last[0], dz = z - last[1]; b.add(BOX, J1, [(x + last[0]) / 2, 16.5, (z + last[1]) / 2], [0, Math.atan2(-dz, dx), 0], [Math.hypot(dx, dz), 8, 2.2], J2); }
+              last = [x, z];
+            }
+            for (let i = 0; i < 15; i++) {                                                          // havelis and palaces inside
+              const x = -34 + i * 4.9 + rnd(), z = -24 - rnd() * 8, hh = 6 + rnd() * 10, w = 4 + rnd() * 2;
+              b.add(BOX, J1, [x, 13 + hh / 2, z], [0, 0, 0], [w, hh, 5], J2);
+              for (let f = 1; f < hh / 3; f++) b.add(BOX, DK, [x, 13 + f * 3, z + 2.55], [0, 0, 0], [w * 0.5, 1.2, 0.1]);
+            }
+            b.add(BOX, J1, [0, 24, -22], [0, 0, 0], [16, 22, 10], J2);                             // the tall royal palace
+            for (let f = 0; f < 6; f++) for (let k = -2; k <= 2; k++) b.add(BOX, DK, [k * 3, 16 + f * 3.2, -16.95], [0, 0, 0], [1.4, 1.8, 0.1]);
+            [-6, 0, 6].forEach(x => chhatri(b, x, 35, -20, 1.8, J2, J2, J2, J2));
+            [-22, 20].forEach(x => chhatri(b, x, 24.5, -18, 2.2, J2, J2, J2, J2));
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
+        },
+        { // 16 --------------------------------------------------------------- Kerala backwaters
+          name: 'Kerala backwaters', back: 50, h: 14, front: 46, petals: null, end: 6,
+          sky: { top: '#5a9ad0', mid: '#d8e6e0', low: '#eef0e0', hill: ['#5f8a4a', '#4a7038', '#385a2a'], cloud: '255,255,255', style: 'trees' },
+          fog: [0xd8e4d8, 0.0034], light: { sun: 0xfff0d0, sunI: 1.25, sky: 0xe0f0ff, gnd: 0x4a6a3a, hemiI: 0.9 },
+          stone: { grout: '#5a4a3a', h: 26, s: 26, l: 50 }, field: { base: '#4f8a30', h: 90, hr: 30, s: 45, l: 28 },
+          build() {
+            plantTrees('palm', 30, { near: 13.5 }); plantTrees('palm', 20, { flip: 1, x0: 18, z0: 3 });
+            const b = Builder();
+            const boat = (x, z, L, s) => {                                                           // a houseboat with a thatched roof
+              b.add(BOX, 0x4a2e1a, [x, 0.7 * s, z], [0, 0, 0], [L * s, 1.4 * s, 4 * s], 0x6a4426);
+              [-1, 1].forEach(e => { for (let k = 0; k < 4; k++) b.add(BOX, 0x4a2e1a, [x + e * (L / 2 + k * 0.7) * s, (1 + k * 0.45) * s, z], [0, 0, 0], [1 * s, 0.6 * s, (3.4 - k * 0.7) * s], 0x6a4426); });
+              b.add(BOX, 0xb08a58, [x, 2.4 * s, z], [0, 0, 0], [(L - 4) * s, 2 * s, 3.6 * s], 0xc8a46e);
+              const n = Math.floor((L - 5) / 2);
+              for (let k = 0; k < n; k++) b.add(BOX, 0x2a1a10, [x + (-(L - 5) / 2 + (k + 0.5) * (L - 5) / n) * s, 2.5 * s, z + 1.82 * s], [0, 0, 0], [1 * s, 0.8 * s, 0.05]);
+              b.add(new THREE.CylinderGeometry(2.3 * s, 2.3 * s, (L - 2) * s, 12, 1, false, 0, Math.PI), 0xc89a58, [x, 3.3 * s, z], [0, 0, Math.PI / 2], [0.7, 1, 1]);
+            };
+            boat(0, 14, 22, 1); boat(-40, -8, 16, 0.8);
+            b.add(BOX, 0x3a2414, [26, 0.3, 28], [0, 0.3, 0], [6, 0.5, 1]);                          // a canoe
+            [[-60, 3], [-24, 2], [10, 3], [54, 2]].forEach(([x, w]) => {                             // houses on the far bank
+              b.add(BOX, 0xeee6d6, [x, 2, -46], [0, 0, 0], [6 + w, 4, 6]);
+              [-1, 1].forEach(s => b.add(BOX, 0xb0503a, [x, 4.6, -46 + s * 1.6], [s * 0.6, 0, 0], [7 + w, 0.3, 3.8]));
+            });
+            b.add(BOX, 0xf4f0e8, [34, 4.5, -48], [0, 0, 0], [8, 9, 10]).add(BOX, 0xf4f0e8, [34, 7.5, -42.5], [0, 0, 0], [3, 15, 3]);   // a white church
+            b.add(new THREE.ConeGeometry(2.2, 3, 4), 0xb0503a, [34, 16.5, -42.5], [0, Math.PI / 4, 0]).add(BOX, 0xd8b45a, [34, 19, -42.5], [0, 0, 0], [0.2, 1.6, 0.2]).add(BOX, 0xd8b45a, [34, 19.3, -42.5], [0, 0, 0], [0.9, 0.2, 0.2]);
+            const geo = b.geo();
+            landmark.add(G.mesh(geo, litMat, false)); mirror(geo);
+            pool(320, 84, 0, 4, 0x2f7a8a, 0.1);                                                     // the backwater
+            const pm = new THREE.InstancedMesh(treeGeo('palm'), leafMat, 30);                        // coconut palms leaning over the far bank
+            for (let i = 0; i < 30; i++) { const s = 1.1 + rnd() * 0.5; pm.setMatrixAt(i, tmpM.compose(tmpV.set((rnd() - 0.5) * 190, 0, -40 - rnd() * 16), tmpQ.setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.4, rnd() * 6.3, (rnd() - 0.5) * 0.4)), tmpS.set(s, s, s))); }
+            pm.frustumCulled = false; landmark.add(pm);
+          }
+        },
+        { // 17 --------------------------------------------------------------- Goa beach at sunset
+          name: 'Goa beach at sunset', back: 46, h: 31, front: 30, petals: null, end: 20,
+          sky: { top: '#3a3a78', mid: '#e0707a', low: '#ffb070', hill: ['#7a5a7a'], cloud: '255,170,150', style: 'sea', sun: [34, 12, 1] },
+          fog: [0xe89a88, 0.0032], light: { sun: 0xffa070, sunI: 1.15, sky: 0xffc8b0, gnd: 0x6a4a48, hemiI: 0.85 },
+          stone: { grout: '#7a6450', h: 34, s: 40, l: 70 }, field: { base: '#e2c48e', h: 38, hr: 10, s: 55, l: 66, style: 'sand' },
+          build() {
+            plantTrees('palm', 24, { x0: 14, xr: 24 });
+            const shack = Builder().add(BOX, 0x8a6a44, [0, 1.3, -4], [0, 0, 0], [3.4, 2.6, 3.4], 0xa88458).add(new THREE.ConeGeometry(3.2, 1.8, 4), 0xc8a060, [0, 3.5, -4], [0, Math.PI / 4, 0], [1, 1, 1], 0xe0c080)
+              .add(ball(0.25, 6), 0xff7040, [1.6, 2.4, -2.2]);
+            sideRow(shack.geo(), 13, 20, 16, -2);                                                   // beach shacks
+            const b = Builder(), LT = 0x9a5a3e;
+            for (let k = 0; k < 16; k++) b.add(new THREE.IcosahedronGeometry(1, 1), [0x6a4434, 0x7a4a34, 0x5a3a2e][k % 3], [-50 + rnd() * 30, 2 + rnd() * 4, -6 - rnd() * 24], [rnd() * 3, rnd() * 3, 0], [6 + rnd() * 4, 4 + rnd() * 4, 6 + rnd() * 3], 0x4a6a3a); // the headland
+            b.add(BOX, 0x4f7a3a, [-36, 8.6, -18], [0, 0, 0], [30, 1.2, 22]);
+            b.add(BOX, LT, [-32, 11, -8], [0, 0, 0], [26, 4, 2.5], 0xb06a48);                        // Fort Aguada walls
+            for (let k = 0; k < 9; k++) b.add(BOX, 0xb06a48, [-44 + k * 3, 13.5, -8], [0, 0, 0], [1.2, 1, 2.5]);
+            b.add(cyl(2.2, 3, 16, 12), 0xe8e4da, [-30, 17, -16], [0, 0, 0], [1, 1, 1], 0xfaf8f2).add(cyl(3.2, 3.2, 0.6, 12), 0x3a3a3e, [-30, 25.3, -16]);   // the lighthouse
+            b.add(cyl(1.6, 1.6, 2.4, 10), 0xfff0b0, [-30, 26.8, -16]).add(new THREE.ConeGeometry(2, 1.8, 10), 0x3a3a3e, [-30, 28.9, -16]);
+            for (let k = 0; k < 6; k++) {                                                           // fishing boats pulled up on the sand
+              const x = -10 + k * 9 + rnd() * 3, z = 8 + rnd() * 14, c = [0x2f6db0, 0xd94a3a, 0xf2c22e][k % 3], ry = (rnd() - 0.5) * 0.8;
+              b.add(BOX, c, [x, 0.5, z], [0, ry, 0], [7, 1, 1.6], 0xf6f4ee).add(BOX, 0x6a4a30, [x, 0.9, z + 1.8], [0, ry, 0], [5, 0.2, 0.2]);
+            }
+            landmark.add(G.mesh(b.geo(), litMat, false));
+            pool(1400, 1030, 0, -485, 0x6a4a6a, 0.01);                                                   // the Arabian Sea
+          }
+        },
+        { // 18 --------------------------------------------------------------- Dal Lake
+          name: 'Dal Lake, Kashmir', back: 50, h: 46, front: 46, petals: null, end: 6,
+          sky: { top: '#4a86c8', mid: '#c8dcec', low: '#eef0f0', hill: ['#8a9ab0', '#6a7a8e', '#4e5e70'], cloud: '255,255,255', style: 'snow' },
+          fog: [0xd4dde6, 0.003], light: { sun: 0xfff4e4, sunI: 1.25, sky: 0xe0ecff, gnd: 0x506048, hemiI: 0.9 },
+          stone: { grout: '#4a3e34', h: 24, s: 18, l: 50 }, field: { base: '#5a8a3a', h: 90, hr: 30, s: 40, l: 30 },
+          build() {
+            plantTrees('banyan', 24, { near: 14 }); plantTrees('cypress', 20, { flip: 1, x0: 18 });
+            const b = Builder(), hb = Builder(), W = 0x8a5a30, WT = 0xa87040;
+            [-30, -10, 10, 30].forEach((x, k) => {                                                  // carved wooden houseboats moored in a row
+              hb.add(BOX, 0x4a2e1a, [x, 0.8, -10], [0, 0, 0], [20, 1.6, 5], 0x5a3a22).add(BOX, W, [x, 3.4, -10], [0, 0, 0], [18, 3.6, 4.4], WT);
+              hb.add(BOX, 0xf2ead8, [x, 1.7, -7.75], [0, 0, 0], [18.2, 0.25, 0.1]).add(BOX, 0xf2ead8, [x, 5.3, -10], [0, 0, 0], [18.6, 0.3, 4.8]);
+              for (let w = 0; w < 6; w++) hb.add(BOX, 0xf2ead8, [x - 7.5 + w * 3, 3.4, -7.78], [0, 0, 0], [1.6, 1.6, 0.06]).add(BOX, 0x2a2a30, [x - 7.5 + w * 3, 3.4, -7.74], [0, 0, 0], [1.2, 1.2, 0.06]);
+              for (let p = 0; p < 8; p++) hb.add(BOX, 0xf2ead8, [x - 8.4 + p * 2.4, 5.9, -7.9], [0, 0, 0], [0.12, 1, 0.12]);
+              hb.add(BOX, [0xd83a3a, 0x2f7f5a, 0x2f6db0, 0xe8a42e][k], [x, 6.6, -9], [0, 0, 0], [5, 1, 0.2]);   // the boat's name board
+            });
+            const shikara = (x, z, c) => {                                                          // shikaras with bright canopies
+              hb.add(BOX, 0x5a3a22, [x, 0.35, z], [0, 0, 0], [8, 0.5, 1.4]);
+              [-1, 1].forEach(e => hb.add(new THREE.ConeGeometry(0.7, 2.4, 6), 0x5a3a22, [x + e * 5.1, 0.5, z], [0, 0, -e * Math.PI / 2]));
+              [[-2, -0.6], [-2, 0.6], [2, -0.6], [2, 0.6]].forEach(([a, c2]) => hb.add(cyl(0.06, 0.06, 1.8, 5), 0xe8d8b0, [x + a, 1.5, z + c2]));
+              hb.add(BOX, c, [x, 2.5, z], [0, 0, 0], [5, 0.3, 1.8]).add(BOX, 0xf2c22e, [x, 2.2, z + 0.9], [0, 0, 0], [5, 0.3, 0.05]);
+            };
+            shikara(-6, 10, 0xd83a3a); shikara(9, 16, 0xe8a42e); shikara(-19, 22, 0x2f8f6a);
+            [[-120, -140, 50, 34], [-62, -150, 62, 46], [-6, -165, 70, 52], [52, -150, 60, 44], [108, -142, 52, 36]].forEach(([x, z, r, h]) => peak(b, x, z, r, h, 0x5a6a5a, 0x7a8a8a, 0xf6f8fc, 0.42)); // the Zabarwan hills
+            const geo = b.geo(), boats = hb.geo(), bm = G.mesh(boats, litMat, false), br = new THREE.Mesh(boats, mirrorMat);
+            bm.scale.setScalar(1.8); br.scale.set(1.8, -1.8, 1.8); br.position.y = 0.09;
+            landmark.add(G.mesh(geo, litMat, false), bm, br); mirror(geo);
+            pool(1600, 200, 0, -54, 0x4a6e8a, 0.05);                                                   // the lake
+          }
+        },
+        { // 19 --------------------------------------------------------------- Pangong Lake
+          name: 'Pangong Lake, Ladakh', back: 50, h: 50, front: 40, petals: null, end: 10,
+          sky: { top: '#164ea8', mid: '#5c9ae0', low: '#c8dcf0', hill: ['#a88a6a', '#8a6e54', '#6e5844'], cloud: '255,255,255', style: 'snow' },
+          fog: [0xbcd0e6, 0.0024], light: { sun: 0xfff8ec, sunI: 1.4, sky: 0xd8e8ff, gnd: 0x8a7058, hemiI: 0.85 },
+          stone: { grout: '#5a5048', h: 30, s: 14, l: 56 }, field: { base: '#a89478', h: 32, hr: 10, s: 20, l: 52, style: 'sand' },
+          build() {
+            const fc = [0x2f6dd8, 0xf6f6f2, 0xd83a3a, 0x2fa84f, 0xf2c22e];
+            const pf = Builder().add(cyl(0.06, 0.08, 4.4, 5), 0x6a5a4a, [0, 2.2, -1]);
+            for (let k = 0; k < 10; k++) { const t = k / 9; pf.add(BOX, fc[k % 5], [0, 4 - t * 1.2 - Math.sin(t * Math.PI) * 0.5, -1.6 - t * 9.8], [0, 0, 0], [0.05, 0.6, 0.7]); }
+            sideRow(pf.geo(), 10.6, 12);                                                            // strings of prayer flags
+            const b = Builder();
+            [[5, 1.2], [4, 1], [3.2, 1]].reduce((y, [w, h]) => { b.add(BOX, 0xf4f2ec, [-24, y + h / 2, 34], [0, 0, 0], [w, h, w]); return y + h; }, 0);  // a white chorten
+            b.add(ball(1.6, 12), 0xf8f6f0, [-24, 3.9, 34], [0, 0, 0], [1, 0.9, 1]).add(new THREE.ConeGeometry(0.7, 3.5, 8), 0xd8b45a, [-24, 7, 34]).add(ball(0.35, 8), 0xd8b45a, [-24, 8.9, 34]);
+            for (let k = 0; k < 12; k++) { const t = k / 11; b.add(BOX, fc[k % 5], [-24 + t * 12, 8.4 - t * 8 + Math.sin(t * Math.PI) * -1, 34], [0, 0, 0], [0.7, 0.6, 0.05]); }
+            [[-140, -110, 48, 30, 0], [-90, -125, 58, 42, 0.3], [-30, -140, 66, 50, 0.34], [30, -128, 58, 44, 0.3], [88, -118, 55, 38, 0.28], [140, -105, 46, 30, 0]]
+              .forEach(([x, z, r, h, cap]) => peak(b, x, z, r, h, 0x8a6a4e, 0xb89470, 0xf8f8fc, cap, 6));       // bare brown mountains, snow on the tops
+            [[-70, -70, 30, 14], [20, -78, 34, 16], [90, -66, 26, 12]].forEach(([x, z, r, h]) => peak(b, x, z, r, h, 0x9a7a58, 0xc0a07a, 0, 0, 6));
+            const geo = b.geo();
+            landmark.add(G.mesh(geo, litMat, false)); mirror(geo);
+            pool(1600, 170, 0, -45, 0x1f6fb8, 0.07);                                                   // the deep blue lake
+          }
+        },
+        { // 20 --------------------------------------------------------------- Darjeeling
+          name: 'Tea gardens of Darjeeling', back: 46, h: 62, petals: null, end: 22,
+          sky: { top: '#5a8ccc', mid: '#d6e2ee', low: '#f4ece0', hill: ['#9aa8be', '#7c8aa2', '#606e86'], cloud: '255,255,255', style: 'snow' },
+          fog: [0xdfe4ea, 0.0028], light: { sun: 0xffe6c8, sunI: 1.25, sky: 0xe6eeff, gnd: 0x4a6a3a, hemiI: 0.9 },
+          stone: { grout: '#4a4038', h: 28, s: 20, l: 52 }, field: { base: '#3f7a2c', h: 95, hr: 25, s: 45, l: 26 },
+          build() {
+            const bush = Builder();
+            for (let k = 0; k < 6; k++) bush.add(ball(0.9, 8), 0x2f5a22, [0, 0.55, -k * 2], [0, 0, 0], [1, 0.7, 1.1], 0x5a8a34);
+            sideRow(bush.geo(), 9.8, 12); sideRow(bush.geo(), 12.4, 12, 27, -6);                   // rows of tea bushes
+            plantTrees('cypress', 18, { x0: 16 });
+            const b = Builder();
+            [[-36, -4, 28], [32, -14, 32], [0, -44, 42]].forEach(([cx, cz, R]) => {                // tea-covered hills
+              b.add(halfBall(R, 18), 0x3a6a28, [cx, 0, cz], [0, 0, 0], [1, 0.35, 1], 0x5a8a38);
+              for (let k = 1; k <= 5; k++) {
+                const rr = R * (1 - k * 0.16), y = 0.35 * R * Math.sqrt(1 - (rr / R) ** 2), n = Math.floor(rr * Math.PI / 2.4);
+                for (let i = 0; i <= n; i++) { const a = Math.PI * i / n; b.add(ball(0.9, 6), 0x2a5a1e, [cx + Math.cos(a) * rr, y + 0.3, cz + Math.sin(a) * rr], [0, 0, 0], [1.2, 0.7, 1.2], 0x4a7a2e); }
+              }
+            });
+            b.add(BOX, 0xf2eee6, [8, 16.5, -44], [0, 0, 0], [9, 4, 6]);                            // the tea estate bungalow
+            [-1, 1].forEach(s => b.add(BOX, 0xc0402e, [8, 19.2, -44 + s * 1.7], [s * 0.6, 0, 0], [10, 0.3, 4]));
+            [[-130, -200, 60, 40], [-62, -215, 74, 50], [10, -230, 90, 62], [84, -215, 72, 52], [150, -200, 58, 38]]
+              .forEach(([x, z, r, h]) => peak(b, x, z, r, h, 0x5a6278, 0x7a8298, 0xfff4ea, 0.6));           // Kanchenjunga and its range
+            landmark.add(G.mesh(b.geo(), litMat, false));
+          }
         }
       ];
 
@@ -953,6 +1503,7 @@
         hemiLight.color.copy(lin(P.light.sky)); hemiLight.groundColor.copy(lin(P.light.gnd)); hemiLight.intensity = P.light.hemiI;
         const sn = P.sky.sun || [-62, 98, 1];
         sunGlow.position.set(sn[0], sn[1], -570); sunGlow.scale.setScalar(sn[2]);
+        sunGlow.material.color.set(P.sky.glow || 0xffffff); // the moon at night
         paintStone(P.stone); paintField(P.field);
         if (P.petals) petals.material.color.copy(lin(P.petals));
         const n = Math.min(PLACES.length, i + 1);
@@ -966,12 +1517,17 @@
         const P = PLACES[placeNow];
         if (placeAt === state.distance) return;
         placeAt = state.distance;
-        landmark.position.z = -state.distance - P.back;
         if (P.h) { // the whole landmark fits above the target at every stage and on every screen
           const fov = Math.max(20, Math.min(32, THREE.MathUtils.radToDeg(2 * Math.atan(R / state.distance)) / 0.076)) * (camera.aspect < 1 ? 1 : 0.8);
-          landmark.scale.setScalar(Math.max(0.35, Math.min(1.6, Math.tan(THREE.MathUtils.degToRad(fov * (camera.aspect < 1 ? 0.36 : 0.46))) * (state.distance + P.back) / P.h)));
+          // room from the horizon to the top of the screen: the view tilts down at rest on long shots and comes up as the
+          // player aims, so size for halfway between the two
+          const tz = state.distance / launchVelocity(), zeroElev = THREE.MathUtils.radToDeg(Math.atan2(4.905 * tz * tz, state.distance));
+          const room = Math.max(4, fov * 0.43 + Math.min(0, (GAME_MODE === 'pistol' ? 1.4 : 6.5) - zeroElev) * 0.175);
+          landmark.scale.setScalar(Math.max(0.2, Math.min(3, Math.tan(THREE.MathUtils.degToRad(room * 0.9)) * (state.distance + P.back) / P.h)));
         }
-        scene.fog.density = P.fog[1] * Math.min(1, 118 / (state.distance + P.back)); // the landmark never vanishes into the haze
+        const back = Math.max(P.back, (P.front || 0) * landmark.scale.x + 8); // water in front of a landmark always starts behind the target
+        landmark.position.z = -state.distance - back;
+        scene.fog.density = P.fog[1] * Math.min(1, 118 / (state.distance + back)); // the landmark never vanishes into the haze
         fitScenery();
         renderer.shadowMap.needsUpdate = true;
       }
