@@ -18,7 +18,7 @@
     "Solitaire: when three matching tiles are free, choose the two that open more",
     "Table: throw lonely winds, dragons and end tiles early unless they can score",
     "Hong Kong and Chinese Official: plan early how you will reach the minimum score",
-    "Riichi: if a winning tile is in your own discards, you can only win by drawing it"
+    "Earn Jade by clearing levels, then tap the Jade count to buy new tile colours"
   ],
   "faq": [
     {
@@ -44,6 +44,10 @@
     {
       "q": "Do I earn and spend Stratos Coins?",
       "a": "Playing, clearing boards, the Daily Challenge and winning a table can earn them, within the site's daily limits. In Solitaire they buy extra hints and shuffles; a few are free on each board, and undo is always free."
+    },
+    {
+      "q": "What is Jade?",
+      "a": "Jade is this game's own coin. You earn it by clearing Solitaire levels and by playing the table against computer players, and spend it on new tile colours and table cloths. It is separate from Stratos Coins."
     }
   ],
   "resume": {
