@@ -179,6 +179,8 @@
     remove: () => tone(260, 0.1, "square", 0.05),
     right: () => { tone(660, 0.12); tone(880, 0.16, "sine", 0.12, 0.1); },
     wrong: () => tone(160, 0.25, "sawtooth", 0.07),
+    tap: () => tone(740, 0.05, "sine", 0.05),                                   // soft tick when an answer card is tapped
+    miss: () => { tone(330, 0.16, "sine", 0.07); tone(262, 0.22, "sine", 0.06, 0.12); },   // gentle two-note "not quite" for a wrong answer
     snap: () => { tone(90, 0.35, "sawtooth", 0.12); tone(60, 0.4, "square", 0.08, 0.05); },
     pass: () => [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.22, "triangle", 0.12, k * 0.12)),
     unlock: () => [392, 523, 659].forEach((f, k) => tone(f, 0.18, "sine", 0.1, k * 0.09)),
@@ -343,6 +345,33 @@
     if (name !== "class") stopSpeech();
     if (name === "world") { buildMinimap(); resizeWorld(); if (world.focusLevel) world.focus(world.focusLevel); }
     if (name === "class") resizeBuild();
+  }
+  // ---------------- phone tabs: ❓ Questions / 🌉 Build (a computer shows both side by side, no tabs) ----------------
+  const SIDE = matchMedia("(min-width: 1000px) and (min-height: 600px)");
+  let tabTimer = 0;
+  function setTab(k) {
+    clearTimeout(tabTimer); tabTimer = 0;
+    $("screen-class").dataset.tab = k;
+    for (const [id, on] of [["tab-q", k === "q"], ["tab-build", k === "b"]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-selected", on); }
+    if (k === "q") fitCard(); else resizeBuild();
+  }
+  $("tab-q").onclick = () => setTab("q");
+  $("tab-build").onclick = () => setTab("b");
+  // the question card always fits its space with no scrolling: a long question shrinks a little instead
+  function fitCard() {
+    const c = $("card"), kids = [...c.children];
+    kids.forEach(ch => { ch.style.zoom = ""; });
+    if (c.hidden || !c.clientHeight) return;
+    for (let z = 0.95; c.scrollHeight > c.clientHeight + 1 && z >= 0.65; z -= 0.05) kids.forEach(ch => { ch.style.zoom = z.toFixed(2); });
+  }
+  // after a right answer: about 1 second on the Build tab, so the new parts are seen arriving, then back to the question
+  function flashBuild(me, n) {
+    if (cur !== me || view !== "class") return;
+    const g = document.createElement("div"); g.className = "gain"; g.textContent = t("+{n} parts", { n });
+    $("buildwrap").appendChild(g); setTimeout(() => g.remove(), 1000);
+    if (SIDE.matches || cur.weekly) return;
+    setTab("b");
+    tabTimer = setTimeout(() => { tabTimer = 0; if (cur === me && view === "class") setTab("q"); }, 1100);
   }
   // mouse wheel scrolls the chip row, toolbar and minimap sideways (they swipe on phones)
   for (const id of ["chips", "toolbar", "minimap"]) $(id).addEventListener("wheel", e => {
@@ -581,6 +610,7 @@
     cur = newCur({ level, info, project, design: designs[level], mat: project.materials[0], size: project.sizes[1] || project.sizes[0] });
     $("toolbar").hidden = false;
     $("card").hidden = false; $("chips").hidden = false; $("btn-bank").hidden = false;
+    $("tabs").hidden = false; $("screen-class").classList.remove("weekly"); setTab("q");
     $("card").innerHTML = `<div class="q">${esc(t("Loading {name} questions…", { name: lname(info) }))}</div>`;
     show("class");
     renderClassbar(); renderChips(); renderToolbar(); renderInfo();
@@ -700,13 +730,14 @@
     const opts = c.querySelector(".opts");
     v.o.forEach((o, k) => {
       const b = document.createElement("button");
-      b.innerHTML = `<b>${"ABCD"[k]}.</b> ${esc(o)}`;
-      b.onclick = () => answer(k);
+      b.innerHTML = `<span class="ltr">${"ABCD"[k]}</span><span>${esc(o)}</span>`;
+      b.onclick = () => { if (!cur.answered) sfx.tap(); answer(k); };
       opts.appendChild(b);
     });
     $("c-read").onclick = readQuestion;
     if ($("c-auto")) $("c-auto").onchange = e => { S.autoRead = e.target.checked; save(); if (S.autoRead) readQuestion(); else stopSpeech(); };
     cur.answered = false;
+    fitCard();
     if (readsAloud() && S.autoRead) readQuestion();
   }
   function answer(k) {
@@ -723,16 +754,19 @@
       S.correct[cur.level] = (S.correct[cur.level] || 0) + 1;
       markDone(cur.level, q.i);
       if (q.s === "bridge") S.bridgeCorrect[cur.level] = (S.bridgeCorrect[cur.level] || 0) + 1;
-      dailyTick(); sfx.right();
+      dailyTick(); setTimeout(sfx.right, 60);
+      const plus = document.createElement("span"); plus.className = "plus"; plus.textContent = "+1"; btns[k].appendChild(plus);
       line = `<span>${t("✓ Right! +{n} parts.", { n: cur.project.parts_per_correct })} ${esc(v.e)}</span>`;
+      setTimeout(flashBuild, 450, cur, cur.project.parts_per_correct);
     } else {
       btns[k].classList.add("wrong");
       S.score = Math.max(0, S.score - WRONG_PTS); S.treasury = Math.max(0, S.treasury - WRONG_CASH);
-      sfx.wrong();
+      setTimeout(sfx.miss, 60);
       line = `<span>${esc(t("✗ Answer: {a}.", { a: v.o[q.a] }))} ${esc(v.e)}</span>`;
     }
     $("exp").innerHTML = line + `<button class="primary" id="btn-next">${t("Next ▶")}</button>`;
     $("btn-next").onclick = nextQ;
+    fitCard();
     if (!UNLOCK_ALL) U.update(LV, S);          // right answers may open the next batch; saved below, never lowered
     announceOpenings(openBefore);
     checkBadges(); save(); hud(); renderInfo(); renderClassbar();
@@ -805,6 +839,7 @@
     }
     cur = newCur({ level: key, weekly: true, info: null, project: p, design: designs[key], mat: p.materials[0], size: p.sizes[1] || p.sizes[0] });
     $("card").hidden = true; $("chips").hidden = true; $("btn-bank").hidden = true; $("toolbar").hidden = false;
+    $("tabs").hidden = true; $("screen-class").classList.add("weekly"); setTab("b");
     show("class"); renderClassbar(); renderChips(); renderToolbar();
     setMsg(t("Weekly challenge: parts are free. Build with as few parts as you can, then Test."));
     track("level_start", { level: "weekly", week: w });
@@ -1299,6 +1334,7 @@
   // the canvases change size when the question card or chips change, not only on window resize
   if ("ResizeObserver" in window) {
     new ResizeObserver(() => { if (view === "class") resizeBuild(); }).observe(bc);
+    new ResizeObserver(() => { if (view === "class") fitCard(); }).observe($("card"));
     new ResizeObserver(() => { if (view === "world") resizeWorld(); }).observe(wc);
   }
 

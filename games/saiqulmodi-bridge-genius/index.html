@@ -69,9 +69,18 @@ button:disabled { opacity: .45; cursor: default; }
 #card .head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--accent2); flex-wrap: wrap; }
 #card .q { font-weight: 700; margin: 6px 0 8px; font-size: 16px; white-space: pre-wrap; }
 #card .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-#card .opts button { text-align: left; min-height: 44px; }
-#card .opts button.right { background: #166534; border-color: var(--good); }
-#card .opts button.wrong { background: #7f1d1d; border-color: var(--bad); }
+/* big answer cards: thumb size, a letter badge, green glow and +1 for right, a gentle shake for wrong */
+#card .opts button { position: relative; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 56px; padding: 8px 12px; border-radius: 12px; font-size: 15px; line-height: 1.25; border-width: 2px; transition: transform .12s, box-shadow .2s; }
+#card .opts button:active:not(:disabled) { transform: scale(.97); }
+#card .opts button .ltr { flex: 0 0 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.12); font-weight: 900; }
+#card .opts button:disabled { opacity: 1; }
+#card .opts button.right { background: #166534; border-color: #4ade80; color: #fff; box-shadow: 0 0 0 2px rgba(74,222,128,.35), 0 0 18px rgba(74,222,128,.6); animation: rightPop .35s ease-out; }
+#card .opts button.right .ltr { background: #4ade80; color: #052e16; }
+#card .opts button.wrong { background: #7f1d1d; border-color: var(--bad); color: #fff; animation: wrongShake .4s ease-in-out; }
+#card .opts button .plus { position: absolute; right: 12px; top: 50%; color: #bbf7d0; font-weight: 900; font-size: 20px; pointer-events: none; animation: plusUp .9s ease-out forwards; }
+@keyframes rightPop { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes wrongShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes plusUp { 0% { opacity: 0; transform: translateY(-50%) scale(.6); } 25% { opacity: 1; transform: translateY(-80%) scale(1.15); } 100% { opacity: 0; transform: translateY(-170%) scale(1); } }
 #card .qrow { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
 #card .read { display: flex; flex-direction: column; gap: 2px; align-items: flex-end; font-size: 12px; color: var(--muted); flex: 0 0 auto; margin-top: 4px; }
 #card .read button { min-height: 32px; padding: 3px 8px; font-size: 13px; }
@@ -143,6 +152,49 @@ input[type=search] { font: inherit; background: var(--panel); color: var(--text)
   .classbar .title b { font-size: 16px; }
   .classbar button { padding: 6px 9px; }
 }
+/* class screen, no scrolling: two tabs (❓ Questions / 🌉 Build) on phones, both side by side on a computer */
+#card { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#card[hidden], #tabs[hidden] { display: none; }
+#card .opts { flex: 0 0 auto; }
+#tabs { display: flex; gap: 6px; flex: 1 1 auto; justify-content: flex-end; }
+#tabs button { min-height: 44px; padding: 6px 14px; font-weight: 700; white-space: nowrap; }
+#buildwrap .gain { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 10px 20px; border-radius: 14px; background: #052e16;
+  border: 2px solid var(--good); color: #bbf7d0; font-size: 22px; font-weight: 900; pointer-events: none; animation: gainPop 1s ease-out forwards; z-index: 2; }
+@keyframes gainPop { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 30% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+@media (max-width: 999px), (max-height: 599px) {
+  #screen-class { overflow: hidden; }
+  #screen-class[data-tab=q] #buildwrap, #screen-class[data-tab=q] #toolbar { display: none; }
+  #screen-class[data-tab=b] #card { display: none; }
+  #buildwrap { flex: 1 1 auto; min-height: 0; margin-bottom: 0; }
+  #build { flex: 1 1 auto; height: auto; min-height: 0; }
+  #card { margin-top: 2px; }
+  #toolbar { flex-wrap: wrap; overflow: visible; }
+}
+@media (max-height: 599px) and (orientation: landscape) {
+  .classbar { padding: 4px 10px; flex-wrap: nowrap; }
+  .classbar .title { min-width: 0; overflow: hidden; }
+  .classbar .title b { font-size: 16px; }
+  .classbar .title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .classbar > button { padding: 6px 9px; white-space: nowrap; }
+  #tabs { flex: 0 0 auto; }
+  #chips { padding-bottom: 4px; }
+  #card { padding: 6px 10px; }
+  #card .q { margin: 4px 0 6px; font-size: 15px; }
+  #card .opts button { min-height: 44px; padding: 4px 10px; }
+  #card .exp { margin-top: 6px; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  #tabs { display: none !important; }
+  #screen-class.show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .classbar, #chips { grid-column: 1 / -1; }
+  #buildwrap { grid-column: 1; grid-row: 3; min-height: 0; }
+  #toolbar { grid-column: 1; grid-row: 4; flex-wrap: wrap; overflow: visible; }
+  #card { grid-column: 2; grid-row: 3 / 5; margin: 0 10px 10px 0; }
+  #card .opts { grid-template-columns: 1fr; }
+  #screen-class.weekly #buildwrap, #screen-class.weekly #toolbar { grid-column: 1 / -1; }
+  #screen-class.weekly #buildwrap { margin-right: 10px; }
+}
 </style>
   <style>/* report-print */ @media print { body * { visibility: hidden !important; } #modal, #modal * { visibility: visible !important; } #modal { position: fixed !important; inset: 0 !important; background: #fff !important; color: #000 !important; } #modal button { display: none !important; } }</style>
 </head>
@@ -178,6 +230,7 @@ input[type=search] { font: inherit; background: var(--panel); color: var(--text)
       <div class="title"><b id="cl-name"></b> <span class="stars" id="cl-stars"></span><small id="cl-sub"></small></div>
       <button id="btn-guide" data-t="🧭 Guide">🧭 Guide</button>
       <button id="btn-bank" data-t="📋 Q&amp;A Bank">📋 Q&amp;A Bank</button>
+      <div id="tabs" role="tablist"><button id="tab-q" role="tab" data-t="❓ Questions">❓ Questions</button><button id="tab-build" role="tab" data-t="🌉 Build">🌉 Build</button></div>
     </div>
     <div id="chips"></div>
     <div id="buildwrap"><canvas id="build"></canvas><div id="buildinfo"></div></div>
