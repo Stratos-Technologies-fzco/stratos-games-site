@@ -15,6 +15,8 @@ import { crateContents, itemLabel, itemModel, rollItem } from './loot';
 import type { Actor, BarrierObj, Dummy, FeedRow, GroundItem, Grenade, Hud, Mode, Projectile, Result, ResumeSnap, SmokeCloud } from './types';
 import { track } from '../analytics';
 import { getStats, recordMatch } from '../progress';
+import { AIM, feelOf, spreadFor } from './feel';
+import { Fx } from '../render/fx';
 type ResumeApi = { save: (s: unknown, o: unknown) => void; clear: () => void; has: (o: unknown) => boolean; offer: (a: (s: unknown) => void, b: () => void, o: unknown) => void };
 const isTouchDevice = () => matchMedia('(pointer: coarse)').matches;
 
@@ -33,7 +35,7 @@ export class Game {
   actors: Actor[] = []; player!: Actor; items: GroundItem[] = []; dummies: Dummy[] = []; projectiles: Projectile[] = []; grenades: Grenade[] = []; smokes: SmokeCloud[] = []; barriers: BarrierObj[] = [];
   phase: 'menu' | 'flight' | 'playing' | 'ended' = 'menu'; mode: Mode = 'solo'; time = 0; matchT = 0; flightT = 0; zonePlan!: ZonePlan; zone: ZoneState | null = null; lastPhase = 0;
   rand = mulberry32(1); plane!: THREE.Object3D; planeStart = V(); planeDir = V(); planeSpeed = 0; kiosks: { x: number; z: number; y: number; last: { lastAt: number } }[] = [];
-  hud: Hud; feed: FeedRow[] = []; private fx!: { tracers: THREE.Line[]; flashes: THREE.Mesh[]; puffs: THREE.Mesh[] }; private ghost: THREE.Object3D | null = null; placing = false;
+  hud: Hud; feed: FeedRow[] = []; private fx!: Fx; private shellAt = V(); private tracerEnd = V(); private tipV = V(); private ghost: THREE.Object3D | null = null; placing = false;
   private raf = 0; private last = 0; private hudT = 0; private lootT = 0; private botT = 0; private bushT = 0; private fpsAcc = 0; private fpsN = 0; fps = 60; private lowFpsT = 0; private res = 1;
   survivor: Survivor = 'survivor_kiran'; spectateTarget: Actor | null = null; animMs = 0; private animMsAcc = 0; hurtT = 0; hitKill = false; private tipsShown = new Set<string>(); private tipText = ''; private tipKey = ''; private tipT = 0; private tagSeen: Actor[] = []; private tagT = 0; rookie = false; tutT = 0; toasts: { id: number; text: string; color: string; t: number }[] = []; private toastId = 0; private lootMapT = 0; private lootMap: { x: number; z: number; r: number }[] = []; elimRes: Result | null = null; revived = false; shieldT = 0; deadT = 0; diedMatchT = 0; specYaw = 0; specPitch = 0; landInfo: { x: number; z: number; secs: number; dist: number } | null = null; private landMark!: THREE.Group; env: BotEnv; botCount = 0; botsInTraining = false; bushes: { x: number; z: number }[] = []; marker: { x: number; z: number } | null = null;
   private footT = 0; private chat = ''; private chatT = 0; private shake = 0; private numbers: Hud['numbers'] = []; private shotsHeard: { x: number; z: number; t: number; id?: number }[] = []; private dmgArcs: { a: number; t: number }[] = [];
@@ -74,12 +76,7 @@ export class Game {
       this.colliders.add({ x0: x - 0.6, x1: x + 0.6, z0: z - 0.5, z1: z + 0.5, y0: y, y1: y + 2 }); this.kiosks.push({ x, y, z, last: { lastAt: -99 } });
     }
   }
-  private buildFx() {
-    const scene = this.view.scene; this.fx = { tracers: [], flashes: [], puffs: [] };
-    for (let i = 0; i < 24; i++) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(), V(0, 0, 1)]), new THREE.LineBasicMaterial({ color: 0xffe9a8, transparent: true })); l.visible = false; l.frustumCulled = false; l.userData.t = 0; scene.add(l); this.fx.tracers.push(l); }
-    for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 5, 4), new THREE.MeshBasicMaterial({ color: 0xffd36b })); m.visible = false; m.userData.t = 0; scene.add(m); this.fx.flashes.push(m); }
-    for (let i = 0; i < 32; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: 0xc9b38a, transparent: true })); m.visible = false; m.userData.t = 0; scene.add(m); this.fx.puffs.push(m); }
-  }
+  private buildFx() { this.fx = new Fx(this.view.scene); }
   private applyResolution() {
     const q = settings.quality; const eq = this.effQuality, coarse = matchMedia('(pointer: coarse)').matches; const dpr = Math.min(devicePixelRatio || 1, coarse ? (eq === 'low' ? 1 : 1.25) : eq === 'high' ? 1.5 : 1);
     this.res = settings.resScale * (q === 'low' ? 0.75 : 1) * this.dynRes; this.renderer.setPixelRatio(Math.max(0.4, dpr * this.res)); this.renderer.setSize(innerWidth, innerHeight, false);
@@ -317,7 +314,7 @@ export class Game {
     const cmd: Cmd = { dx: 0, dz: 0, sprint: input.sprint, crouch: input.crouch, jump: input.jump, yaw: a.yaw, pitch: a.pitch, fire: input.fire, reload: input.reload, heal: input.heal, barrier: input.barrier, slot: input.slot, interact: null, leavePlane: false };
     if (this.kioskOpen || this.inventoryOpen && false) { cmd.fire = false; }
     const sens = 0.0022 * settings.sensitivity * (input.aim ? this.camera.fov / 70 : 1);
-    let ax = 1; if (touch.look.id >= 0 && settings.aimAssist && this.overTarget()) ax = 0.55;
+    let ax = 1; if (((touch.look.id >= 0 && settings.aimAssist) || (input.aim && settings.aimAssistMouse)) && this.overTarget()) ax = 0.55;
     a.yaw -= input.lookDX * sens * ax; a.pitch = Math.max(-1.35, Math.min(1.35, a.pitch - input.lookDY * sens * ax));
     a.pitch = Math.max(-1.35, Math.min(1.35, a.pitch + a.recoilPitch)); a.recoilPitch = 0; cmd.yaw = a.yaw; cmd.pitch = a.pitch;
     const f = V(Math.sin(a.yaw), 0, Math.cos(a.yaw)), r = V(-Math.cos(a.yaw), 0, Math.sin(a.yaw));
@@ -370,6 +367,7 @@ export class Game {
     const mag = Math.hypot(c.dx, c.dz); const ndx = mag > 0.01 ? c.dx / Math.max(1, mag) : 0, ndz = mag > 0.01 ? c.dz / Math.max(1, mag) : 0;
     speed *= Math.min(1, mag || 0) * 1; if (!a.isPlayer) speed = (c.crouch ? B.player.crouch : c.sprint ? B.player.sprint : B.player.walk) * Math.min(1, mag) * (healing ? 0.5 : 1);
     if (this.perks() && a.survivor === 'survivor_kiran' && c.sprint) speed *= 1.08;
+    if (a.isPlayer && input.aim && a.slot !== 3) speed *= AIM.aimMoveSpeed; // aiming down the sights is slower
     const prevY = a.body.y, wasGround = a.body.onGround;
     // smooth acceleration, coyote time and jump buffering for a better feel
     const v0 = Math.hypot(a.vx, a.vz), vx0 = a.vx, vz0 = a.vz; /* speed before this frame's braking, for the slide check */ const tvx = ndx * speed, tvz = ndz * speed; const acc = (a.body.onGround ? (Math.hypot(tvx, tvz) > 0.1 ? 38 : 55) : 8) * dt; const dvx = tvx - a.vx, dvz = tvz - a.vz, dl = Math.hypot(dvx, dvz);
@@ -431,7 +429,7 @@ export class Game {
     const need = Math.min(wd.mag - g.mag, have); if (need > 0) { a.inv.take(wd.ammo as string, need); g.mag += need; }
   }
   /** World position of the gun barrel tip, for flashes and tracers. */
-  private tip(a: Actor, fallback: THREE.Vector3): THREE.Vector3 { const w = a.char.weapon; if (!w) return fallback; const len = MODEL_INFO.get(a.char.weaponName)?.size_m_xyz[2] ?? 0.5; w.updateWorldMatrix(true, false); return w.localToWorld(V(0, 0.08, len)); }
+  private tip(a: Actor, fallback: THREE.Vector3): THREE.Vector3 { if (a.char.muzzleWorld?.(this.tipV)) return this.tipV; const w = a.char.weapon; if (!w) return fallback; const len = MODEL_INFO.get(a.char.weaponName)?.size_m_xyz[2] ?? 0.5; w.updateWorldMatrix(true, false); return w.localToWorld(V(0, 0.08, len)); }
   private muzzle(a: Actor): THREE.Vector3 { return V(a.body.x + Math.sin(a.yaw) * 0.6 - Math.cos(a.yaw) * 0.3, a.body.y + (a.body.crouch ? 1.0 : 1.45), a.body.z + Math.cos(a.yaw) * 0.6 + Math.sin(a.yaw) * 0.3); }
   eye(a: Actor): THREE.Vector3 { return V(a.body.x, a.body.y + (a.body.crouch ? 1.1 : 1.6), a.body.z); }
   private aimDir(a: Actor): THREE.Vector3 { return V(Math.sin(a.yaw) * Math.cos(a.pitch), Math.sin(a.pitch), Math.cos(a.yaw) * Math.cos(a.pitch)); }
@@ -467,21 +465,23 @@ export class Game {
   private tryFire(a: Actor, c: Cmd) {
     const g = this.gun(a); if (!g) return; const wd = W[g.id]; if (a.fireCd > 0) return;
     if (a.slot === 3) return this.swing(a);
-    if (g.mag <= 0) return; if (!wd.auto && a.isPlayer && a.fireHeld) return; if (!wd.auto && !a.isPlayer && a.fireCd > 0) return;
+    if (g.mag <= 0) { if (a.isPlayer && !a.fireHeld) audio.play('dry'); return; } if (!wd.auto && a.isPlayer && a.fireHeld) return; if (!wd.auto && !a.isPlayer && a.fireCd > 0) return;
     a.fireCd = fireInterval(g.id); g.mag--; a.shots++; a.lastShot = this.time; a.kickT = 1; if (a.isPlayer) a.anim.kick = 1; a.reloadT = 0;
     const origin = a.isPlayer ? this.muzzle(a) : this.muzzle(a); let dir: THREE.Vector3;
     if (a.isPlayer) { const ap = this.aimPoint(a, 400); dir = ap.sub(origin).normalize(); } else dir = this.aimDir(a);
-    const moving = a.speedNow > 1; let spread = wd.spread * (moving ? 1.8 : 1) * ((a.isPlayer ? input.aim : false) ? 0.55 : 1) * (a.body.crouch ? 0.7 : 1) * (a.body.onGround ? 1 : 2.5) + Math.min(a.shots, 10) * 0.0012;
-    if (this.scoped() && a.isPlayer) spread *= 0.5; const pellets = wd.pellets;
+    const aiming = a.isPlayer && input.aim, feel = feelOf(g.id); const spread = spreadFor(wd.spread, { moving: a.speedNow > 1, aiming, crouch: a.body.crouch, air: !a.body.onGround, scoped: a.isPlayer && this.scoped(), shots: a.shots }); const pellets = wd.pellets;
     const snd: SoundId = wd.class === 'pistol' ? 'pistol' : wd.class === 'smg' ? 'smg' : wd.class === 'shotgun' ? 'shotgun' : wd.class === 'sniper' ? 'sniper' : wd.class === 'marksman' ? 'dmr' : 'rifle';
     if (a.isPlayer) audio.play(snd); else audio.playAt(snd, a.body.x - this.player.body.x, a.body.z - this.player.body.z, this.player.yaw, 120, true);
-    this.shotsHeard.push({ x: a.body.x, z: a.body.z, t: 2, id: a.id }); this.flash(this.tip(a, origin));
-    if (a.isPlayer) { const idx = a.shots; a.recoilPitch += wd.recoil * (0.7 + Math.min(idx, 8) * 0.04); a.yaw += Math.sin(idx * 1.7) * wd.recoil * 0.5 + (Math.random() - 0.5) * wd.recoil * 0.3; if (wd.class === 'sniper' || wd.class === 'marksman') this.shake = 0.3; }
+    this.shotsHeard.push({ x: a.body.x, z: a.body.z, t: 2, id: a.id }); const tip = this.tip(a, origin); this.fx.flash(tip, feel.flash);
+    if (feel.shell && (a.isPlayer || this.camera.position.distanceToSquared(tip) < 900)) { this.shellAt.copy(tip).addScaledVector(dir, -0.45); this.fx.shell(this.shellAt, a.yaw); }
+    if (wd.projectileSpeed && a.isPlayer) this.fx.tracer(tip, this.tracerEnd.copy(tip).addScaledVector(dir, 70), feel.tracer);
+    if (a.isPlayer) { const idx = a.shots, k = wd.recoil * (aiming ? AIM.aimRecoil : 1); a.recoilPitch += k * (0.7 + Math.min(idx, 12) * feel.rise); a.yaw += Math.sin(idx * 1.7) * k * 0.5 + (Math.random() - 0.5) * k * 0.3; this.shake = Math.max(this.shake, feel.shake * (aiming ? AIM.aimShake : 1)); }
     for (let i = 0; i < pellets; i++) {
       const d = dir.clone(); d.x += (Math.random() - 0.5) * 2 * spread; d.y += (Math.random() - 0.5) * 2 * spread; d.z += (Math.random() - 0.5) * 2 * spread; d.normalize();
       if (wd.projectileSpeed) this.spawnProjectile(a, g, origin, d, wd);
-      else this.hitscan(a, g, origin, d, wd, a.shots % 3 === 0 && i === 0);
+      else this.hitscan(a, g, origin, d, wd, (a.isPlayer || a.shots % 3 === 0) && i < feel.tracers);
     }
+    if (g.mag === 0) this.startReload(a); // the magazine ran out: reload by itself
     void c;
   }
   private swing(a: Actor) {
@@ -515,13 +515,14 @@ export class Game {
   }
   private hitscan(a: Actor, g: GunSlot, o: THREE.Vector3, d: THREE.Vector3, wd: (typeof W)[string], tracer: boolean) {
     const range = wd.range * 2; const h = this.trace(o, d, range, a); const end = o.clone().addScaledVector(d, h.t);
-    if (tracer) this.tracerLine(this.tip(a, o), end);
+    if (tracer) this.fx.tracer(this.tip(a, o), end, feelOf(g.id).tracer);
     this.resolveHit(a, g.id, g.rarity, h, o, d, end);
   }
   private resolveHit(a: Actor, w: WeaponId, rarity: Rarity, h: ReturnType<Game['trace']>, o: THREE.Vector3, d: THREE.Vector3, end: THREE.Vector3) {
     if (h.actor) this.hurt(h.actor, a, baseDamage(w, rarity, h.t, !!h.head), !!h.head, W[w].label);
     else if (h.dummy) this.hitDummy(h.dummy, baseDamage(w, rarity, h.t, !!h.head), !!h.head);
-    else if (h.barrier) { h.barrier.state.hit(baseDamage(w, rarity, h.t, false)); this.puff(end, 0xa78bfa); } else if (h.t < 2000) this.puff(end, end.y < this.world.terrain.height(end.x, end.z) + 0.3 ? (coastDist(end.x, end.z) < 0 || inRiver(end.x, end.z) ? 0x9fd3ff : 0xc9b38a) : 0xffe08a);
+    else if (h.barrier) { h.barrier.state.hit(baseDamage(w, rarity, h.t, false)); this.fx.burst(end, 0xa78bfa, 7); } else if (h.t < W[w].range * 2 - 0.05) this.impact(end);
+    if (h.actor) this.fx.burst(end, h.head ? 0xff3b3b : 0xff8a6a, h.head ? 8 : 5, 2.2, 0.07); else if (h.dummy) this.fx.burst(end, 0xd9c27a, 6);
     if (a.isPlayer && (h.actor || h.dummy)) { this.hitT = 0.25; this.hitHead = !!h.head; audio.play(h.head ? 'head' : 'hit', { bus: 'ui' }); }
     void o; void d;
   }
@@ -714,13 +715,15 @@ export class Game {
   buy(id: string) { const r = purchase(this.player.inv, id, this.time, this.nearestKiosk(this.player)?.last ?? { lastAt: -99 }); if (r.ok) audio.play('purchase'); else this.showChat(r.reason === 'tokens' ? 'Not enough tokens' : r.reason === 'cooldown' ? 'Wait a moment' : r.reason === 'full' ? 'Backpack full' : 'Unavailable'); return r; }
 
   // ------------------------------------------------------------------ effects
-  private flash(p: THREE.Vector3) { const m = this.fx.flashes.find((f) => !f.visible); if (m) { m.visible = true; m.position.copy(p); m.userData.t = 0.05; m.scale.setScalar(0.8 + Math.random() * 0.9); } }
-  private tracerLine(a: THREE.Vector3, b: THREE.Vector3) { const l = this.fx.tracers.find((t) => !t.visible); if (!l) return; const pos = l.geometry.getAttribute('position') as THREE.BufferAttribute; pos.setXYZ(0, a.x, a.y, a.z); pos.setXYZ(1, b.x, b.y, b.z); pos.needsUpdate = true; l.visible = true; l.userData.t = 0.08; }
-  private puff(p: THREE.Vector3, color: number) { const m = this.fx.puffs.find((f) => !f.visible); if (m) { m.visible = true; m.position.copy(p); (m.material as THREE.MeshBasicMaterial).color.setHex(color); m.userData.t = 0.4; m.scale.setScalar(1); } }
+  /** Particles where a bullet hits the world: water, ground, tree or something hard. */
+  private impact(p: THREE.Vector3) {
+    if (p.y < this.world.terrain.height(p.x, p.z) + 0.3) { if (coastDist(p.x, p.z) < 0 || inRiver(p.x, p.z)) this.fx.burst(p, 0x9fd3ff, 8, 3.2); else { this.fx.burst(p, 0xb99a6a, 4); this.fx.burst(p, 0x6f9a48, 3); } return; }
+    if (this.canopies.some((t) => Math.abs(t.x - p.x) < t.r + 0.4 && Math.abs(t.z - p.z) < t.r + 0.4 && Math.abs(t.y - p.y) < t.r + 0.6)) { this.fx.burst(p, 0x4f9a46, 6, 2); this.fx.burst(p, 0x8a5a2a, 3); return; }
+    this.fx.burst(p, 0xbdb6aa, 5); this.fx.burst(p, 0xffe08a, 3, 4, 0.05);
+  }
+  private puff(p: THREE.Vector3, color: number) { this.fx.burst(p, color, 4, 2, 0.16); }
   private updateEffects(dt: number) {
-    for (const l of this.fx?.tracers ?? []) if (l.visible && (l.userData.t -= dt) <= 0) l.visible = false;
-    for (const m of this.fx?.flashes ?? []) if (m.visible && (m.userData.t -= dt) <= 0) m.visible = false;
-    for (const m of this.fx?.puffs ?? []) if (m.visible) { m.userData.t -= dt; m.scale.multiplyScalar(1 + dt * 3); (m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, m.userData.t / 0.4); if (m.userData.t <= 0) m.visible = false; }
+    this.fx?.update(dt);
     for (const g of this.items) { if (g.taken) continue; g.spin += dt; const dropping = g.mesh.userData.drop as { t: number; y0: number; y: number } | undefined; if (dropping) { dropping.t -= dt; const k = Math.max(0, dropping.t / B.zone.crateFall); g.y = dropping.y + (dropping.y0 - dropping.y) * k; if (dropping.t <= 0) { delete g.mesh.userData.drop; g.y = dropping.y; cloneModel('supply_crate').then((m) => { g.mesh.clear(); g.mesh.add(m); }); } } g.mesh.position.set(g.x, g.y + 0.25 + Math.sin(g.spin * 2) * 0.08, g.z); g.mesh.rotation.y = g.spin; if (g.ring) g.ring.position.set(g.x, g.y + 0.06, g.z); }
     if (this.view) {
       this.view.update(this.camera.position, this.time, this.effQuality === 'low');
@@ -774,7 +777,7 @@ export class Game {
     h.feed = [...this.feed]; h.banner = this.bannerT > 0 ? { text: this.banner, t: this.bannerT } : null;
     h.zone = this.zone ? { phase: this.zone.phase, stage: this.zone.stage, timeLeft: this.zone.timeLeft, cx: this.zone.cx, cz: this.zone.cz, r: this.zone.radius, nx: this.zone.nextCx, nz: this.zone.nextCz, nr: this.zone.nextRadius } : null;
     h.px = p.body.x; h.pz = p.body.z; h.yaw = p.yaw; h.alt = Math.max(0, Math.round(p.body.y - this.world.terrain.height(p.body.x, p.body.z))); h.hitT = this.hitT; h.hitHead = this.hitHead; h.dmgArc = this.dmgArcs.map((d) => ({ ...d }));
-    h.reloading = p.reloadT > 0 ? 1 - p.reloadT / p.reloadMax : 0; h.healing = p.healT > 0 ? 1 - p.healT / (((B.healing as Record<string, { time: number }>)[p.healItem]?.time) || 1) : 0; h.aim = input.aim; h.scope = this.scoped() ? (W[g!.id].scope) : 0; h.spread = (g ? W[g.id].spread : 0.02) * (p.speedNow > 1 ? 1.8 : 1) * (input.aim ? 0.55 : 1);
+    h.reloading = p.reloadT > 0 ? 1 - p.reloadT / p.reloadMax : 0; h.healing = p.healT > 0 ? 1 - p.healT / (((B.healing as Record<string, { time: number }>)[p.healItem]?.time) || 1) : 0; h.aim = input.aim; h.scope = this.scoped() ? (W[g!.id].scope) : 0; h.spread = spreadFor(g ? W[g.id].spread : 0.02, { moving: p.speedNow > 1, aiming: input.aim, crouch: p.body.crouch, air: !p.body.onGround, scoped: false, shots: p.shots }) + (p.kickT > 0 ? p.kickT * 0.006 : 0);
     h.fps = Math.round(this.fps); h.animMs = +this.animMs.toFixed(2); h.numbers = [...this.numbers]; h.shots = this.shotsHeard.map((s) => ({ ...s })); h.marker = this.marker;
     h.planeX = this.plane?.position.x ?? 0; h.planeZ = this.plane?.position.z ?? 0; h.planeDir = [this.planeDir.x, this.planeDir.z]; h.canJump = this.phase === 'flight' && p.mode === 'plane'; h.autoJumpIn = Math.max(0, B.match.flightSeconds - this.flightT);
     h.dropCard = this.dropT > 0 ? this.dropCard : null;

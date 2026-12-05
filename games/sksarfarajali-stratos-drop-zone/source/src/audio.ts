@@ -1,7 +1,7 @@
 // Procedural Web Audio. Recipes are ported from Design/Audio.dc.html, plus the extra cues from the spec.
 export type SoundId =
   | 'pistol' | 'rifle' | 'dmr' | 'shotgun' | 'sniper' | 'reload' | 'hit' | 'head' | 'pickup' | 'legend' | 'grenade' | 'steps' | 'whoosh' | 'siren'
-  | 'tap' | 'victory' | 'lose' | 'machete' | 'machete_hit' | 'barrier' | 'purchase' | 'smg' | 'chute' | 'slide';
+  | 'tap' | 'victory' | 'lose' | 'machete' | 'machete_hit' | 'barrier' | 'purchase' | 'smg' | 'chute' | 'slide' | 'dry';
 export type Bus = 'sfx' | 'ui' | 'music';
 
 interface Opts { bus?: Bus; gain?: number; pan?: number; lowpass?: number }
@@ -82,6 +82,7 @@ export class AudioManager {
       case 'lose': [440, 349.23, 293.66, 220].forEach((f, i) => T('sine', f, i * 0.25, 0.45, 0.3)); break;
       case 'machete': N(0, 0.18, 0.5, 'bandpass', 500, 2400); break;
       case 'chute': N(0, 0.4, 0.9, 'bandpass', 1100, 250); T('sine', 90, 0.04, 0.45, 0.9, 40); N(0.08, 0.5, 0.35, 'highpass', 2500); break;
+      case 'dry': N(0, 0.025, 0.55, 'highpass', 3200); T('square', 420, 0, 0.03, 0.12, 300); break;
       case 'slide': N(0, 0.6, 0.45, 'bandpass', 1500, 380); break;
       case 'machete_hit': T('sine', 140, 0, 0.1, 0.7, 60); N(0, 0.05, 0.4, 'lowpass', 1500); break;
       case 'barrier': T('sawtooth', 120, 0, 0.35, 0.25, 520); T('sine', 70, 0.3, 0.25, 0.8, 35); break;
