@@ -272,7 +272,7 @@
       display: none; z-index: 16; cursor: pointer; touch-action: manipulation;
       background: linear-gradient(135deg, #6ee7b7, #10b981); color: #052e1f;
       border: 2px solid #ecfdf5; border-radius: 999px;
-      padding: 10px 20px; font-size: 18px; font-weight: 900;
+      padding: 8px 14px; font-size: clamp(13px, 4.1vw, 16px); font-weight: 900; white-space: nowrap; max-width: calc(100vw - 16px);
       box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5);
       animation: sl-pulse 1s ease-in-out infinite;
     }
@@ -1288,6 +1288,7 @@
   // 🟣⭐ swap the two frogs' squares (scores and shields stay with each frog)
   function doSwap() {
     swapPending = false;
+    hideSecondChance();   // the frogs change places, so a waiting second chance would send a frog to the wrong square
     storeTurn();
     const [a, b] = frogs;
     [a.tile, b.tile] = [b.tile, a.tile];
