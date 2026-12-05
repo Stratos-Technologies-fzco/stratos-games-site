@@ -18,9 +18,12 @@
     /* Play screen: score, menu button, one big draw button */
     #hud-score { position: fixed; z-index: 30; top: calc(10px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); min-height: 48px; display: flex; align-items: center; padding: 0 18px; border-radius: 24px; background: rgba(20,12,6,.62); border: 1px solid rgba(251,191,36,.45); color: #fde68a; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; pointer-events: none; }
     #btn-menu { position: fixed; z-index: 30; top: calc(10px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 52px; height: 52px; border-radius: 26px; background: rgba(20,12,6,.62); border: 1px solid rgba(251,191,36,.45); color: #fde68a; font-size: 24px; line-height: 1; cursor: pointer; }
-    #btn-touch-draw { position: fixed; z-index: 30; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(260px, 70vw); height: 76px; border-radius: 38px; border: 2px solid #fde68a; background: linear-gradient(#fbbf24, #d97706); color: #2a1503; font-size: 22px; font-weight: 900; letter-spacing: .03em; box-shadow: 0 8px 24px rgba(0,0,0,.45); touch-action: none; cursor: pointer; }
-    #btn-touch-draw.drawing { background: linear-gradient(#e2e8f0, #94a3b8); border-color: #fff; }
-    #btn-touch-draw.gold { background: linear-gradient(#fef08a, #facc15); border-color: #fff; box-shadow: 0 0 30px rgba(250,204,21,.85); }
+    #btn-touch-draw { position: fixed; z-index: 30; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(260px, 70vw); height: 76px; min-height: 64px; border-radius: 38px; border: 3px solid #fff; background: linear-gradient(#7f1d1d, #450a0a); color: #fff; font-size: 22px; font-weight: 900; letter-spacing: .03em; text-shadow: 0 2px 3px rgba(0,0,0,.6); white-space: nowrap; box-shadow: 0 8px 22px rgba(0,0,0,.75), 0 0 18px rgba(255,236,200,.35); touch-action: none; cursor: pointer; }
+    #btn-touch-draw.drawing { background: linear-gradient(#991b1b, #450a0a); border-color: #fff; color: #fff; animation: firePulse 1.4s ease-in-out infinite; }
+    @keyframes firePulse { 0%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,.75), 0 0 10px rgba(255,236,200,.3); } 50% { box-shadow: 0 8px 22px rgba(0,0,0,.75), 0 0 28px 6px rgba(255,236,200,.6); } }
+    #btn-touch-draw.gold { background: linear-gradient(#fef08a, #facc15); border-color: #fff; color: #1c0a00; text-shadow: none; animation: none; box-shadow: 0 8px 22px rgba(0,0,0,.6), 0 0 44px 12px rgba(250,204,21,.9); }
+    /* 4. soft dark strip along the bottom, so the button reads over the hands and weapon */
+    #fire-shade { position: fixed; z-index: 29; left: 0; right: 0; bottom: 0; height: calc(150px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(10,4,2,.62), rgba(10,4,2,.32) 55%, rgba(10,4,2,0)); pointer-events: none; }
     #draw-hud { position: fixed; z-index: 30; left: 50%; bottom: calc(106px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(260px, 70vw); pointer-events: none; text-align: center; }
     #draw-label { font-size: 15px; font-weight: 800; color: #fde68a; text-shadow: 0 1px 4px #000; }
     #draw-track { position: relative; height: 16px; margin-top: 4px; border-radius: 8px; background: rgba(15,23,42,.85); border: 1px solid rgba(255,255,255,.4); overflow: hidden; }
@@ -117,7 +120,8 @@
     <div id="draw-label">Keep holding</div>
     <div id="draw-track"><div id="draw-gold"></div><div id="draw-bar"></div></div>
   </div>
-  <button id="btn-touch-draw" type="button">Draw</button>
+  <div id="fire-shade"></div>
+  <button id="btn-touch-draw" type="button">🏹 Hold to Draw</button>
 
   <!-- Menu: everything that is not needed while shooting -->
   <div id="menu-modal" class="sheet hidden">
@@ -1208,7 +1212,7 @@
         triggerHaptic(35);
         state.drawCharge = 0;
         document.getElementById('draw-hud').classList.add('hidden');
-        touchDraw.textContent = 'Draw'; touchDraw.classList.remove('drawing', 'gold');
+        touchDraw.textContent = '🏹 Hold to Draw'; touchDraw.classList.remove('drawing', 'gold');
         tipDone('release');
       }
 
@@ -1946,7 +1950,7 @@
           const goldFrom = (eq.sweetMin - pad) * 100, goldTo = Math.min(0.99, eq.sweetMax + 0.02) * 100;
           const goldEl = document.getElementById('draw-gold');
           goldEl.style.left = `${goldFrom}%`; goldEl.style.width = `${goldTo - goldFrom}%`;
-          touchDraw.textContent = 'Release'; touchDraw.classList.add('drawing'); touchDraw.classList.toggle('gold', sweet);
+          touchDraw.textContent = 'Release!'; touchDraw.classList.add('drawing'); touchDraw.classList.toggle('gold', sweet);
           tipDone('draw');
         }
         const drawTo = state.dragging && !state.flying ? state.drawCharge : 0;
