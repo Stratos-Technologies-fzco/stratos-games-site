@@ -90,3 +90,7 @@ Not done: no new Mixamo or Meshy model or clips (the existing Quaternius rig cov
 - Cause 1: the camera rose exactly with the survivor, so a jump barely showed on screen. The camera now follows only part of a jump.
 - Cause 2: on the plane, the "Click to play" box covered the JUMP button, so the first click did nothing. The box now waits until you have jumped.
 - Added a take-off sound and a small puff.
+
+## Shooting after a reload
+- Fixed: after the first magazine reloaded, the gun would not fire, reload or let you switch weapons. The reload timer finished slightly below zero and was read as "still reloading". Bots had the same fault, so they now keep shooting too.
+- Fixed with it: firing during a shotgun's shell-by-shell reload now really breaks off the reload.

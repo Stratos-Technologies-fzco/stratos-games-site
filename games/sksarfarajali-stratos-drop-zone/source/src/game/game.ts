@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import B from '../balance.json';
 import { Colliders, rayBox, stepBody, type Body } from '../core/collision';
-import { Inventory, invFromJSON, invToJSON, type InvJSON, BarrierState, applyArmour, baseDamage, fallDamage, fireInterval, grenadeDamage, planZone, purchase, xpFor, zoneAt, zoneDamage, zoneTotalTime, type Armour, type GunSlot, type Item, type Rarity, type WeaponId, type ZonePlan, type ZoneState } from '../core/rules';
+import { Inventory, invFromJSON, invToJSON, type InvJSON, BarrierState, applyArmour, baseDamage, fallDamage, fireInterval, grenadeDamage, planZone, purchase, xpFor, zoneAt, zoneDamage, zoneTotalTime, type Armour, type GunSlot, type Item, type Rarity, type WeaponId, type ZonePlan, type ZoneState, tickReload } from '../core/rules';
 import { POIS, buildWorld, generateLoot, mulberry32, HALF, inRiver, coastDist, modelSize, type WorldData, type LootSpawn } from '../core/world';
 import { audio, type SoundId } from '../audio';
 import { clearLook, input, pollInput, settings, touch, exitPointerLock, spec, ui } from '../input';
@@ -425,7 +425,7 @@ export class Game {
     this.footT += dt * 0; if (a.isPlayer && !a.char.takeStep && a.body.onGround && a.speedNow > 2.5) { this.footT -= dt; if (this.footT < 0) { this.footT = c.sprint ? 0.27 : 0.4; audio.play('steps', { gain: 0.3 }); } }
     // ---- weapon actions
     const swap = c.slot >= 0; void swap;
-    if (a.reloadT > 0) { a.reloadT -= dt; if (c.fire && wd?.reloadPerShell && gun && gun.mag > 0) { a.reloadT = 0; } if (a.reloadT <= 0) this.finishReload(a); }
+    if (a.reloadT > 0) { const r = tickReload(a.reloadT, dt, c.fire && !!wd?.reloadPerShell && !!gun && gun.mag > 0); a.reloadT = r.left; if (r.done) this.finishReload(a); }
     if (c.reload && gun && wd && !a.reloadT && !healing) this.startReload(a);
     if (wd && gun && a.slot !== 3 && gun.mag === 0 && c.fire && !a.reloadT && a.fireCd <= 0) this.startReload(a);
     if (c.heal) this.startHeal(a);

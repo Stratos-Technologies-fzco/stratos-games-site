@@ -134,3 +134,9 @@ export function xpFor(kills: number, damage: number, placement: number): number 
   const p = B.xp.placement as Record<string, number>;
   return kills * B.xp.perKill + Math.floor(damage / 100) * B.xp.per100Damage + (placement === 1 ? p['1'] : placement <= 5 ? p['5'] : placement <= 10 ? p['10'] : 0);
 }
+
+/** Advances a reload. The time left is exactly 0 once it ends: anything else, even a tiny negative number, would read as "still reloading". */
+export function tickReload(left: number, dt: number, interrupt = false): { left: number; done: boolean } {
+  if (interrupt) return { left: 0, done: false };
+  const next = left - dt; return next > 0 ? { left: next, done: false } : { left: 0, done: true };
+}
