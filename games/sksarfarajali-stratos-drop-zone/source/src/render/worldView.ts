@@ -1,5 +1,6 @@
 // Builds the island scene: coloured terrain, water, merged static chunks, sun, fog and the storm wall.
 import * as THREE from 'three';
+import { buildTrees, isPlant, type Trees } from './trees';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { settings } from '../input';
 import { modelGeometry, sharedMaterial } from './assets';
@@ -106,7 +107,7 @@ export async function buildStaticChunks(list: Placement[]): Promise<Chunk[]> {
 }
 
 export interface WorldView {
-  scene: THREE.Scene; sun: THREE.DirectionalLight; chunks: Chunk[]; storm: THREE.Mesh; stormNext: THREE.Line; water: THREE.Group;
+  scene: THREE.Scene; sun: THREE.DirectionalLight; chunks: Chunk[]; trees: Trees; storm: THREE.Mesh; stormNext: THREE.Line; water: THREE.Group;
   update(camPos: THREE.Vector3, t: number, low: boolean): void;
   setZone(cx: number, cz: number, r: number, nx: number, nz: number, nr: number): void;
 }
@@ -119,7 +120,9 @@ export async function buildWorldView(w: WorldData): Promise<WorldView> {
   const sun = new THREE.DirectionalLight(0xffd9a0, 2.4); sun.position.set(-120, 140, -80); scene.add(sun); scene.add(sun.target);
   scene.add(buildTerrainMesh(w));
   const water = buildWater(); scene.add(water);
-  const chunks = await buildStaticChunks([...w.placements, ...w.vegetation, ...w.lights]);
+  const all = [...w.placements, ...w.vegetation, ...w.lights];
+  const chunks = await buildStaticChunks(all.filter((p) => !isPlant(p.model)));
+  const trees = buildTrees(all); scene.add(trees.group);
   for (const c of chunks) { scene.add(c.mesh); if (c.trees) scene.add(c.trees); }
 
   // storm wall: violet cylinder with a scrolling noise shader
@@ -143,14 +146,14 @@ export async function buildWorldView(w: WorldData): Promise<WorldView> {
   const zone = { cx: 0, cz: 0, r: 0 }, fogIn = new THREE.Color(0xf0c898), fogOut = new THREE.Color(0x6a4aa8), bgIn = new THREE.Color(0xf4c58a), bgOut = new THREE.Color(0x4a3a7a); let outK = 0;
 
   return {
-    scene, sun, chunks, storm, stormNext, water,
+    scene, sun, chunks, trees, storm, stormNext, water,
     update(cam, t, low) {
       sky.position.copy(cam); skyMat.color.setRGB(1 - 0.45 * outK, 1 - 0.5 * outK, 1 - 0.2 * outK); // the sky darkens to violet inside the storm
       (storm.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
       const d = Math.hypot(cam.x - storm.position.x, cam.z - storm.position.z); (storm.material as THREE.ShaderMaterial).uniforms.uInside.value = d < storm.scale.x ? 1 : 0;
       const far = low ? 260 : 420;
       for (const c of chunks) { c.mesh.visible = Math.hypot(c.center.x - cam.x, c.center.z - cam.z) < far + 60; if (c.trees) c.trees.visible = c.mesh.visible; }
-      windUniforms.uTime.value = t; windUniforms.uWind.value = low || settings.reduceMotion ? 0 : 1; // still on Low quality and with Reduce motion
+      trees.update(cam, far, low); windUniforms.uTime.value = t; windUniforms.uWind.value = low || settings.reduceMotion ? 0 : 1; // still on Low quality and with Reduce motion
       // the sun and its shadow follow the camera, so shadows work everywhere on the island, not just near the middle
       { const sx = Math.round(cam.x * 4) / 4, sz = Math.round(cam.z * 4) / 4; sun.target.position.set(sx, 0, sz); sun.position.set(sx - 120, 140, sz - 80); }
       water.children[0].position.x = cam.x; water.children[0].position.z = cam.z;

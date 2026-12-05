@@ -98,6 +98,7 @@ export class Game {
       if (sh.mapSize.x !== size) { sh.mapSize.set(size, size); sh.map?.dispose(); sh.map = null; }
       c.left = -half; c.right = half; c.top = half; c.bottom = -half; c.near = 1; c.far = 320; c.updateProjectionMatrix(); sh.bias = -0.0006; sh.normalBias = 0.03;
     }
+    this.view.trees.setShadows(shadows);
     for (const ch of this.view.chunks) { ch.mesh.castShadow = high || (shadows && !!ch.mesh.userData.tree); ch.mesh.receiveShadow = shadows; if (ch.trees) { ch.trees.castShadow = shadows; ch.trees.receiveShadow = shadows; } }
     for (const a of this.actors) a.char.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = shadows; });
   }
