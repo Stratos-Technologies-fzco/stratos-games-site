@@ -8,7 +8,7 @@
 //   4  additives                     breathing, lean into turns (8 deg) and acceleration (5 deg), landing compression, recoil kick, hit reacts, idle variations
 //   5  IK                            left hand to the weapon's handguard, feet to the ground (slopes, stairs; pelvis drops to the lower foot), head look-at
 import * as THREE from 'three';
-import { CELLS, directionWeights, pitchWeights, PLATEAUS, speedWeights, strideRate } from './blend';
+import { CELLS, directionWeights, pitchWeights, PLATEAUS, speedWeights, strideLength, strideRate } from './blend';
 import { type ClipBank, sampleClip } from './clips';
 import { FacingState, newFacing, stepFacing, wrap, MOVE_THRESHOLD } from './facing';
 import { solveTwoBone } from './ik';
@@ -40,6 +40,9 @@ export class CharacterAnimator {
   readonly dbg: Debug = { state: 'idle', cells: new Array(8).fill(0), speedW: [1, 0, 0, 0], rate: 1, feet: { l: [0, 0, 0], r: [0, 0, 0], lPlant: 0, rPlant: 0 }, aim: [0, 0, 1], pelvisOff: 0, bodyYaw: 0, layers: '' };
   /** 0 = full, 1 = no foot IK, 2 = base layer + aim only (set by the owner from the distance to the camera) */
   lod = 0; ground: Ground | null = null; weapon: WeaponPose | null = null; leftHandRoll = -90 * D;
+  /** The latest foot contact with the ground: `seq` goes up by one for every footfall. World x and z. */
+  readonly step = { seq: 0, x: 0, z: 0, speed: 0 };
+  private relax = 0; private carry = -0.42; private down = [false, false]; private lock = [{ x: 0, z: 0, on: false, w: 0 }, { x: 0, z: 0, on: false, w: 0 }];
   headCamRoot = new THREE.Vector3(); muzzleRoot = new THREE.Vector3(); muzzleDir = new THREE.Vector3(0, 0, 1);
   private n: number; private pelvis: number;
   private b: Record<string, number> = {};
@@ -112,11 +115,12 @@ export class CharacterAnimator {
     directionWeights(turning ? (this.facing.turning > 0 ? 0 : 0) : phi, this.cellW);
     const wLoco = this.spdW[1] + this.spdW[2] + this.spdW[3]; const rate = strideRate(effSpeed, this.spdW); this.dbg.rate = rate;
     const freq = wLoco > 0 ? (this.spdW[1] / 1.3333 + this.spdW[2] / 0.9333 + this.spdW[3] / 0.6667) / wLoco : 0.75;
-    if (wLoco > 0.02) this.phase = (this.phase + dt * freq * rate) % 1; else if (this.stopT > 0) this.phase = this.phase; // feet stay where they stopped
+    if (wLoco > 0.02) this.phase = (this.phase + (effSpeed * dt) / strideLength(this.spdW)) % 1; // by distance travelled; when standing the feet stay where they stopped
     if (this.moving && this.moveT < dt * 1.5 && this.stopT === 0 && this.spdW[0] > 0.6) this.phase = 0; // moving off from standing: the left foot leads
     this.idleT += dt;
     const clips = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop'] as const; const durs = [2.5, 1.3333, 0.9333, 0.6667];
-    this.add(this.sample(inp.crouch || this.crouchW > 0.5 ? 'Crouch_Idle_Loop' : 'Idle_Loop', this.idleT, true).p, this.tmpHip, this.spdW[0]);
+    this.add(this.sample('Idle_Loop', this.idleT, true).p, this.tmpHip, this.spdW[0] * (1 - this.crouchW));
+    this.add(this.sample('Crouch_Idle_Loop', this.idleT, true).p, this.tmpHip, this.spdW[0] * this.crouchW);
     for (let c = 0; c < 8; c++) { const wc = this.cellW[c]; if (wc < 0.002) continue; const cell = CELLS[c];
       for (let s = 1; s <= 3; s++) { const ws = this.spdW[s]; if (ws < 0.002) continue; const ph = cell.reverse ? 1 - this.phase : this.phase; this.add(this.sample(clips[s], ph * durs[s], true, false, -cell.yaw).p, this.tmpHip, wc * ws); } }
     this.result(this.pose2, this.hip2); this.dbg.cells = Array.from(this.cellW); this.dbg.speedW = [...this.spdW];
@@ -157,7 +161,8 @@ export class CharacterAnimator {
     if (!full) {
       // ---- 2 upper-body weapon pose
       const kind = inp.hold; const hasGun = inp.armed && kind !== 'none'; const sprinting = inp.sprint && this.speed > 4.6;
-      const wTarget = inp.emote ? 0 : hasGun ? (sprinting && !ready ? 0.4 : 1) : 0; this.weaponW = damp(this.weaponW, wTarget, 0.12, dt);
+      const loose = hasGun && kind === 'pistol' && !ready && this.moving; this.relax = damp(this.relax, loose ? 1 : 0, ready ? 0.04 : 0.18, dt);
+      const wTarget = inp.emote ? 0 : hasGun ? (sprinting && !ready ? 0.4 : 1) * (1 - 0.82 * this.relax) : 0; this.weaponW = damp(this.weaponW, wTarget, ready ? 0.05 : 0.14, dt);
       if (this.weaponW > 0.01) {
         let name = 'Pistol_Idle_Loop', time = this.t % 1.667, loop = true; const parts: [string, number, number][] = [];
         if (kind === 'melee') { name = 'Sword_Idle'; time = this.t; if (inp.kick > 0.05) { name = 'Sword_Attack'; time = (1 - inp.kick) * this.bank.get('Sword_Attack').duration; loop = false; } parts.push([name, time, 1]); }
@@ -176,7 +181,8 @@ export class CharacterAnimator {
     this.fk();
     // ---- 3 aim offset: counter-twist the hips' strafe yaw, add the aim yaw, spread over the spine 35 / 35 / 30
     const gun = !full && inp.armed && inp.hold !== 'melee' && inp.hold !== 'none' && !inp.heal && inp.throwT <= 0 && !inp.emote; const spine = [B.spine_01, B.spine_02, B.spine_03], share = [0.35, 0.35, 0.3];
-    const carryPitch = this.dbg.state === 'sprint' ? -0.75 : -0.42; // low ready: barrel forward and down
+    this.carry = damp(this.carry, this.dbg.state === 'sprint' ? -0.75 : -0.42, 0.18, dt); const carryPitch = this.carry; // low ready: barrel forward and down
+    const loose = inp.hold === 'pistol' ? this.relax : 0; const before = loose > 0.01 ? this.lq.slice() : null;
     if (gun) {
       let pelvisYaw = 0; for (let c = 0; c < 8; c++) pelvisYaw += this.cellW[c] * -CELLS[c].yaw;
       const want = twist - pelvisYaw; for (let i = 0; i < 3; i++) this.rot(spine[i], 0, 1, 0, want * share[i]); this.fk();
@@ -187,13 +193,16 @@ export class CharacterAnimator {
         for (let i = 0; i < 3; i++) this.rot(spine[i], 0, 1, 0, eY * share[i]); this.fk(); this.barrel(); const ax = this.v.t.copy(this.muzzleDir).cross(Y); const al = ax.length();
         if (al > 1e-3) { ax.divideScalar(al); const eP2 = wantPitch - Math.asin(Math.max(-1, Math.min(1, this.muzzleDir.y))); for (let i = 0; i < 3; i++) this.rot(spine[i], ax.x, ax.y, ax.z, eP2 * share[i]); this.fk(); }
       }
+      if (before) { this.mix(this.lq, before, loose); this.fk(); }
       this.dbg.layers += 'aim ';
     } else if (!full && inp.armed && inp.hold === 'melee') { for (let i = 0; i < 3; i++) this.rot(spine[i], 0, 1, 0, twist * share[i]); }
     // ---- 4 additives (about root-space axes: X pitches forward, Z rolls to the right, Y turns left)
     if (!full && this.lod < 2) {
-      const breath = Math.sin(this.t * Math.PI * 2 * 0.27); this.rot(B.spine_03, 1, 0, 0, breath * 0.012); this.rot(B.clavicle_l, 0, 0, 1, breath * 0.006); this.rot(B.clavicle_r, 0, 0, 1, -breath * 0.006);
+      const still = 1 - smooth(0.1, 0.8, this.speed); const breath = Math.sin(this.t * Math.PI * 2 * 0.27), deep = 1 + still * 1.4; this.rot(B.spine_03, 1, 0, 0, breath * 0.012 * deep); this.rot(B.clavicle_l, 0, 0, 1, breath * 0.008 * deep); this.rot(B.clavicle_r, 0, 0, 1, -breath * 0.008 * deep); this.hip[UP] += breath * 0.004 * still;
+      // gait: the hips bob twice a cycle and the shoulders turn against the hips (kept small while aiming, so the barrel stays true)
+      const gait = smooth(0.3, 1.5, this.speed) * (1 - this.jumpW); if (gait > 0.01) { const swing = Math.sin(this.phase * Math.PI * 2), k = gait * (ready ? 0.2 : 1); this.hip[UP] += Math.cos(this.phase * Math.PI * 4) * 0.022 * gait; this.rot(B.pelvis, 0, 1, 0, -swing * 3.5 * D * gait); this.rot(B.spine_02, 0, 1, 0, swing * 4.5 * D * k); this.rot(B.spine_03, 0, 1, 0, swing * 4.5 * D * k); this.rot(B.Head, 0, 1, 0, -swing * 5 * D * k); }
       // lean into turns up to 8 deg, proportional to turn speed; lean into acceleration up to 5 deg
-      const rollT = -Math.max(-1, Math.min(1, this.facing.angVel / (540 * D))) * 8 * D * smooth(0.5, 3, this.speed); const pitchT = Math.max(-1, Math.min(1, this.accel / 8)) * 5 * D;
+      const rollT = -Math.max(-1, Math.min(1, this.facing.angVel / (540 * D))) * 8 * D * smooth(0.5, 3, this.speed); const pitchT = Math.max(-1, Math.min(1, this.accel / 6)) * 10 * D + (this.dbg.state === 'sprint' ? 4 * D : 0);
       this.lean.roll = damp(this.lean.roll, rollT, 0.12, dt); this.lean.pitch = damp(this.lean.pitch, pitchT, 0.15, dt);
       this.rot(B.pelvis, 0, 0, 1, this.lean.roll * 0.4); this.rot(B.spine_01, 0, 0, 1, this.lean.roll * 0.3); this.rot(B.spine_02, 0, 0, 1, this.lean.roll * 0.3);
       this.rot(B.pelvis, 1, 0, 0, this.lean.pitch * 0.3); this.rot(B.spine_02, 1, 0, 0, this.lean.pitch * 0.4); this.rot(B.spine_03, 1, 0, 0, this.lean.pitch * 0.3);
@@ -208,24 +217,30 @@ export class CharacterAnimator {
     }
     this.fk();
     // ---- 5 IK
-    if (!full) { if (this.lod < 2) this.leftHandIK(inp, dt); if (this.lod < 1) this.footIK(inp, dt); else this.pelvisOff = damp(this.pelvisOff, 0, 0.1, dt); if (this.lod < 2) this.headLook(inp, ready); }
+    if (!full) { if (this.lod < 2) this.leftHandIK(inp, dt); if (this.lod < 1) this.footIK(inp, dt); else this.pelvisOff = damp(this.pelvisOff, 0, 0.1, dt); if (this.lod < 2) { this.headLook(inp, ready); this.glance(ready); } }
     this.fk(); this.barrel(); this.writeSocketOutputs();
     this.dbg.bodyYaw = this.facing.bodyYaw; this.dbg.aim = [this.muzzleDir.x, this.muzzleDir.y, this.muzzleDir.z];
   }
 
   private idleVariation(inp: AnimInput, dt: number) {
     const iv = this.idleVar, B = this.b;
-    if (this.moving || this.stopT < 3 || !inp.onGround) { iv.kind = -1; iv.next = 8 + Math.random() * 4; iv.t = 0; return; }
+    if (this.moving || this.stopT < 1.5 || !inp.onGround) { iv.kind = -1; iv.next = 2 + Math.random() * 2; iv.t = 0; return; }
     iv.next -= dt; if (iv.next <= 0 && iv.kind < 0) { iv.kind = Math.floor(Math.random() * 3); iv.t = 0; }
     if (iv.kind >= 0) { iv.t += dt; const dur = 2.6, p = iv.t / dur, env = Math.sin(Math.min(1, p) * Math.PI);
       if (iv.kind === 0) { this.rot(B.Head, 0, 1, 0, Math.sin(p * Math.PI * 2) * 0.5 * env); this.rot(B.spine_03, 0, 1, 0, Math.sin(p * Math.PI * 2) * 0.12 * env); }
       else if (iv.kind === 1) { this.rot(B.pelvis, 0, 0, 1, 0.07 * env); this.rot(B.spine_02, 0, 0, 1, -0.05 * env); this.hip[0] += 0.02 * env; }
       else { this.rot(B.Head, 1, 0, 0, 0.35 * env); this.rot(B.spine_03, 1, 0, 0, 0.1 * env); }
-      if (iv.t >= dur) { iv.kind = -1; iv.next = 8 + Math.random() * 4; } }
+      if (iv.t >= dur) { iv.kind = -1; iv.next = 4 + Math.random() * 4; } }
+  }
+
+  /** Small wandering head movements while standing at ease. */
+  private glance(ready: boolean) {
+    const k = (1 - smooth(0.1, 0.6, this.speed)) * (ready ? 0 : 1); if (k < 0.01 || this.dbg.state === 'dead') return;
+    this.rot(this.b.Head, 0, 1, 0, (Math.sin(this.t * 0.43) * 0.13 + Math.sin(this.t * 1.07 + 1) * 0.07) * k); this.rot(this.b.Head, 1, 0, 0, Math.sin(this.t * 0.71) * 0.045 * k); this.fk();
   }
 
   /** Forgets one-shot state (death timer, landing) when a survivor respawns. */
-  reset() { this.deadT = 0; this.landT = 0; this.rollT = 0; this.jumpW = 0; this.hitEnv = 0; this.kickEnv = 0; }
+  reset() { for (const l of this.lock) { l.on = false; l.w = 0; } this.relax = 0; this.deadT = 0; this.landT = 0; this.rollT = 0; this.jumpW = 0; this.hitEnv = 0; this.kickEnv = 0; }
   /** Weapon frame in root space: where the weapon's origin and rotation are, from the right hand's current pose (needs a current fk()). */
   weaponFrame(origin: THREE.Vector3, rot: THREE.Quaternion) {
     const B = this.b, S = this.sockets; const hand = this.boneQ(B.hand_r, this.q.b).clone(); rot.copy(hand).multiply(S.handR.q);
@@ -255,7 +270,7 @@ export class CharacterAnimator {
   }
   private leftHandIK(inp: AnimInput, dt: number) {
     const gun = inp.armed && inp.hold !== 'none' && inp.hold !== 'melee' && this.weapon?.left && !inp.reload && !inp.heal && inp.throwT <= 0 && !inp.emote;
-    this.leftIK = damp(this.leftIK, gun ? (inp.sprint && !inp.aiming && this.speed > 4.6 ? 0.7 : 1) : 0, 0.08, dt); if (this.leftIK < 0.01 || !this.weapon?.left) return;
+    this.leftIK = damp(this.leftIK, gun ? (inp.sprint && !inp.aiming && this.speed > 4.6 ? 0.7 : 1) * (inp.hold === 'pistol' ? 1 - this.relax : 1) : 0, 0.08, dt); if (this.leftIK < 0.01 || !this.weapon?.left) return;
     const B = this.b, S = this.sockets, rig = this.rig;
     // weapon frame in root space
     const hq = this.boneQ(B.hand_r, this.q.a).multiply(S.handR.q); const origin = this.bone(B.hand_r, this.v.a).clone().add(S.handR.p.clone().applyQuaternion(this.boneQ(B.hand_r, this.q.b))).add(this.weapon.grip.clone().multiplyScalar(-1).applyQuaternion(hq));
@@ -270,7 +285,7 @@ export class CharacterAnimator {
   }
   private footIK(inp: AnimInput, dt: number) {
     const B = this.b, rig = this.rig; const g = this.ground; const active = g && inp.onGround && this.rollT <= 0 && !inp.slide; const feet = [B.foot_l, B.foot_r], thighs = [B.thigh_l, B.thigh_r], calves = [B.calf_l, B.calf_r];
-    if (!active) { this.pelvisOff = damp(this.pelvisOff, 0, 0.1, dt); this.footPlant[0] = this.footPlant[1] = 0; this.dbg.pelvisOff = this.pelvisOff; if (Math.abs(this.pelvisOff) > 1e-4) { this.hip[UP] += this.pelvisOff; this.fk(); } return; }
+    if (!active) { for (const l of this.lock) { l.on = false; l.w = 0; } this.pelvisOff = damp(this.pelvisOff, 0, 0.1, dt); this.footPlant[0] = this.footPlant[1] = 0; this.dbg.pelvisOff = this.pelvisOff; if (Math.abs(this.pelvisOff) > 1e-4) { this.hip[UP] += this.pelvisOff; this.fk(); } return; }
     const cy = Math.cos(this.facing.bodyYaw), sy = Math.sin(this.facing.bodyYaw);
     const world = (b: number) => { const x = rig.wp[b * 3], z = rig.wp[b * 3 + 2]; return [this.rootX + x * cy + z * sy, this.rootZ - x * sy + z * cy]; };
     const rest = rig.restP; void rest; const ankle = 0.086; const delta = [0, 0], h = [0, 0];
@@ -279,12 +294,17 @@ export class CharacterAnimator {
     const drop = Math.min(0, Math.min(delta[0], delta[1])); const tgtOff = Math.max(-0.5, drop); this.pelvisOff = damp(this.pelvisOff, tgtOff, 0.09, dt); this.hip[UP] += this.pelvisOff; this.fk(); this.dbg.pelvisOff = this.pelvisOff;
     for (let i = 0; i < 2; i++) {
       const hh = Math.max(0, rig.wp[feet[i] * 3 + 1] - ankle); const plant = 1 - smooth(0.03, 0.16, hh); this.footPlant[i] = plant;
-      const [wx, wz] = world(feet[i]); const e = 0.18; const gy = g!.height(wx, wz), gx1 = g!.height(wx + e, wz), gz1 = g!.height(wx, wz + e);
+      let [wx, wz] = world(feet[i]); const e = 0.18;
+      if (plant > 0.6 && !this.down[i]) { this.down[i] = true; if (this.speed > 0.6) { this.step.seq++; this.step.x = wx; this.step.z = wz; this.step.speed = this.speed; } } else if (plant < 0.25) this.down[i] = false;
+      // a planted foot holds its spot on the ground while the body passes over it, and lets go when it lifts or is left too far behind
+      const L = this.lock[i]; if (!L.on && plant > 0.75 && this.speed > 0.3) { L.on = true; L.x = wx; L.z = wz; } else if (L.on && (plant < 0.45 || Math.hypot(wx - L.x, wz - L.z) > 0.32 || this.speed <= 0.3)) L.on = false;
+      L.w = damp(L.w, L.on ? 1 : 0, L.on ? 0.02 : 0.07, dt);
+      let ox = 0, oz = 0; if (L.w > 0.01) { let dx = (L.x - wx) * L.w, dz = (L.z - wz) * L.w; const d = Math.hypot(dx, dz); if (d > 0.32) { dx *= 0.32 / d; dz *= 0.32 / d; } ox = dx * cy - dz * sy; oz = dx * sy + dz * cy; wx += dx; wz += dz; } const gy = g!.height(wx, wz), gx1 = g!.height(wx + e, wz), gz1 = g!.height(wx, wz + e);
       const nWorld = new THREE.Vector3(-(gx1 - gy) / e, 1, -(gz1 - gy) / e).normalize(); const nRoot = nWorld.clone().applyAxisAngle(Y, -this.facing.bodyYaw);
       const fp = this.bone(feet[i], this.v.t).clone();
       // foot target: animated height above the ground it is over, re-based onto the real ground; never below the ground
       const above = Math.max(0, fp.y - ankle); const ty = (gy - this.rootY) + ankle + above;
-      const target = new THREE.Vector3(fp.x, ty, fp.z); const origFootQ = this.boneQ(feet[i], this.q.b).clone();
+      const target = new THREE.Vector3(fp.x + ox, ty, fp.z + oz); const origFootQ = this.boneQ(feet[i], this.q.b).clone();
       const kneeDir = this.v.pole.set(0, 0.15, 1).normalize();
       this.twoBone(thighs[i], calves[i], feet[i], target, kneeDir);
       // foot flat on the surface, blended by how planted it is

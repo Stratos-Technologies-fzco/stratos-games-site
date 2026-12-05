@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { CELLS, directionWeights, pitchWeights, speedWeights, strideRate, SPEED_STOPS } from './blend';
+import { CELLS, directionWeights, pitchWeights, speedWeights, strideLength, strideRate, SPEED_STOPS } from './blend';
 import { FacingState, newFacing, stepFacing, wrap } from './facing';
 import { solveTwoBone } from './ik';
 
@@ -25,6 +25,10 @@ describe('blend space', () => {
   it('stride rate stays inside the 0.8 - 1.2 warp range and is 1 when the speed matches a clip', () => {
     for (let s = 0.5; s <= 9; s += 0.1) { const r = strideRate(s, speedWeights(s)); expect(r).toBeGreaterThanOrEqual(0.8); expect(r).toBeLessThanOrEqual(1.2); }
     expect(strideRate(SPEED_STOPS[2], speedWeights(SPEED_STOPS[2]))).toBeCloseTo(1, 2); expect(strideRate(4.5, speedWeights(4.5))).toBeCloseTo(4.5 / 5.357, 3); // the game's walk speed is the jog loop at x0.84
+  });
+  it('the walk cycle is driven by distance: one cycle covers the ground the clip covers', () => {
+    expect(strideLength(speedWeights(SPEED_STOPS[1]))).toBeCloseTo(SPEED_STOPS[1] * 1.3333, 3); expect(strideLength(speedWeights(4.5))).toBeCloseTo(SPEED_STOPS[2] * 0.9333, 3);
+    const mix = strideLength(speedWeights(2.5)); expect(mix).toBeGreaterThan(strideLength(speedWeights(1))); expect(mix).toBeLessThan(strideLength(speedWeights(4.5)));
   });
   it('pitch weights sum to 1 and clamp at 70 degrees', () => { for (let p = -100; p <= 100; p += 5) expect(pitchWeights(p * D).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6); expect(pitchWeights(90 * D)[2]).toBe(1); });
 });

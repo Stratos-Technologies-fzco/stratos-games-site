@@ -66,3 +66,19 @@ Fire rate (`rpm`), `spread`, `recoil`, `damage`, `mag` and `reload` are on the s
 | Sound feel not checked by ear | Tests ran without listening; sounds are synthesised, as before |
 | No new hills or ground shapes | Ground variety is colour and added cover; reshaping the terrain would move every building and loot point |
 | Shards cannot buy anything | There is no Shard shop or item list yet; the game now says so |
+
+## Natural trees
+- Broadleaf trees, palms and bushes are built in code: bent, tapered trunks with bark and limbs, crowns of many leaf-cluster cards with soft shading, and palms with drooping fronds and coconuts. Textures are painted at start-up, so nothing new is downloaded.
+- Drawn as instances per 80 m area, with a light version beyond 85 m and on Low quality. They sway in the wind. On the development desktop: about 1.7 ms more per frame, still 60 FPS.
+- Sizes match the old models, so hiding and bullet blocking behave as before.
+
+## Walking and character motion
+The rigged humanoid, walk / jog / sprint / crouch clips, upper-body aiming and ground foot placement already existed. Added or fixed:
+- A pistol carried while moving now hangs from a swinging arm. Before, the gun pose froze the upper body.
+- The walk cycle advances by distance travelled, and a planted foot holds its spot until it lifts.
+- Hip bob, shoulder counter-twist, stronger lean into starts and stops, smoother blends into crouch and sprint.
+- Backpack bounce, deeper idle breathing, wandering head look, idle movements sooner.
+- A footstep sound and a puff (grass, sand, water or hard floor) on each real foot contact, also for survivors within 22 m.
+- Longer neck, larger head, darker knee pads and sleeve cuffs.
+
+Not done: no new Mixamo or Meshy model or clips (the existing Quaternius rig covers them); footstep puffs only for survivors close enough to have foot placement (25 m); not checked by ear.

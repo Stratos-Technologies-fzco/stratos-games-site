@@ -20,9 +20,27 @@ const bodyCache = new Map<string, Promise<THREE.Group>>();
 const loadBody = (body: 'male' | 'female') => { let p = bodyCache.get(body); if (!p) { p = loader.loadAsync(`models/Characters/humanoid_${body}.glb`).then((g) => g.scene); bodyCache.set(body, p); } return p; };
 let bankPromise: Promise<ClipBank> | null = null; let bankRig: Rig | null = null;
 function getBank(rig: Rig): Promise<ClipBank> { return bankPromise ??= loadRawClips().then((raw) => { bankRig = rig; return new ClipBank(rig, raw); }); }
-const atlasTex = new Map<number, THREE.Texture>();
-function atlasTexture(size: number): THREE.Texture {
-  let t = atlasTex.get(size); if (!t) { t = new THREE.TextureLoader().load(`models/Characters/atlas_${size}.png`); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; atlasTex.set(size, t); } return t;
+const atlasTex = new Map<number, Promise<THREE.Texture>>();
+/** The colour atlas, with knee pads and sleeve cuffs darkened so the knees and elbows read from a distance. */
+function atlasTexture(size: number): Promise<THREE.Texture> {
+  let t = atlasTex.get(size); if (t) return t;
+  t = new THREE.ImageLoader().loadAsync(`models/Characters/atlas_${size}.png`).then((img) => {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, 0); const cell = img.width / atlas.grid, col = (n: string) => atlas.regions.indexOf(n);
+    for (const row of atlas.rows) for (const [to, from, shade] of [['knee', 'trousers', 0.5], ['cuff', 'sleeve', 0.55]] as const) { const d = x.getImageData(Math.floor((col(from) + 0.5) * cell), Math.floor((row.row + 0.5) * cell), 1, 1).data; x.fillStyle = `rgb(${d[0] * shade},${d[1] * shade},${d[2] * shade})`; x.fillRect(col(to) * cell, row.row * cell, cell, cell); }
+    const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; return tex;
+  });
+  atlasTex.set(size, t); return t;
+}
+/** Gives the backpack its own bone under the upper spine, so it can bounce a moment behind the body. */
+function addPackBone(meshes: THREE.SkinnedMesh[]): THREE.Bone | null {
+  const skel = meshes[0].skeleton, at = skel.bones.findIndex((b) => b.name === 'spine_03'); if (at < 0) return null;
+  const pack = new THREE.Bone(); pack.name = 'pack'; skel.bones[at].add(pack); const index = skel.bones.length, regions = ['pack', 'roll'].map((n) => atlas.regions.indexOf(n));
+  const next = new THREE.Skeleton([...skel.bones, pack], [...skel.boneInverses, skel.boneInverses[at].clone()]);
+  for (const m of meshes) {
+    const g = m.geometry; if (!g.userData.pack) { g.userData.pack = true; const uv = g.getAttribute('uv'), si = g.getAttribute('skinIndex'), sw = g.getAttribute('skinWeight'); for (let i = 0; i < uv.count; i++) if (regions.includes(Math.floor(uv.getX(i) * atlas.grid))) { si.setXYZW(i, index, 0, 0, 0); sw.setXYZW(i, 1, 0, 0, 0); } si.needsUpdate = sw.needsUpdate = true; }
+    m.bind(next, m.bindMatrix);
+  }
+  return pack;
 }
 const atlasSize = () => (settings.quality === 'low' || (settings.quality === 'auto' && matchMedia('(pointer: coarse)').matches) ? 512 : 1024);
 
@@ -44,6 +62,7 @@ export class Humanoid implements Avatar {
   static refY = 0;
   root = new THREE.Group(); body = new THREE.Group(); weapon: THREE.Object3D | null = null; weaponName = ''; ready = false; height = 1.84;
   animator: CharacterAnimator | null = null; wing: THREE.Object3D | null = null; headCam = new THREE.Vector3(); lod = 0;
+  private pack: THREE.Bone | null = null; private spine = -1; private packY = 0; private packV = 0; private packSet = false; private stepSeen = 0; private tq = new THREE.Quaternion();
   private bones: THREE.Bone[] = []; private pelvisBone!: THREE.Bone; private meshes: THREE.SkinnedMesh[] = []; private mat!: THREE.MeshLambertMaterial;
   private handSock!: THREE.Object3D; private hold: Hold = 'none'; private recoil = 0; private muzzleLocal: THREE.Vector3 | null = null;
   private inp: AnimInput = defaultInput(); private acc = 0; private tDead = 0; private wantWing = false; private wingK = 0; private flashT = 0; private isFar = false; private distance = 0;
@@ -57,12 +76,16 @@ export class Humanoid implements Avatar {
     const row = atlas.rows.find((r) => r.id === this.model) ?? atlas.rows[0]; const src = await loadBody(row.body as 'male' | 'female'); const scene = cloneSkinned(src) as THREE.Group; this.body.add(scene);
     scene.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh) { this.meshes[Number(m.name.slice(-1))] = m; m.frustumCulled = false; m.castShadow = false; } });
     const skel = this.meshes[0].skeleton; this.bones = skel.bones; this.pelvisBone = this.bones.find((b) => b.name === 'pelvis')!;
-    const tex = atlasTexture(atlasSize()).clone(); tex.offset.set(0, row.row / atlas.grid); tex.needsUpdate = true; this.mat = new THREE.MeshLambertMaterial({ map: tex });
+    // proportions: a slightly longer neck and a larger head
+    const head = this.bones.find((b) => b.name === 'Head'); if (head) { head.position.multiplyScalar(1.3); head.scale.setScalar(1.13); }
+    const atlasMap = await atlasTexture(atlasSize());
+    this.pack = addPackBone(this.meshes.filter(Boolean));
+    const tex = atlasMap.clone(); tex.offset.set(0, row.row / atlas.grid); tex.needsUpdate = true; this.mat = new THREE.MeshLambertMaterial({ map: tex });
     for (const m of this.meshes) m.material = this.mat;
     const rig = new Rig(this.bones); const bank = await getBank(rig); if (bankRig && bankRig.names.join() !== rig.names.join()) throw new Error('humanoid: male and female skeletons differ');
     const sock = (n: string) => scene.getObjectByName(n)!; this.handSock = sock('hand_r_weapon'); const hl = sock('hand_l_ik'), hc = sock('head_cam');
     const sockets: Sockets = { handR: { p: this.handSock.position.clone(), q: this.handSock.quaternion.clone() }, handL: { p: hl.position.clone(), q: hl.quaternion.clone() }, headCam: { p: hc.position.clone() } };
-    this.animator = new CharacterAnimator(rig, bank, sockets); this.animator.ground = Humanoid.ground; this.setLod(0); this.ready = true;
+    this.spine = rig.i('spine_03'); this.animator = new CharacterAnimator(rig, bank, sockets); this.animator.ground = Humanoid.ground; this.setLod(0); this.ready = true;
   }
 
   async setWeapon(name: string | null) {
@@ -79,6 +102,15 @@ export class Humanoid implements Avatar {
   }
   setLod(l: number) { this.lod = l; this.meshes.forEach((m, i) => { if (m) m.visible = i === l; }); if (this.animator) this.animator.lod = l; }
   setFar(on: boolean) { this.isFar = on; }
+  /** The footfall that happened since the last call, if any. */
+  takeStep(): { x: number; z: number; speed: number } | null { const s = this.animator?.step; if (!s || s.seq === this.stepSeen) return null; this.stepSeen = s.seq; return s; }
+  /** The pack follows the upper back on a soft spring, so it settles just after each step, landing or stop. */
+  private bouncePack(dt: number) {
+    if (!this.pack || !this.animator) return; const w = this.animator.rig.wq, y = this.root.position.y + this.animator.rig.wp[this.spine * 3 + 1];
+    if (!this.packSet || Math.abs(y - this.packY) > 0.6) { this.packSet = true; this.packY = y; this.packV = 0; }
+    for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); this.packV += ((y - this.packY) * 260 - this.packV * 14) * h; this.packY += this.packV * h; }
+    const off = Math.max(-0.06, Math.min(0.06, this.packY - y)); const i = this.spine * 4; this.tq.set(w[i], w[i + 1], w[i + 2], w[i + 3]).invert(); this.pack.position.set(0, off, 0).applyQuaternion(this.tq); this.pack.rotation.x = off * 1.6;
+  }
   /** Distance to the camera (m) picks the animation and mesh level: 0-25 full, 25-60 no foot IK and 30 fps, 60-150 base + aim only at 10 fps. Phones and Low quality use half these distances to stay inside the animation time budget. */
   setDistance(d: number) { this.distance = d; const k = settings.quality === 'low' || (settings.quality === 'auto' && matchMedia('(pointer: coarse)').matches) ? 0.5 : 1; const l = d <= 25 * k ? 0 : d <= 60 * k ? 1 : 2; if (l !== this.lod && this.ready) this.setLod(l); }
   flash(t: number) { this.flashT = t; if (this.mat) this.mat.emissive.setHex(0xff6a6a); }
@@ -96,7 +128,7 @@ export class Humanoid implements Avatar {
     i.hit = s.hit; i.hitDir = wrap(s.hitFrom - this.animator.facing.bodyYaw); i.dead = s.dead; i.mode = s.mode; i.emote = s.emote; i.fallLanded = s.fallLanded;
     const p = this.root.position; Humanoid.refY = p.y; this.animator.update(i, p.x, p.y, p.z);
     const q = this.animator.lq, bones = this.bones; for (let b = 1; b < bones.length; b++) bones[b].quaternion.set(q[b * 4], q[b * 4 + 1], q[b * 4 + 2], q[b * 4 + 3]);
-    this.pelvisBone.position.set(this.animator.hip[0], this.animator.hip[1], this.animator.hip[2]);
+    this.pelvisBone.position.set(this.animator.hip[0], this.animator.hip[1], this.animator.hip[2]); this.bouncePack(dt);
     this.root.rotation.y = this.animator.facing.bodyYaw; this.headCam.copy(this.animator.headCamRoot);
     // wing: opens over 0.7 s with a small overshoot, folds in 0.25 s
     if (this.wing) { this.wingK = this.wantWing ? Math.min(1, this.wingK + dt / 0.7) : Math.max(0, this.wingK - dt / 0.25); const k = this.wingK - 1; const e = this.wantWing ? 1 + 2.70158 * k * k * k + 1.70158 * k * k : this.wingK; this.wing.scale.setScalar(Math.max(0.01, e)); this.wing.visible = this.wingK > 0.01; }

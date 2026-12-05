@@ -43,6 +43,11 @@ export function strideRate(speed: number, w: number[], stops: number[] = SPEED_S
   if (clipSpeed < 0.3) return 1;
   return Math.min(1.2, Math.max(0.8, speed / clipSpeed));
 }
+/** Metres covered by one full walk cycle of the blended gait. The cycle advances by distance travelled, so feet keep pace with the ground at any speed. */
+export function strideLength(w: number[], stops: number[] = SPEED_STOPS, durations: number[] = [2.5, 1.3333, 0.9333, 0.6667]): number {
+  let len = 0, sum = 0; for (let i = 1; i < stops.length; i++) { len += w[i] * stops[i] * durations[i]; sum += w[i]; }
+  return sum > 1e-4 ? len / sum : stops[1] * durations[1];
+}
 /** Blend weights for the aim offset's pitch poses (down / level / up), pitch in radians, -70..+70 degrees. Sums to 1. */
 export function pitchWeights(pitch: number, out: number[] = [0, 0, 0]): number[] {
   const lim = 70 * D; const p = Math.max(-lim, Math.min(lim, pitch)) / lim; // -1 (down) .. +1 (up)

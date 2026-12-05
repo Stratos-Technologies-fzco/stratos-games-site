@@ -36,7 +36,7 @@ export class Game {
   actors: Actor[] = []; player!: Actor; items: GroundItem[] = []; dummies: Dummy[] = []; projectiles: Projectile[] = []; grenades: Grenade[] = []; smokes: SmokeCloud[] = []; barriers: BarrierObj[] = [];
   phase: 'menu' | 'flight' | 'playing' | 'ended' = 'menu'; mode: Mode = 'solo'; time = 0; matchT = 0; flightT = 0; zonePlan!: ZonePlan; zone: ZoneState | null = null; lastPhase = 0;
   rand = mulberry32(1); plane!: THREE.Object3D; planeStart = V(); planeDir = V(); planeSpeed = 0; kiosks: { x: number; z: number; y: number; last: { lastAt: number } }[] = [];
-  hud: Hud; feed: FeedRow[] = []; private fx!: Fx; private shellAt = V(); private tracerEnd = V(); private tipV = V(); private ghost: THREE.Object3D | null = null; placing = false;
+  hud: Hud; feed: FeedRow[] = []; private fx!: Fx; private shellAt = V(); private tracerEnd = V(); private tipV = V(); private footPos = V(); private ghost: THREE.Object3D | null = null; placing = false;
   private raf = 0; private last = 0; private hudT = 0; private lootT = 0; private botT = 0; private bushT = 0; private fpsAcc = 0; private fpsN = 0; fps = 60; private lowFpsT = 0; private res = 1;
   survivor: Survivor = 'survivor_kiran'; spectateTarget: Actor | null = null; animMs = 0; private animMsAcc = 0; hurtT = 0; hitKill = false; private tipsShown = new Set<string>(); private tipText = ''; private tipKey = ''; private tipT = 0; private tagSeen: Actor[] = []; private hunters: Actor[] | null = null; private landedT = -1; private landedAt = 0; private lootAim: GroundItem | null = null; private tagT = 0; rookie = false; tutT = 0; toasts: { id: number; text: string; color: string; t: number }[] = []; private toastId = 0; private lootMapT = 0; private lootMap: { x: number; z: number; r: number }[] = []; elimRes: Result | null = null; revived = false; shieldT = 0; deadT = 0; diedMatchT = 0; specYaw = 0; specPitch = 0; landInfo: { x: number; z: number; secs: number; dist: number } | null = null; private landMark!: THREE.Group; env: BotEnv; botCount = 0; botsInTraining = false; bushes: { x: number; z: number }[] = []; marker: { x: number; z: number } | null = null;
   private footT = 0; private chat = ''; private chatT = 0; private shake = 0; private numbers: Hud['numbers'] = []; private shotsHeard: { x: number; z: number; t: number; id?: number }[] = []; private dmgArcs: { a: number; t: number }[] = [];
@@ -422,7 +422,7 @@ export class Game {
     if (res.landedFall > 0) { const fallM = Math.max(0, a.fallStartY - a.body.y); const dmg = fallDamage(fallM); if (dmg > 0) this.hurt(a, null, dmg, false, 'a fall', true); an.fallLanded = fallM; if (a.isPlayer && fallM > 3) this.shake = 0.4; }
     a.speedNow = Math.hypot(a.body.x - (a.char.root.position.x), a.body.z - (a.char.root.position.z)) / Math.max(dt, 1e-3);
     if (a.body.y < -6) this.hurt(a, null, 999, false, 'the sea', true);
-    this.footT += dt * 0; if (a.isPlayer && a.body.onGround && a.speedNow > 2.5) { this.footT -= dt; if (this.footT < 0) { this.footT = c.sprint ? 0.27 : 0.4; audio.play('steps', { gain: 0.3 }); } }
+    this.footT += dt * 0; if (a.isPlayer && !a.char.takeStep && a.body.onGround && a.speedNow > 2.5) { this.footT -= dt; if (this.footT < 0) { this.footT = c.sprint ? 0.27 : 0.4; audio.play('steps', { gain: 0.3 }); } }
     // ---- weapon actions
     const swap = c.slot >= 0; void swap;
     if (a.reloadT > 0) { a.reloadT -= dt; if (c.fire && wd?.reloadPerShell && gun && gun.mag > 0) { a.reloadT = 0; } if (a.reloadT <= 0) this.finishReload(a); }
@@ -451,6 +451,17 @@ export class Game {
     if (a.mode === 'skydive' || a.mode === 'glide') { r.rotation.x = 0; }
     const g = this.gun(a); void a.char.setWeapon(a.mode === 'ground' && g ? g.id : null);
     a.char.setFar(far && a.alive); a.char.setDistance?.(a.isPlayer ? 0 : Math.hypot(a.body.x - this.camera.position.x, a.body.z - this.camera.position.z)); const t0 = performance.now(); a.char.update(dt, a.anim, far); this.animMsAcc += performance.now() - t0;
+    const step = a.char.takeStep?.(); if (step && a.alive && a.mode === 'ground') this.footfall(a, step);
+  }
+
+  /** A footstep sound and a puff of dust, grass, sand or spray where the foot lands. */
+  private footfall(a: Actor, s: { x: number; z: number; speed: number }) {
+    const away = Math.hypot(a.body.x - this.player.body.x, a.body.z - this.player.body.z); if (!a.isPlayer && away > 22) return;
+    const quiet = a.body.crouch ? 0.45 : 1, hard = s.speed > 5;
+    if (a.isPlayer) audio.play('steps', { gain: (hard ? 0.42 : 0.3) * quiet }); else audio.playAt('steps', a.body.x - this.player.body.x, a.body.z - this.player.body.z, this.player.yaw, 22, true);
+    const ground = this.world.terrain.height(s.x, s.z), onFloor = a.body.y - ground > 0.25; const cd = coastDist(s.x, s.z), wet = !onFloor && (cd < 0 || inRiver(s.x, s.z));
+    const color = wet ? 0xaad8f0 : onFloor ? 0xb7ab98 : cd < 12 || ground < 1.2 ? 0xd9bd85 : 0x7f9a4e;
+    this.footPos.set(s.x, a.body.y + 0.06, s.z); this.fx.burst(this.footPos, color, wet ? 5 : hard ? 4 : 2, hard ? 1.5 : 0.9, hard ? 0.075 : 0.055);
   }
 
   // ------------------------------------------------------------------ weapons

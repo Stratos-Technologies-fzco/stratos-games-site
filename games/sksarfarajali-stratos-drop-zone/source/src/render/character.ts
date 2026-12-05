@@ -17,7 +17,10 @@ export interface AnimState {
   yaw: number; vx: number; vz: number; firing: boolean; sprint: boolean; reloadP: number; hitFrom: number;
 }
 /** What the game needs from a survivor model: the old procedural Character and the new skinned Humanoid both provide it. */
+export interface Footfall { x: number; z: number; speed: number }
 export interface Avatar {
+  /** The footfall since the last call, if this avatar tracks its feet. */
+  takeStep?(): Footfall | null;
   root: THREE.Group; weapon: THREE.Object3D | null; weaponName: string;
   load(): Promise<void>; setWeapon(name: string | null): Promise<void>; setWing(on: boolean): Promise<void>; update(dt: number, s: AnimState, far?: boolean): void; setFar(on: boolean): void; flash(t: number): void; resetDeath(): void;
   setDistance?(d: number): void; muzzleWorld?(out: THREE.Vector3): boolean; headCam?: THREE.Vector3;
