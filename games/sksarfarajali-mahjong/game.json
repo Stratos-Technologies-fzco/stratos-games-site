@@ -1,14 +1,15 @@
 {
   "title": "Stratos Mahjong",
   "maker": "Sk Sarfaraj Ali",
-  "one_line": "A calm Mahjong Solitaire: match free tiles, clear ten stacked layouts and keep a daily streak.",
+  "one_line": "Mahjong two ways: clear stacked Solitaire layouts, or sit at a four player table with computer opponents.",
   "category": "puzzle",
   "github": "sksarfarajali",
-  "how_to_play": "Tap two free tiles with the same picture to remove them. Clear the whole board.",
-  "description": "Stratos Mahjong is a calm tile matching puzzle with an original tile set, drawn for this game. Tiles are stacked in layers, and your job is to clear the whole board two at a time. You may take a tile when nothing lies on top of it and its left or right side is open, so every pair you remove opens a few new choices and sometimes closes others.\n\nThere are ten layouts, from the easy Pyramid, Arrow and Garden to the harder Fortress and Snake. Every board is dealt backwards from an empty table, so each new deal has at least one way to be cleared. Clearing boards opens more layouts, and quick clears earn two or three stars.\n\nA new Daily Challenge arrives every day at midnight UTC. Clear it on consecutive days to grow your streak and collect badges. Stuck? Use a hint, shuffle the remaining tiles into a new solvable arrangement, or take back your last pairs. You can pick one of three table themes, easier to read tiles, English or Hindi, and reduced motion.",
+  "how_to_play": "Solitaire: tap two free tiles with the same picture. Table Mahjong: draw, discard and build four sets and a pair.",
+  "description": "Stratos Mahjong is a calm tile matching puzzle with an original tile set, drawn for this game. Tiles are stacked in layers, and your job is to clear the whole board two at a time. You may take a tile when nothing lies on top of it and its left or right side is open, so every pair you remove opens a few new choices and sometimes closes others.\n\nThere are ten layouts, from the easy Pyramid, Arrow and Garden to the harder Fortress and Snake. Every board is dealt backwards from an empty table, so each new deal has at least one way to be cleared. Clearing boards opens more layouts, and quick clears earn two or three stars.\n\nA new Daily Challenge arrives every day at midnight UTC. Clear it on consecutive days to grow your streak and collect badges. Stuck? Use a hint, shuffle the remaining tiles into a new solvable arrangement, or take back your last pairs. You can pick one of three table themes, easier to read tiles, English or Hindi, and reduced motion.\n\nTable Mahjong seats you with three computer players in Hong Kong, Japanese Riichi or Chinese Official rules, at three strengths. A helper line shows how close your hand is, short lessons explain the calls, and every scoring pattern can be looked up with example tiles. Tables are saved as you play.",
   "controls": [
     "Touch or mouse: tap a free tile, then its matching free tile",
     "Pinch or the plus button zooms on small screens; drag to move around",
+    "Table: tap a tile twice to discard it; call buttons appear when you can claim",
     "Keyboard: arrows move between free tiles, Enter selects, H hint, S shuffle, U undo, P pause"
   ],
   "tips": [
@@ -17,8 +18,21 @@
     "Long rows lock from the middle, so work on them early"
   ],
   "faq": [
-    { "q": "Can every board be solved?", "a": "Every new deal is built so that at least one order of moves clears it. A poor order of your own can still leave you stuck, and then you can undo or shuffle." },
-    { "q": "Is my progress saved?", "a": "Yes, on this device. The home screen shows Continue when a board is unfinished." }
+    {
+      "q": "Can every board be solved?",
+      "a": "Every new deal is built so that at least one order of moves clears it. A poor order of your own can still leave you stuck, and then you can undo or shuffle."
+    },
+    {
+      "q": "Is my progress saved?",
+      "a": "Yes, on this device. The home screen shows Continue when a board is unfinished."
+    },
+    {
+      "q": "Do I need other players for Table Mahjong?",
+      "a": "No. The other three seats are computer players, and you can choose how strong they are."
+    }
   ],
-  "resume": { "native": true, "how": "the unfinished board is saved after every move and the home screen has a Continue button" }
+  "resume": {
+    "native": true,
+    "how": "the unfinished board or table is saved after every move and the home screen takes you back to it"
+  }
 }

@@ -1,0 +1,28 @@
+{
+  "name": "Stratos Mahjong",
+  "short_name": "Mahjong",
+  "description": "Mahjong solitaire and four player table mahjong.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0b1f",
+  "theme_color": "#0e0b1f",
+  "icons": [
+    {
+      "src": "./gen/brand/pwa_192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./gen/brand/pwa_512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./gen/brand/pwa_maskable_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

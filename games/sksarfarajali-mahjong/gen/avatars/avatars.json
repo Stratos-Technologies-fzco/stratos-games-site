@@ -1,0 +1,110 @@
+{
+ "bots": [
+  {
+   "id": "pip",
+   "name": "Pip",
+   "difficulty": "Easy",
+   "personality": "Cheerful beginner. Collects pairs, rarely calls.",
+   "file": "avatars/bot_pip.svg",
+   "color": "#4FE0B0"
+  },
+  {
+   "id": "miso",
+   "name": "Miso",
+   "difficulty": "Easy",
+   "personality": "Sleepy and patient. Always goes for a closed hand.",
+   "file": "avatars/bot_miso.svg",
+   "color": "#FFB54D"
+  },
+  {
+   "id": "bamboozle",
+   "name": "Bamboozle",
+   "difficulty": "Medium",
+   "personality": "Loves bamboo flushes and bold pon calls.",
+   "file": "avatars/bot_bamboozle.svg",
+   "color": "#7FD15B"
+  },
+  {
+   "id": "lumi",
+   "name": "Lumi",
+   "difficulty": "Medium",
+   "personality": "Calculating. Plays tile efficiency by the book.",
+   "file": "avatars/bot_lumi.svg",
+   "color": "#7FB4FF"
+  },
+  {
+   "id": "ruby",
+   "name": "Ruby",
+   "difficulty": "Medium",
+   "personality": "Fast and fearless. Declares riichi early.",
+   "file": "avatars/bot_ruby.svg",
+   "color": "#FF6B8A"
+  },
+  {
+   "id": "sage",
+   "name": "Old Sage",
+   "difficulty": "Hard",
+   "personality": "Defensive master. Reads discards, never deals in.",
+   "file": "avatars/bot_sage.svg",
+   "color": "#C9B6FF"
+  },
+  {
+   "id": "blaze",
+   "name": "Blaze",
+   "difficulty": "Hard",
+   "personality": "Aggressive dealer chaser. Big hands or bust.",
+   "file": "avatars/bot_blaze.svg",
+   "color": "#FF8A5B"
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "difficulty": "Hard",
+   "personality": "The champion. Balanced, adaptive, rarely makes mistakes.",
+   "file": "avatars/bot_nova.svg",
+   "color": "#F2C14E"
+  }
+ ],
+ "player": [
+  {
+   "id": "jade_tile",
+   "file": "avatars/player_jade_tile.svg",
+   "price": 0
+  },
+  {
+   "id": "violet_tile",
+   "file": "avatars/player_violet_tile.svg",
+   "price": 0
+  },
+  {
+   "id": "gold_tile",
+   "file": "avatars/player_gold_tile.svg",
+   "price": 0
+  },
+  {
+   "id": "coral_tile",
+   "file": "avatars/player_coral_tile.svg",
+   "price": 0
+  },
+  {
+   "id": "sky_tile",
+   "file": "avatars/player_sky_tile.svg",
+   "price": 150
+  },
+  {
+   "id": "rose_tile",
+   "file": "avatars/player_rose_tile.svg",
+   "price": 150
+  },
+  {
+   "id": "mint_tile",
+   "file": "avatars/player_mint_tile.svg",
+   "price": 150
+  },
+  {
+   "id": "ivory_tile",
+   "file": "avatars/player_ivory_tile.svg",
+   "price": 150
+  }
+ ]
+}
