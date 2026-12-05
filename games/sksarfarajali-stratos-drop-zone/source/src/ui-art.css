@@ -192,3 +192,5 @@ canvas#view:focus { outline: none; }
 .tut { top: 214px !important; transform: none !important; animation: none !important; }
 @media (max-height: 640px) { .tut { top: 168px !important; font-size: 11px; line-height: 1.15; } }
 .hud .wcard img { object-fit: contain; transform: scale(1.35); }
+.hud button.gone { display: none; }
+.hud .wcard img { transform: scale(1.65); filter: brightness(1.5) drop-shadow(0 0 2px rgba(255,255,255,.35)); }

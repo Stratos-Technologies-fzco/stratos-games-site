@@ -41,7 +41,7 @@ function drawMap(c: HTMLCanvasElement, hud: Hud, big: boolean) {
   if (big) { ctx.fillStyle = '#fff'; ctx.font = `${Math.max(Math.round(S / 46), Math.ceil((12 * S) / (c.clientWidth || S)))}px sans-serif`; /* never under 12 px on screen */ ctx.textAlign = 'center'; for (const p of POIS) { ctx.fillStyle = p.tier === 'top' ? '#FFB020' : p.tier === 'high' ? '#A78BFA' : '#fff'; ctx.fillText(p.name, tx(p.x), tz(p.z) - 4); ctx.beginPath(); ctx.arc(tx(p.x), tz(p.z), 3, 0, 7); ctx.fill(); } }
   if (hud.zone) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx(hud.zone.cx), tz(hud.zone.cz), hud.zone.r * k, 0, 7); ctx.stroke();
-    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#A78BFA'; ctx.beginPath(); ctx.arc(tx(hud.zone.nx), tz(hud.zone.nz), hud.zone.nr * k, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.setLineDash(big ? [9, 6] : [5, 4]); ctx.strokeStyle = big ? '#E2D4FF' : '#A78BFA'; ctx.lineWidth = big ? 3.5 : 2; ctx.beginPath(); ctx.arc(tx(hud.zone.nx), tz(hud.zone.nz), hud.zone.nr * k, 0, 7); if (big) { ctx.fillStyle = 'rgba(167,139,250,.18)'; ctx.fill(); } ctx.stroke(); ctx.setLineDash([]);
   }
   for (const p of POIS) { const col = p.tier === 'top' ? '#FFB020' : p.tier === 'high' ? '#A78BFA' : '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(tx(p.x), tz(p.z), big ? 7 : 3.5, 0, 7); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx(p.x), tz(p.z), big ? 2.5 : 1.4, 0, 7); ctx.fill(); } // loot places
   if (hud.lootDir) { ctx.strokeStyle = '#ffb62e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tx(hud.lootDir.x), tz(hud.lootDir.z), big ? 10 : 7, 0, 7); ctx.stroke(); }
@@ -103,7 +103,7 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
           {hud.lootDir && !hud.eliminated && hud.lootDir.d > 4 && <Pointer a={hud.lootDir.a} label={`Loot ${hud.lootDir.d} m`} cls="loot" />}
           {hud.threat && !hud.eliminated && !(Math.cos(hud.threat.a) > 0.8 && hud.tags.length > 0) && <Pointer a={hud.threat.a} label={`Enemy nearby ${hud.threat.d} m`} cls="threat" />}
           {hud.tags.map((e) => <div key={e.id} class="etag" style={box({ left: e.x, top: e.y })}>{e.name} · {e.d} m</div>)}
-          {hud.reloading > 0 && <div class="reloadbar"><i style={{ width: Math.round(hud.reloading * 100) + '%' }} /></div>}
+          {hud.reloading > 0 && !hud.eliminated && <div class="reloadbar"><i style={{ width: Math.round(hud.reloading * 100) + '%' }} /></div>}
           {hud.elim && <div class="banner panel" style="top:36%;color:#fff;border-color:var(--amber);font-size:20px">{hud.elim.text}</div>}
           {hud.zoneWarn && hud.zoneWarn.dist > 0 && <div class="banner panel zonewarn">OUTSIDE THE SAFE ZONE · {hud.zoneWarn.dps} HP per second · run {Math.round(hud.zoneWarn.dist)} m to the circle</div>}
           {hud.prompt && <div class="prompt panel" style={{ color: hud.prompt.color, borderColor: hud.prompt.color }} onClick={() => press('interact')}>{touchUI ? 'Tap: ' : '[F] '}{hud.prompt.text}</div>}
@@ -113,8 +113,7 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
           {!hud.scope && hud.hp > 0 && <Crosshair cls={hud.weaponClass} spread={hud.spread} />}
           {hud.numbers.map((n) => <div key={n.id} class={`num ${n.head ? 'head' : ''}`} style={box({ left: n.x, top: n.y })}>-{n.v}</div>)}
           <div class="arc">{hud.dmgArc.map((d) => <i style={{ transform: `rotate(${(d.a * 180) / Math.PI + 180}deg)`, opacity: Math.min(1, d.t) }} />)}</div>
-          {hud.reloading > 0 && <div class="chat panel" style="bottom:210px">Reloading {Math.round(hud.reloading * 100)}%</div>}
-          {hud.healing > 0 && <div class="chat panel" style="bottom:210px;color:var(--green)">Healing {Math.round(hud.healing * 100)}%</div>}
+          {hud.healing > 0 && !hud.eliminated && <div class="chat panel" style="bottom:210px;color:var(--green)">Healing {Math.round(hud.healing * 100)}%</div>}
           {hud.eliminated && !res && <Elim g={g} res={hud.eliminated} spec={hud.spectating} alive={hud.alive} onLobby={onLobby} onAgain={onAgain} />}
           {hud.landing && <div class="banner panel" style="top:17%;color:var(--amber);border-color:var(--amber);font-size:18px">LANDING · {hud.landing.name} · {hud.landing.dist} m · {hud.landing.secs}s</div>}
           {!hud.eliminated && (
@@ -144,7 +143,7 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
               <button class="tb" style="right:26px;bottom:138px" onPointerDown={() => press('jump')}>JUMP</button>
               <button class={`tb ${touch.crouch ? 'on' : ''}`} style="right:92px;bottom:100px" onPointerDown={() => { touch.crouch = !touch.crouch; force((n) => n + 1); }}>CROUCH</button>
               <button class="tb" style="right:150px;bottom:100px" onPointerDown={() => press('reload')}>RELOAD</button>
-              <button class="tb" style="left:58px;bottom:112px" onPointerDown={() => press('inventory')}>PACK</button>
+              <button class={`tb${hud.eliminated ? ' gone' : ''}`} style="left:58px;bottom:112px" onPointerDown={() => press('inventory')}>PACK</button>
               <button class="tb" style="right:12px;top:150px" onPointerDown={onPause}>II</button>
             </div>
           )}
@@ -156,7 +155,7 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
       {hud.tutorial && <Tutorial touch={touchUI} fade={hud.tutFade} />}
       {touchUI && !hud.eliminated && <button class="tb help-btn" aria-label="Controls" onPointerDown={() => { ui.help = true; }}>?</button>}
       {hud.demo && <div class="banner panel" style="top:10px;left:auto;right:10px;transform:none;font-size:15px;max-width:300px;color:var(--text);border-color:var(--amber);text-align:left"><div class="t" style="color:var(--amber)">DEMO · step {Math.min(hud.demo.step + 1, hud.demo.total)} of {hud.demo.total}</div>{hud.demo.text}{hud.demo.step >= hud.demo.total && <div><button class="btn primary" style="margin-top:8px;font-size:16px" onClick={onLobby}>Back to lobby</button></div>}</div>}
-      <button class="tb" style="left:12px;bottom:112px;width:36px;height:36px;pointer-events:auto" aria-label="Music" onClick={() => { settings.musicOn = !settings.musicOn; audio.setMusicOn(settings.musicOn); force((n) => n + 1); }}>{settings.musicOn ? '♪' : '♪̸'}</button>
+      <button class={`tb${hud.eliminated ? ' gone' : ''}`} style="left:12px;bottom:112px;width:36px;height:36px;pointer-events:auto" aria-label="Music" onClick={() => { settings.musicOn = !settings.musicOn; audio.setMusicOn(settings.musicOn); force((n) => n + 1); }}>{settings.musicOn ? '♪' : '♪̸'}</button>
       {settings.fps && <div class="fps">{hud.fps} FPS · {hud.quality} · anim {hud.animMs} ms</div>}
       {hud.mapOpen && <div class="bigmap" onClick={() => press('map')}><div style="position:relative" onClick={(e) => e.stopPropagation()}><MapCanvas hud={hud} big size={720} onClick={(e) => { const r = (e.currentTarget as HTMLCanvasElement).getBoundingClientRect(); g.setMarker(((e.clientX - r.left) / r.width) * MAP - HALF, ((e.clientY - r.top) / r.height) * MAP - HALF); }} /><div class="note" style="text-align:center;margin-top:6px">Tap the map to place a marker</div></div><button class="btn close" onClick={(e) => { e.stopPropagation(); press('map'); }}>Close</button></div>}
       {hud.dropCard && <div class="dropcard" key={hud.dropCard.id}><Pic name={`cards/locations/${hud.dropCard.key}_640x360`} alt={hud.dropCard.name} lazy={false} /><div class="dc-l"><small>DROP MARKER</small>{hud.dropCard.name}</div></div>}
