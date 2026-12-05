@@ -69,3 +69,5 @@ Where the build prompt was silent or could not be followed inside a stratos.game
 | 63 | The first minute is helped: guns at every named place and at the landing spot, a gold arrow, and a few bots heading to the player. The saved-match version is now 2 | Players landed, found nothing and met nobody. Older saves no longer fit the island |
 | 64 | Trees and bushes are generated in code (leaf cards, bark, fronds) instead of the faceted GLB models | The owner asked for real-looking trees; no downloads or new licences |
 | 65 | Kept the Quaternius rig and fixed motion in the animator: distance-driven cycle, foot locking, loose pistol carry, footfall events, pack bone added at load | The rig already had the clips asked for; the stiffness came from the gun pose and time-based playback |
+| 66 | Rocks are generated in code to the old models' exact bounds; collision data is unchanged | Natural look without changing cover or balance |
+| 67 | During a jump the third-person camera follows 35% of the height | A camera locked to the body hid the jump |

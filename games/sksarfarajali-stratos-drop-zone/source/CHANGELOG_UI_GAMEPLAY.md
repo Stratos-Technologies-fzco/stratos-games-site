@@ -82,3 +82,11 @@ The rigged humanoid, walk / jog / sprint / crouch clips, upper-body aiming and g
 - Longer neck, larger head, darker knee pads and sleeve cuffs.
 
 Not done: no new Mixamo or Meshy model or clips (the existing Quaternius rig covers them); footstep puffs only for survivors close enough to have foot placement (25 m); not checked by ear.
+
+## Natural rocks
+- The three rock models are replaced by boulders built in code: rounded, broken faces, strata, grain and cracks, moss on the tops, darker at the base. Same size and the same collision as before, so cover is unchanged. A light version is drawn far away.
+
+## Jumping
+- Cause 1: the camera rose exactly with the survivor, so a jump barely showed on screen. The camera now follows only part of a jump.
+- Cause 2: on the plane, the "Click to play" box covered the JUMP button, so the first click did nothing. The box now waits until you have jumped.
+- Added a take-off sound and a small puff.

@@ -90,7 +90,7 @@ export function App() {
         <p class="credit">UI artwork generated with AI tools, edited for Stratos Drop Zone.</p><button class="btn primary" onClick={() => setInfo('')}>Close</button></div></div>}
       {screen === 'match' && hud && hud.phase === 'menu' && <div class="full center" style="z-index:7"><div class="note">Starting the match…</div></div>}
       {screen === 'match' && g && hud && <HudView g={g} hud={hud} onPause={() => { g.setPaused(true); setPause(true); }} onLobby={backToLobby} onAgain={() => void play()} />}
-      {screen === 'match' && g && hud && hud.phase !== 'menu' && !clicked && !isTouch() && !hud.result && (
+      {screen === 'match' && g && hud && hud.phase !== 'menu' && !clicked && !isTouch() && !hud.result && !hud.canJump && (
         <div class="clickplay" onClick={() => { setClicked(true); audio.unlock(); engage(canvas.current!); }}>
           <div class="glass cp-card"><b class="t">CLICK TO PLAY</b><span>Mouse looks and shoots · WASD moves · ? shows all controls</span>
             <button class="pill" onClick={(e) => { e.stopPropagation(); setClicked(true); audio.unlock(); document.documentElement.requestFullscreen?.().catch(() => {}); engage(canvas.current!); }}><span>⛶ Play full screen</span></button></div>

@@ -1,10 +1,25 @@
-// Draws every tree and bush on the island: instanced per 80 m area, with leaf, bark and frond textures painted at start-up (no downloads).
+// Draws every tree, bush and rock on the island: instanced per 80 m area, with leaf, bark, frond and stone textures painted at start-up (no downloads).
 import * as THREE from 'three';
 import type { Placement } from '../core/world';
 import { plantGeometry, VARIANTS, type PlantKind } from './treeGeo';
+import { ROCK_VARIANTS, rockGeometry, type RockKind } from './rockGeo';
 import { windUniforms } from './wind';
 
 export const isPlant = (model: string): model is PlantKind => model in VARIANTS;
+export const isRock = (model: string): model is RockKind => model in ROCK_VARIANTS;
+/** Models that are drawn here instead of being loaded from files. */
+export const isNatural = (model: string) => isPlant(model) || isRock(model);
+
+/** Grain, speckles and fine cracks that tile in both directions; the rock's own colours come from its vertices. */
+function stonePaint(): THREE.Texture {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = '#d6d3cd'; x.fillRect(0, 0, n, n);
+  const wrap = (draw: (ox: number, oy: number) => void) => { for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) draw(ox, oy); };
+  for (let i = 0; i < 70; i++) { const px = r() * n, py = r() * n, rad = 8 + r() * 30, v = r() < 0.5 ? '70,62,54' : '255,252,244'; wrap((ox, oy) => { const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, rad); g.addColorStop(0, `rgba(${v},.32)`); g.addColorStop(1, `rgba(${v},0)`); x.fillStyle = g; x.fillRect(px + ox - rad, py + oy - rad, rad * 2, rad * 2); }); }
+  for (let i = 0; i < 2600; i++) { x.fillStyle = r() < 0.55 ? `rgba(55,48,42,${0.2 + r() * 0.5})` : `rgba(255,255,250,${0.2 + r() * 0.5})`; x.fillRect(r() * n, r() * n, 1 + r() * 2, 1 + r() * 2); }
+  for (let i = 0; i < 16; i++) { const pts = [[r() * n, r() * n]]; for (let k = 0; k < 6; k++) { const [a, b] = pts[k]; pts.push([a + (r() - 0.35) * 22, b + (r() - 0.5) * 18]); } x.strokeStyle = 'rgba(48,40,34,.55)'; x.lineWidth = 0.8 + r(); wrap((ox, oy) => { x.beginPath(); pts.forEach(([a, b], k) => (k ? x.lineTo(a + ox, b + oy) : x.moveTo(a + ox, b + oy))); x.stroke(); }); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
 
 function paint(): THREE.Texture {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d')!; let s = 99; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -54,18 +69,21 @@ export interface Trees { group: THREE.Group; update(cam: THREE.Vector3, far: num
 
 const CHUNK = 80, NEAR = 85;
 
+let foliage: THREE.Material;
+
 export function buildTrees(list: Placement[]): Trees {
-  const group = new THREE.Group(); group.name = 'trees'; const mat = material(); const geos = new Map<string, THREE.BufferGeometry>();
-  const geo = (k: PlantKind, v: number, light: boolean) => { const key = `${k}${v}${light}`; let g = geos.get(key); if (!g) geos.set(key, g = plantGeometry(k, v, light)); return g; };
+  const group = new THREE.Group(); group.name = 'trees'; const mat = (foliage = material()), stone = new THREE.MeshLambertMaterial({ map: stonePaint(), vertexColors: true }); const geos = new Map<string, THREE.BufferGeometry>();
+  const geo = (k: PlantKind | RockKind, v: number, light: boolean) => { const key = `${k}${v}${light}`; let g = geos.get(key); if (!g) geos.set(key, g = isRock(k) ? rockGeometry(k, v, light) : plantGeometry(k, v, light)); return g; };
   const hash = (p: Placement, k: number) => (Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453) * k) % 1;
   const cells = new Map<string, Map<string, Placement[]>>();
-  for (const p of list) { if (!isPlant(p.model)) continue; const c = `${Math.floor(p.x / CHUNK)},${Math.floor(p.z / CHUNK)}`, k = `${p.model}:${Math.floor(hash(p, 3) * VARIANTS[p.model])}`; const m = cells.get(c) ?? cells.set(c, new Map()).get(c)!; (m.get(k) ?? m.set(k, []).get(k)!).push(p); }
+  for (const p of list) { if (!isNatural(p.model)) continue; const c = `${Math.floor(p.x / CHUNK)},${Math.floor(p.z / CHUNK)}`, k = `${p.model}:${Math.floor(hash(p, 3) * (isRock(p.model) ? ROCK_VARIANTS[p.model] : VARIANTS[p.model as PlantKind]))}`; const m = cells.get(c) ?? cells.set(c, new Map()).get(c)!; (m.get(k) ?? m.set(k, []).get(k)!).push(p); }
   const areas: Area[] = []; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3(), at = new THREE.Vector3(), col = new THREE.Color();
   for (const [c, kinds] of cells) {
     const [cx, cz] = c.split(',').map(Number); const area: Area = { center: new THREE.Vector3((cx + 0.5) * CHUNK, 0, (cz + 0.5) * CHUNK), meshes: [] };
     for (const [key, ps] of kinds) {
-      const [kind, v] = key.split(':') as [PlantKind, string]; const full = geo(kind, +v, false), light = geo(kind, +v, true); const mesh = new THREE.InstancedMesh(light, mat, ps.length);
-      ps.forEach((p, i) => { const sc = 0.88 + hash(p, 1) * 0.34; q.setFromAxisAngle(up, p.yaw); m.compose(at.set(p.x, p.y, p.z), q, s.set(sc, sc * (0.92 + hash(p, 7) * 0.22), sc)); mesh.setMatrixAt(i, m); const f = 0.86 + hash(p, 13) * 0.24; mesh.setColorAt(i, col.setRGB(f * (0.94 + hash(p, 17) * 0.14), f, f * 0.94)); });
+      const [kind, v] = key.split(':') as [PlantKind | RockKind, string]; const rock = isRock(kind); const full = geo(kind, +v, false), light = geo(kind, +v, true); const mesh = new THREE.InstancedMesh(light, rock ? stone : mat, ps.length);
+      // rocks keep their true size, because players and bullets collide with it
+      ps.forEach((p, i) => { const sc = rock ? 1 : 0.88 + hash(p, 1) * 0.34; q.setFromAxisAngle(up, p.yaw); m.compose(at.set(p.x, p.y, p.z), q, s.set(sc, rock ? sc : sc * (0.92 + hash(p, 7) * 0.22), sc)); mesh.setMatrixAt(i, m); const f = 0.86 + hash(p, 13) * 0.24; mesh.setColorAt(i, col.setRGB(f * (rock ? 1 : 0.94 + hash(p, 17) * 0.14), f, f * (rock ? 0.98 : 0.94))); });
       mesh.computeBoundingSphere(); mesh.matrixAutoUpdate = false; group.add(mesh); area.meshes.push({ mesh, full, light });
     }
     areas.push(area);
@@ -75,6 +93,6 @@ export function buildTrees(list: Placement[]): Trees {
     update(cam, far, low) {
       for (const a of areas) { const d = Math.hypot(a.center.x - cam.x, a.center.z - cam.z), seen = d < far + 60, near = !low && d < NEAR && cam.y < 90; for (const t of a.meshes) { t.mesh.visible = seen; const g = near ? t.full : t.light; if (t.mesh.geometry !== g) t.mesh.geometry = g; } }
     },
-    setShadows(on) { for (const a of areas) for (const t of a.meshes) { t.mesh.castShadow = on; t.mesh.receiveShadow = false; } },
+    setShadows(on) { for (const a of areas) for (const t of a.meshes) { t.mesh.castShadow = on; t.mesh.receiveShadow = on && t.mesh.material !== foliage; } },
   };
 }

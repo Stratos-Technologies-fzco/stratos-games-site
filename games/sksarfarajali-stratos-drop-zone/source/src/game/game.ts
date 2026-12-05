@@ -416,7 +416,7 @@ export class Game {
     else if (c.crouch && !a.prevCrouch && a.slideCd <= 0 && a.body.onGround && !healing && v0 > B.player.sprint * 0.8) { a.slideT = 0.75; a.slideCd = 1.4; a.slideDx = vx0 / v0; a.slideDz = vz0 / v0; if (a.isPlayer) audio.play('slide', { gain: 0.5 }); }
     a.prevCrouch = c.crouch; if (a.slideT > 0) { const k0 = a.slideT / 0.75, sp = 2.8 + 5.4 * k0 * k0; a.vx = a.slideDx * sp; a.vz = a.slideDz * sp; }
     const vm = Math.hypot(a.vx, a.vz); a.coyote = a.body.onGround ? 0.1 : a.coyote - dt; if (c.jump) a.jumpBuf = 0.12; else a.jumpBuf -= dt;
-    const wantJump = a.jumpBuf > 0 && (a.body.onGround || a.coyote > 0); if (wantJump) { a.jumpBuf = 0; a.coyote = 0; }
+    const wantJump = a.jumpBuf > 0 && (a.body.onGround || a.coyote > 0); if (wantJump) { a.jumpBuf = 0; a.coyote = 0; if (a.isPlayer) { audio.play('steps', { gain: 0.45 }); this.footPos.set(a.body.x, a.body.y + 0.06, a.body.z); this.fx.burst(this.footPos, 0xb7ab98, 4, 1.3, 0.06); } }
     const res = stepBody(this.colliders, a.body, { dx: vm > 0.01 ? a.vx / vm : 0, dz: vm > 0.01 ? a.vz / vm : 0, speed: vm, jump: wantJump, crouch: c.crouch || a.slideT > 0, coyote: a.coyote > 0 }, dt);
     if (wasGround && !a.body.onGround && a.body.vy <= 0) a.fallStartY = prevY; if (!a.body.onGround && wasGround && a.body.vy > 0) a.fallStartY = a.body.y;
     if (res.landedFall > 0) { const fallM = Math.max(0, a.fallStartY - a.body.y); const dmg = fallDamage(fallM); if (dmg > 0) this.hurt(a, null, dmg, false, 'a fall', true); an.fallLanded = fallM; if (a.isPlayer && fallM > 3) this.shake = 0.4; }
@@ -788,6 +788,13 @@ export class Game {
   // ------------------------------------------------------------------ camera
   private bobBase = 0; private bobFor: Actor | null = null;
   /** The camera follows the head bone at 70% of its movement beyond a slow average, and never bobs more than 2 cm. */
+  /** The camera follows only part of a jump, so the survivor visibly leaves the ground and comes back down. */
+  private jumpLag(a: Actor, dt: number, scoped: boolean): number {
+    const grounded = a.mode !== 'ground' || a.body.onGround || this.lagFor !== a; if (grounded) { this.lagFor = a; this.takeoffY = a.body.y; }
+    const want = grounded || scoped ? 0 : -Math.max(0, Math.min(1.2, a.body.y - this.takeoffY)) * 0.65;
+    this.lagY += (want - this.lagY) * (1 - Math.exp(-dt / 0.05)); return this.lagY;
+  }
+  private lagFor: Actor | null = null; private takeoffY = 0; private lagY = 0;
   private headBob(a: Actor, dt: number): number { const hc = a.char.headCam; if (!hc || settings.reduceMotion) return 0; if (this.bobFor !== a) { this.bobFor = a; this.bobBase = hc.y; } this.bobBase += (hc.y - this.bobBase) * (1 - Math.exp(-dt / 0.25)); return Math.max(-0.02, Math.min(0.02, (hc.y - this.bobBase) * 0.7)); }
   private updateCamera(dt: number) {
     let a = this.player; if (!a.alive && this.spectateTarget?.alive) a = this.spectateTarget; else if (!a.alive && this.phase === 'ended') a = this.spectateTarget ?? a;
@@ -795,7 +802,7 @@ export class Game {
     const scoped = a === this.player && this.scoped(); const g = this.gun(a); const targetFov = a === this.player && input.aim && g ? (W[g.id].scope === 2 ? 35 : W[g.id].scope === 4 ? 20 : 55) : a.mode === 'skydive' ? 85 : 70;
     this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, dt / 0.16 * 1); this.camera.updateProjectionMatrix();
     const spectating = a !== this.player, yw = a.yaw + (spectating ? this.specYaw : 0), pt = spectating ? Math.max(-1.1, Math.min(1, a.pitch * 0.5 + this.specPitch)) : a.pitch;
-    const head = V(a.body.x, a.body.y + (a.body.crouch ? 1.15 : 1.65) + this.headBob(a, dt), a.body.z), f = V(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)), r = V(-Math.cos(yw), 0, Math.sin(yw));
+    const head = V(a.body.x, a.body.y + (a.body.crouch ? 1.15 : 1.65) + this.headBob(a, dt) + this.jumpLag(a, dt, scoped), a.body.z), f = V(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)), r = V(-Math.cos(yw), 0, Math.sin(yw));
     if (scoped) { this.camera.position.copy(head).addScaledVector(f, 0.3); }
     else {
       const sk = a.mode === 'skydive' ? 1.6 : 1; const back = (spectating ? 2.6 : 3.2) * sk, side = 0.6; const want = head.clone().addScaledVector(r, side).addScaledVector(f, -back);

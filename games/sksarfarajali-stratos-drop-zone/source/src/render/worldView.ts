@@ -1,6 +1,6 @@
 // Builds the island scene: coloured terrain, water, merged static chunks, sun, fog and the storm wall.
 import * as THREE from 'three';
-import { buildTrees, isPlant, type Trees } from './trees';
+import { buildTrees, isNatural, type Trees } from './trees';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { settings } from '../input';
 import { modelGeometry, sharedMaterial } from './assets';
@@ -121,7 +121,7 @@ export async function buildWorldView(w: WorldData): Promise<WorldView> {
   scene.add(buildTerrainMesh(w));
   const water = buildWater(); scene.add(water);
   const all = [...w.placements, ...w.vegetation, ...w.lights];
-  const chunks = await buildStaticChunks(all.filter((p) => !isPlant(p.model)));
+  const chunks = await buildStaticChunks(all.filter((p) => !isNatural(p.model)));
   const trees = buildTrees(all); scene.add(trees.group);
   for (const c of chunks) { scene.add(c.mesh); if (c.trees) scene.add(c.trees); }
 
