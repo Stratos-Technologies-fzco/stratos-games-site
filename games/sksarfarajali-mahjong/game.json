@@ -1,14 +1,15 @@
 {
   "title": "Stratos Mahjong",
   "maker": "Sk Sarfaraj Ali",
-  "one_line": "Mahjong two ways: clear stacked Solitaire layouts, or sit at a four player table with computer opponents.",
+  "one_line": "Mahjong two ways: stacked Solitaire layouts, or a four player table with friends or computer players.",
   "category": "puzzle",
   "github": "sksarfarajali",
-  "how_to_play": "Solitaire: tap two free tiles with the same picture. Table Mahjong: draw, discard and build four sets and a pair.",
-  "description": "Stratos Mahjong is a calm tile game with two ways to play and its own original tile set: clear a stacked board in Solitaire, or learn real Mahjong at a four player table against computer opponents.\n\nA Solitaire round is about clearing the board two matching tiles at a time. A tile is free when nothing lies on it and its left or right side is open. Ten layouts run from Pyramid to Snake, and every new deal has at least one way to be cleared.\n\nAt the table you draw a tile, throw one away, and claim other players' tiles to build four sets and a pair. Choose Hong Kong, Japanese Riichi or Chinese Official rules, a short or longer match, and Easy, Medium or Hard opponents.\n\nWhat makes it special is that it teaches as you go. Each rule set has its own lessons, a helper line shows how close your hand is, and a scoring book explains every pattern with example tiles.\n\nCome back for the Daily Challenge, keep your streak alive and collect twelve badges. Unfinished boards and tables are saved on your device. Play in English or Hindi, pick a table theme, switch on easier tiles or colour-blind mode, and keep playing offline once the game has loaded.",
+  "how_to_play": "Solitaire: tap two free tiles with the same picture. Table Mahjong: draw, discard and build four sets and a pair; share a room code to play with friends.",
+  "description": "Stratos Mahjong is a calm tile game with two ways to play and its own original tile set: clear a stacked board in Solitaire, or learn real Mahjong at a four player table with friends or computer opponents.\n\nA Solitaire round is about clearing the board two matching tiles at a time. A tile is free when nothing lies on it and its left or right side is open. Ten layouts run from Pyramid to Snake, and every new deal has at least one way to be cleared.\n\nAt the table you draw a tile, throw one away, and claim other players' tiles to build four sets and a pair. Choose Hong Kong, Japanese Riichi or Chinese Official rules, a short or longer match, and Easy, Medium or Hard opponents.\n\nUp to four friends can share one table, each on their own phone or computer. One player creates a room and sends the five letter code, and computer players fill any empty seat.\n\nWhat makes it special is that it teaches as you go. Each rule set has its own lessons, a helper line shows how close your hand is, and a scoring book explains every pattern with example tiles.\n\nCome back for the Daily Challenge, keep your streak alive and collect twelve badges. Unfinished boards and tables are saved on your device. Play in English or Hindi, pick a table theme, switch on easier tiles or colour-blind mode, and keep playing offline once the game has loaded.",
   "controls": [
     "Solitaire: tap a free tile, then its matching free tile",
     "Table: tap a tile twice to throw it away; buttons appear when you can claim or win",
+    "Friends: open Table Mahjong, tap Play with friends, then create a room or enter a code",
     "Small screens: pinch to zoom a board and drag to move around",
     "Keyboard in Solitaire: arrows, Enter, H hint, S shuffle, U undo, P pause"
   ],
@@ -34,7 +35,11 @@
     },
     {
       "q": "Do I need other players for the table?",
-      "a": "No. The other three seats are computer players. Online play with friends is not available yet."
+      "a": "No. Computer players fill the seats. You can also play with up to three friends by sharing a room code."
+    },
+    {
+      "q": "How does playing with friends work?",
+      "a": "The player who creates the room hosts it, so their screen must stay open. Messages travel through a free public relay with each player's tiles encrypted. Online hands do not earn Stratos Coins for winning."
     },
     {
       "q": "Do I earn and spend Stratos Coins?",

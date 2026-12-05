@@ -1,0 +1,1 @@
+var e=`ABCDEFGHJKMNPQRSTUVWXYZ23456789`;export{e as t};
