@@ -29,6 +29,7 @@ const RING_GEO = new THREE.RingGeometry(0.55, 0.7, 20).rotateX(-Math.PI / 2); co
 const ringMat = (r: number) => (RING_MATS[r] ??= new THREE.MeshBasicMaterial({ color: new THREE.Color(RC[r]), transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
 const SMOKE_GEO = new THREE.SphereGeometry(1, 10, 8); const SMOKE_MAT = new THREE.MeshLambertMaterial({ color: 0xd8d4e8, transparent: true, opacity: 0.8 });
 
+const SHOT_GEO = new THREE.BoxGeometry(0.06, 0.06, 1.4), SHOT_MAT = new THREE.MeshBasicMaterial({ color: 0xfff1b8 }); // shared by every sniper and marksman round
 export class Game {
   renderer: THREE.WebGLRenderer; camera = new THREE.PerspectiveCamera(70, 1, 0.1, 1400);
   world!: WorldData; colliders!: Colliders; view!: WorldView; nav!: NavGrid; spawns: LootSpawn[] = [];
@@ -564,7 +565,7 @@ export class Game {
     void o; void d;
   }
   private spawnProjectile(a: Actor, g: GunSlot, o: THREE.Vector3, d: THREE.Vector3, wd: (typeof W)[string]) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.4), new THREE.MeshBasicMaterial({ color: 0xfff1b8 })); m.position.copy(o); m.lookAt(o.clone().add(d)); this.view.scene.add(m);
+    const m = new THREE.Mesh(SHOT_GEO, SHOT_MAT); m.position.copy(o); m.lookAt(o.clone().add(d)); this.view.scene.add(m);
     this.projectiles.push({ pos: o.clone(), vel: d.clone().multiplyScalar(wd.projectileSpeed!), owner: a, weapon: g.id, rarity: g.rarity, life: 2.2, mesh: m });
   }
   private updateProjectiles(dt: number) {

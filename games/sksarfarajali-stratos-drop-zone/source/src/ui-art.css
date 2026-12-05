@@ -203,3 +203,4 @@ canvas#view:focus { outline: none; }
   .ammo { top: auto !important; bottom: 6px !important; right: 8px !important; }
   .tut { left: 190px !important; top: 130px !important; }
 }
+.hud .tl, .vitals { z-index: 2; } .etag { z-index: 1; }
