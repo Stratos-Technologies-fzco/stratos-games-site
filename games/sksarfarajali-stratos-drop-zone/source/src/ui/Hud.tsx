@@ -3,7 +3,7 @@ import B from '../balance.json';
 import type { Game } from '../game/game';
 import type { Hud } from '../game/types';
 import { OUTLINE, RIVER, POIS, MAP, HALF } from '../core/world';
-import { input, isTouch, press, settings, touch } from '../input';
+import { input, isTouch, press, settings, touch, ui } from '../input';
 import { iconFor } from '../render/icons';
 import { audio } from '../audio';
 import { Results } from './Results';
@@ -21,9 +21,9 @@ function Icon({ name, size }: { name: string; size?: number }) {
 
 const RARE = ['#9CA3AF', '#4EA8FF', '#A78BFA', '#FFB020'];
 /** What to do first: shown for your first matches, right after landing. */
-function Tutorial({ touch }: { touch: boolean }) {
-  const rows = touch ? [['Move', 'left stick'], ['Look', 'drag the right side'], ['Shoot', 'FIRE button'], ['Loot', 'tap the prompt'], ['Sprint', 'push the stick far']] : [['Move', 'W A S D'], ['Look', 'mouse'], ['Shoot', 'left click'], ['Aim', 'right click'], ['Loot', 'F'], ['Sprint / crouch', 'Shift / C'], ['Map', 'M']];
-  return <div class="tut glass"><b class="t">CONTROLS</b>{rows.map(([a, b]) => <div key={a}><span>{a}</span><kbd>{b}</kbd></div>)}<small>If the mouse does nothing, click the game once</small></div>;
+function Tutorial({ touch, fade }: { touch: boolean; fade: boolean }) {
+  const rows = touch ? [['Move', 'left stick'], ['Look', 'drag the right side'], ['Shoot', 'FIRE button'], ['Loot', 'tap the prompt'], ['Sprint', 'push the stick far']] : [['Move', 'W A S D'], ['Look', 'mouse'], ['Shoot', 'left click'], ['Aim', 'right click'], ['Loot', 'F'], ['Reload / heal', 'R / H'], ['Sprint / crouch', 'Shift / C'], ['Map', 'M'], ['This panel', '?']];
+  return <div class={`tut glass${fade ? ' fade' : ''}`}><b class="t">CONTROLS</b>{rows.map(([a, b]) => <div key={a}><span>{a}</span><kbd>{b}</kbd></div>)}<small>If the mouse does nothing, click the game once</small></div>;
 }
 function drawMap(c: HTMLCanvasElement, hud: Hud, big: boolean) {
   const ctx = c.getContext('2d')!; const S = c.width; const k = S / MAP; const tx = (x: number) => (x + HALF) * k, tz = (z: number) => (z + HALF) * k;
@@ -133,7 +133,8 @@ export function Hud({ g, hud, onPause, onLobby, onAgain }: { g: Game; hud: Hud; 
       {hud.shield > 0 && <div class="shield-pill">LANDING PROTECTION · {Math.ceil(hud.shield)}s</div>}
       {hud.objective && <div class="objective">{hud.objective}</div>}
       {hud.toasts.length > 0 && <div class="toasts">{hud.toasts.map((t) => <div key={t.id} class="toast" style={{ borderColor: t.color, color: t.color }}>{t.text}</div>)}</div>}
-      {hud.tutorial && <Tutorial touch={touchUI} />}
+      {hud.tutorial && <Tutorial touch={touchUI} fade={hud.tutFade} />}
+      {touchUI && !hud.eliminated && <button class="tb help-btn" aria-label="Controls" onPointerDown={() => { ui.help = true; }}>?</button>}
       {hud.demo && <div class="banner panel" style="top:10px;left:auto;right:10px;transform:none;font-size:15px;max-width:300px;color:var(--text);border-color:var(--amber);text-align:left"><div class="t" style="color:var(--amber)">DEMO · step {Math.min(hud.demo.step + 1, hud.demo.total)} of {hud.demo.total}</div>{hud.demo.text}{hud.demo.step >= hud.demo.total && <div><button class="btn primary" style="margin-top:8px;font-size:16px" onClick={onLobby}>Back to lobby</button></div>}</div>}
       <button class="tb" style="left:12px;bottom:6px;width:40px;height:40px;pointer-events:auto" aria-label="Music" onClick={() => { settings.musicOn = !settings.musicOn; audio.setMusicOn(settings.musicOn); force((n) => n + 1); }}>{settings.musicOn ? '♪' : '♪̸'}</button>
       {settings.fps && <div class="fps">{hud.fps} FPS · {hud.quality} · anim {hud.animMs} ms</div>}

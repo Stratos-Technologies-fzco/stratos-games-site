@@ -5,7 +5,7 @@ import { Colliders, rayBox, stepBody, type Body } from '../core/collision';
 import { Inventory, invFromJSON, invToJSON, type InvJSON, BarrierState, applyArmour, baseDamage, fallDamage, fireInterval, grenadeDamage, planZone, purchase, xpFor, zoneAt, zoneDamage, zoneTotalTime, type Armour, type GunSlot, type Item, type Rarity, type WeaponId, type ZonePlan, type ZoneState } from '../core/rules';
 import { POIS, buildWorld, generateLoot, mulberry32, HALF, inRiver, coastDist, modelSize, type WorldData, type LootSpawn } from '../core/world';
 import { audio, type SoundId } from '../audio';
-import { clearLook, input, pollInput, settings, touch, exitPointerLock, spec } from '../input';
+import { clearLook, input, pollInput, settings, touch, exitPointerLock, spec, ui } from '../input';
 import { Character, SURVIVORS, defaultAnim, type Avatar, type Survivor } from '../render/character';
 import { Humanoid } from '../render/humanoid';
 import { cloneModel, preload, MODEL_INFO, sharedMaterial } from '../render/assets';
@@ -117,7 +117,7 @@ export class Game {
     for (const k of this.kiosks) k.last.lastAt = -99;
     await this.spawnGroundLoot();
     if (opts.restore && mode === 'solo') { this.applyResume(opts.restore); this.rookie = !!opts.restore.rookie; } else { this.resumeClear(); if (mode === 'solo') this.beginFlight(); else this.beginTraining(); }
-    audio.startMusic('match'); track('level_start', opts.restore ? { mode, resumed: true } : { mode }); if (mode === 'training' && !this.demo) this.tutT = 14;
+    audio.startMusic('match'); track('level_start', opts.restore ? { mode, resumed: true } : { mode }); if (mode === 'training' && !this.demo) this.showControlsOnce();
     this.onChange();
   }
   private gen = 0;
@@ -287,6 +287,7 @@ export class Game {
       spec.prev = false; spec.next = false;
     }
     for (const f of this.feed) f.t -= dt; this.feed = this.feed.filter((f) => f.t > 0);
+    if (ui.help) { ui.help = false; this.tutT = this.tutT > 0 ? 0 : 10; }
     if (this.tutT > 0) this.tutT -= dt; for (const t of this.toasts) t.t -= dt; if (this.toasts.length) this.toasts = this.toasts.filter((t) => t.t > 0);
     this.dropT = Math.max(0, this.dropT - dt); this.hitT = Math.max(0, this.hitT - dt); this.elimT = Math.max(0, this.elimT - dt); this.shake = Math.max(0, this.shake - dt * 4); this.bannerT = Math.max(0, this.bannerT - dt); this.chatT = Math.max(0, this.chatT - dt);
     this.numbers = this.numbers.filter((n) => (n.y -= dt * 40) > -120); this.dmgArcs = this.dmgArcs.filter((d) => (d.t -= dt) > 0); { const keep = this.shotsHeard.filter((s) => (s.t -= dt) > 0); this.shotsHeard.length = 0; this.shotsHeard.push(...keep); }
@@ -358,7 +359,7 @@ export class Game {
         const lim2 = HALF + B.match.softWallMeters, lx = Math.max(-lim2, Math.min(lim2, a.body.x + ux * reach)), lz = Math.max(-lim2, Math.min(lim2, a.body.z + uz * reach)); this.landInfo = { x: lx, z: lz, secs: tS + tG, dist: Math.hypot(lx - a.body.x, lz - a.body.z) };
       }
       if (a.mode === 'skydive' && alt <= B.match.gliderOpenAltitude) { a.mode = 'glide'; void a.char.setWing(true); if (a.isPlayer) { this.shake = Math.max(this.shake, 0.4); audio.play('chute'); } }
-      if (a.body.y <= gnd + 0.2) { a.body.y = gnd; a.mode = 'ground'; a.body.onGround = true; a.body.vy = 0; void a.char.setWing(false); an.fallLanded = 3; if (a.isPlayer) this.shake = Math.max(this.shake, 0.25); if (this.phase === 'flight') { /* landed */ } if (a.isPlayer) { this.showBanner(this.rookie ? 'Landed! Rookie match: bots are easier, and you are protected for 8 s' : 'Landed! You are protected for 8 s. Find a weapon'); this.shieldT = Math.max(this.shieldT, 8); if (!this.demo && (getStats().matches < 3 || this.rookie)) this.tutT = 14; } }
+      if (a.body.y <= gnd + 0.2) { a.body.y = gnd; a.mode = 'ground'; a.body.onGround = true; a.body.vy = 0; void a.char.setWing(false); an.fallLanded = 3; if (a.isPlayer) this.shake = Math.max(this.shake, 0.25); if (this.phase === 'flight') { /* landed */ } if (a.isPlayer) { this.showBanner(this.rookie ? 'Landed! Rookie match: bots are easier, and you are protected for 8 s' : 'Landed! You are protected for 8 s. Find a weapon'); this.shieldT = Math.max(this.shieldT, 8); if (!this.demo) this.showControlsOnce(); } }
       an.mode = a.mode === 'skydive' ? 'skydive' : 'glide'; an.speed = 0; this.poseActor(a, dt); return;
     }
     // ---- ground
@@ -741,11 +742,13 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ hud snapshot
+  /** The controls panel appears by itself only the first time; after that the ? key brings it back. */
+  private showControlsOnce() { try { if (localStorage.getItem('sdz-controls')) return; localStorage.setItem('sdz-controls', '1'); } catch { /* storage unavailable: show it */ } this.tutT = 10; }
   showBanner(t: string) { this.banner = t; this.bannerT = 4; }
   showChat(t: string) { this.chat = t; this.chatT = 2; }
   addFeed(text: string, mine: boolean) { this.feed.push({ id: nextId++, text, t: 4, mine }); if (this.feed.length > 4) this.feed.shift(); }
   private blankHud(): Hud {
-    return { phase: 'menu', mode: 'solo', hp: 100, vest: 0, vestMax: 1, helmet: 0, alive: 0, kills: 0, tokens: 0, ammoMag: 0, ammoReserve: 0, weaponName: '', slots: [], heals: { bandage: 0, medkit: 0, repair: 0, barriers: 0, frag: 0, smoke: 0 }, prompt: null, feed: [], banner: null, zone: null, px: 0, pz: 0, yaw: 0, alt: 0, hitT: 0, hitHead: false, dmgArc: [], reloading: 0, healing: 0, scope: 0, aim: false, spread: 0, fps: 60, numbers: [], shots: [], marker: null, planeX: 0, planeZ: 0, planeDir: [1, 0], canJump: false, autoJumpIn: 0, kioskNear: false, kioskOpen: false, inventoryOpen: false, mapOpen: false, stack: [], capacity: 6, chat: '', demo: null, elim: null, dropCard: null, weaponClass: '', zoneWarn: null, result: null, eliminated: null, landing: null, animMs: 0, airborne: false, shield: 0, tutorial: false, objective: '', toasts: [], loot: [], quality: 'auto', shake: 0, inBush: false, inZoneDanger: false, spectating: null };
+    return { phase: 'menu', mode: 'solo', hp: 100, vest: 0, vestMax: 1, helmet: 0, alive: 0, kills: 0, tokens: 0, ammoMag: 0, ammoReserve: 0, weaponName: '', slots: [], heals: { bandage: 0, medkit: 0, repair: 0, barriers: 0, frag: 0, smoke: 0 }, prompt: null, feed: [], banner: null, zone: null, px: 0, pz: 0, yaw: 0, alt: 0, hitT: 0, hitHead: false, dmgArc: [], reloading: 0, healing: 0, scope: 0, aim: false, spread: 0, fps: 60, numbers: [], shots: [], marker: null, planeX: 0, planeZ: 0, planeDir: [1, 0], canJump: false, autoJumpIn: 0, kioskNear: false, kioskOpen: false, inventoryOpen: false, mapOpen: false, stack: [], capacity: 6, chat: '', demo: null, elim: null, dropCard: null, weaponClass: '', zoneWarn: null, result: null, eliminated: null, landing: null, animMs: 0, airborne: false, shield: 0, tutorial: false, tutFade: false, objective: '', toasts: [], loot: [], quality: 'auto', shake: 0, inBush: false, inZoneDanger: false, spectating: null };
   }
   private snapshot() {
     const h = this.hud, p = this.player; if (!p) return; h.phase = this.phase; h.mode = this.mode; h.hp = Math.max(0, Math.round(p.hp)); h.vest = Math.round(p.armour.vestDur); h.vestMax = p.armour.vestLv ? B.armour.vest.durability[p.armour.vestLv - 1] : 1; h.helmet = p.armour.helmetLv;
@@ -765,7 +768,7 @@ export class Game {
     h.dropCard = this.dropT > 0 ? this.dropCard : null;
     h.elim = this.elimT > 0 ? { text: this.elimText, t: this.elimT } : null; h.weaponClass = g ? W[g.id].class : ''; h.zoneWarn = this.zone && p.alive && this.phase === 'playing' ? { dist: Math.hypot(p.body.x - this.zone.cx, p.body.z - this.zone.cz) - this.zone.radius, dps: this.zone.dps } : null;
     h.kioskNear = !!kiosk; h.kioskOpen = this.kioskOpen; h.inventoryOpen = this.inventoryOpen; h.mapOpen = this.mapOpen; h.stack = [...p.inv.stacks].map(([id, qty]) => ({ id, qty })); h.capacity = p.inv.capacity; h.chat = this.chatT > 0 ? this.chat : '';
-    h.shake = this.shake; h.inBush = p.hidden; h.inZoneDanger = !!this.zone && zoneDamage(this.zone, p.body.x, p.body.z) > 0; h.spectating = !p.alive ? this.spectateTarget?.name ?? null : null; h.quality = this.effQuality; h.airborne = p.mode !== 'ground'; h.shield = Math.max(0, this.shieldT); h.tutorial = this.tutT > 0 && p.alive; h.toasts = this.toasts.map((t) => ({ id: t.id, text: t.text, color: t.color }));
+    h.shake = this.shake; h.inBush = p.hidden; h.inZoneDanger = !!this.zone && zoneDamage(this.zone, p.body.x, p.body.z) > 0; h.spectating = !p.alive ? this.spectateTarget?.name ?? null : null; h.quality = this.effQuality; h.airborne = p.mode !== 'ground'; h.shield = Math.max(0, this.shieldT); h.tutorial = this.tutT > 0 && p.alive; h.tutFade = this.tutT < 1.5; h.toasts = this.toasts.map((t) => ({ id: t.id, text: t.text, color: t.color }));
     { const hasGun = !!(p.inv.main[0] || p.inv.main[1]); h.objective = !p.alive ? '' : p.mode !== 'ground' ? (this.phase === 'flight' ? 'Pick your landing spot: the ring on the ground is where you will land' : '') : h.inZoneDanger ? 'Run into the safe circle' : !hasGun ? 'Find a better gun: follow the glowing rings' : 'Outlast the other players'; }
     if (--this.lootMapT <= 0) { this.lootMapT = 30; this.lootMap = this.items.filter((g) => !g.taken && (g.crate || g.rarity >= 1)).sort((u, v) => Math.hypot(u.x - p.body.x, u.z - p.body.z) - Math.hypot(v.x - p.body.x, v.z - p.body.z)).slice(0, 36).map((g) => ({ x: g.x, z: g.z, r: g.rarity })); } h.loot = this.lootMap;
     const li = this.landInfo; this.landInfo = null; this.landMark.visible = !!li; h.eliminated = this.hud.eliminated;

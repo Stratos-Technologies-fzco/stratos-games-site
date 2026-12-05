@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import B from '../balance.json';
 import { Game } from '../game/game';
 import { audio } from '../audio';
-import { initInput, input, isTouch, press, saveSettings, setPauseHandler, settings, touch } from '../input';
+import { initInput, input, isTouch, press, saveSettings, setPauseHandler, settings, touch, engage } from '../input';
 import { SURVIVORS, type Survivor } from '../render/character';
 import { Hud as HudView } from './Hud';
 import { track } from '../analytics';
@@ -23,7 +23,7 @@ export function App() {
   const [sv, setSv] = useState<Survivor>((localStorage.getItem('sdz-sv') as Survivor) || 'survivor_kiran'); const [settingsOpen, setSettingsOpen] = useState(false); const [pause, setPause] = useState(false);
   const [info, setInfo] = useState<'' | 'how' | 'about'>(''); const [musicOn, setMusicOn] = useState(settings.musicOn); const [demo, setDemo] = useState(false);
   const [diff, setDiff] = useState<'easy' | 'normal' | 'hard'>((localStorage.getItem('sdz-diff') as 'easy' | 'normal' | 'hard') || 'normal');
-  const [bots, setBots] = useState(false); const [err, setErr] = useState('');
+  const [bots, setBots] = useState(true); const [clicked, setClicked] = useState(false); const [err, setErr] = useState('');
 
   useEffect(() => {
     const g = new Game(canvas.current!); game.current = g; (window as unknown as { game: Game }).game = g;
@@ -31,6 +31,7 @@ export function App() {
     initInput(canvas.current!, () => g.kioskOpen || g.mapOpen || !!g.hud.result);
     setPauseHandler(() => { if (g.phase === 'playing' || g.phase === 'flight') { g.setPaused(true); setPause(true); } });
     g.init(setProgress).then(() => { setScreen('lobby'); track('game_open'); g.offerResume(async (snap) => { localStorage.setItem('sdz-sv', snap.survivor); setScreen('match'); setPause(false); audio.unlock(); await g.start('solo', snap.survivor as Survivor, { difficulty: snap.difficulty, restore: snap }); g.setPaused(true); setPause(true); tick((n) => n + 1); }); }).catch((e) => { console.error(e); setErr(String(e?.message ?? e)); });
+    canvas.current?.focus();
     const unlock = () => { audio.unlock(); audio.startMusic('lobby'); removeEventListener('pointerdown', unlock); };
     setupBackdrops(); addEventListener('pointerdown', unlock); document.documentElement.classList.toggle('reduce', settings.reduceMotion); document.documentElement.style.setProperty('--ui', String(settings.uiScale));
     return () => g.dispose();
@@ -39,7 +40,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.screen = screen; }, [screen]);
   const g = game.current; const hud = g?.hud;
   const launch = async (m: 'solo' | 'training', d: boolean) => {
-    if (!g) return; localStorage.setItem('sdz-sv', sv); setScreen('match'); setPause(false);
+    if (!g) return; localStorage.setItem('sdz-sv', sv); setScreen('match'); setPause(false); setClicked(false);
     await g.start(m, sv, { bots, demo: d, difficulty: diff }); tick((n) => n + 1);
   };
   const play = async (m: 'solo' | 'training' = mode, d: boolean = demo) => {
@@ -56,7 +57,7 @@ export function App() {
 
   return (
     <>
-      <canvas id="view" ref={canvas} />
+      <canvas id="view" ref={canvas} tabIndex={0} />
       {screen === 'loading' && (
         <div class="full center"><div class="title">STRATOS DROP ZONE<small>VAYU ISLAND</small></div><div class="bar"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div><div class="note">{err ? `Could not start: ${err}` : 'Loading the island…'}</div></div>
       )}
@@ -89,6 +90,12 @@ export function App() {
         <p class="credit">UI artwork generated with AI tools, edited for Stratos Drop Zone.</p><button class="btn primary" onClick={() => setInfo('')}>Close</button></div></div>}
       {screen === 'match' && hud && hud.phase === 'menu' && <div class="full center" style="z-index:7"><div class="note">Starting the match…</div></div>}
       {screen === 'match' && g && hud && <HudView g={g} hud={hud} onPause={() => { g.setPaused(true); setPause(true); }} onLobby={backToLobby} onAgain={() => void play()} />}
+      {screen === 'match' && g && hud && hud.phase !== 'menu' && !clicked && !isTouch() && !hud.result && (
+        <div class="clickplay" onClick={() => { setClicked(true); audio.unlock(); engage(canvas.current!); }}>
+          <div class="glass cp-card"><b class="t">CLICK TO PLAY</b><span>Mouse looks and shoots · WASD moves · ? shows all controls</span>
+            <button class="pill" onClick={(e) => { e.stopPropagation(); setClicked(true); audio.unlock(); document.documentElement.requestFullscreen?.().catch(() => {}); engage(canvas.current!); }}><span>⛶ Play full screen</span></button></div>
+        </div>
+      )}
       {pause && screen === 'match' && (
         <div class="modal"><div class="card center"><h2>Paused</h2><button class="btn primary" onClick={() => { g?.setPaused(false); setPause(false); }}>Resume</button><button class="btn" onClick={() => setSettingsOpen(true)}>Settings</button><button class="btn" onClick={backToLobby}>Leave match</button></div></div>
       )}

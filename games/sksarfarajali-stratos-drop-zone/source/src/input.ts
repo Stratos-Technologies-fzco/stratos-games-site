@@ -11,6 +11,10 @@ export const saveSettings = () => { try { localStorage.setItem('sdz-settings', J
 
 /** Spectator controls: Q / E / arrows switch player, drag orbits the camera. `active` is set by the game while the player is eliminated. */
 export const spec = { prev: false, next: false, active: false };
+/** `help` is set when the player asks for the controls panel (the ? key or the on-screen ? button). */
+export const ui = { help: false };
+/** Gives the game keyboard focus and asks for the mouse. Called from the click-to-play overlay. */
+export function engage(canvas: HTMLElement) { window.focus(); canvas.focus(); if (!isTouch() && !locked && !soft) askLock(canvas); }
 let dragOn = false;
 /** Set when the browser refuses pointer lock (an embed without the permission): mouse look and fire then work without it. */
 let soft = false;
@@ -28,6 +32,7 @@ export function initInput(canvas: HTMLElement, getOverlayActive: () => boolean) 
     if (e.code === 'Space') edge.jump = true; if (e.code === 'KeyR') edge.reload = true; if (e.code === 'KeyF') edge.interact = true; if (e.code === 'KeyH') edge.heal = true;
     if (e.code === 'KeyG') edge.grenade = true; if (e.code === 'KeyB') edge.barrier = true; if (e.code === 'KeyM') edge.map = true; if (e.code === 'Tab') { edge.inventory = true; e.preventDefault(); }
     if (e.code === 'KeyQ' || e.code === 'ArrowLeft') spec.prev = true; if (e.code === 'KeyE' || e.code === 'ArrowRight') spec.next = true;
+    if (e.key === '?' || e.code === 'F1') { ui.help = true; e.preventDefault(); }
     if (e.code === 'KeyV') edge.marker = true; if (e.code === 'Escape') { edge.pause = true; onPause?.(); }
     const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code); if (n >= 0) input.slot = n;
     if (e.code === 'Space') e.preventDefault();
@@ -37,7 +42,7 @@ export function initInput(canvas: HTMLElement, getOverlayActive: () => boolean) 
   canvas.addEventListener('mousedown', (e) => {
     if (isTouch() || getOverlayActive()) return;
     if (spec.active) { dragOn = true; return; }
-    if (!locked && !soft) { askLock(canvas); return; }
+    if (!locked && !soft) askLock(canvas); // ask for the mouse, and let this same click shoot: nothing is swallowed
     if (e.button === 0) mouse.fire = true; if (e.button === 2) mouse.aim = true;
   });
   addEventListener('mouseup', (e) => { dragOn = false; if (e.button === 0) mouse.fire = false; if (e.button === 2) mouse.aim = false; });
