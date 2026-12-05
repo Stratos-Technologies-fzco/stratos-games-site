@@ -5,30 +5,40 @@
   "category": "puzzle",
   "github": "sksarfarajali",
   "how_to_play": "Solitaire: tap two free tiles with the same picture. Table Mahjong: draw, discard and build four sets and a pair.",
-  "description": "Stratos Mahjong is a calm tile matching puzzle with an original tile set, drawn for this game. Tiles are stacked in layers, and your job is to clear the whole board two at a time. You may take a tile when nothing lies on top of it and its left or right side is open, so every pair you remove opens a few new choices and sometimes closes others.\n\nThere are ten layouts, from the easy Pyramid, Arrow and Garden to the harder Fortress and Snake. Every board is dealt backwards from an empty table, so each new deal has at least one way to be cleared. Clearing boards opens more layouts, and quick clears earn two or three stars.\n\nA new Daily Challenge arrives every day at midnight UTC. Clear it on consecutive days to grow your streak and collect badges. Stuck? Use a hint, shuffle the remaining tiles into a new solvable arrangement, or take back your last pairs. You can pick one of three table themes, easier to read tiles, English or Hindi, and reduced motion.\n\nTable Mahjong seats you with three computer players in Hong Kong, Japanese Riichi or Chinese Official rules, at three strengths. A helper line shows how close your hand is, short lessons explain the calls, and every scoring pattern can be looked up with example tiles. Tables are saved as you play.",
+  "description": "Stratos Mahjong is a calm tile game with two ways to play and its own original tile set: clear a stacked board in Solitaire, or learn real Mahjong at a four player table against computer opponents.\n\nA Solitaire round is about clearing the board two matching tiles at a time. A tile is free when nothing lies on it and its left or right side is open. Ten layouts run from Pyramid to Snake, and every new deal has at least one way to be cleared.\n\nAt the table you draw a tile, throw one away, and claim other players' tiles to build four sets and a pair. Choose Hong Kong, Japanese Riichi or Chinese Official rules, a short or longer match, and Easy, Medium or Hard opponents.\n\nWhat makes it special is that it teaches as you go. Each rule set has its own lessons, a helper line shows how close your hand is, and a scoring book explains every pattern with example tiles.\n\nCome back for the Daily Challenge, keep your streak alive and collect twelve badges. Unfinished boards and tables are saved on your device. Play in English or Hindi, pick a table theme, switch on easier tiles or colour-blind mode, and keep playing offline once the game has loaded.",
   "controls": [
-    "Touch or mouse: tap a free tile, then its matching free tile",
-    "Pinch or the plus button zooms on small screens; drag to move around",
-    "Table: tap a tile twice to discard it; call buttons appear when you can claim",
-    "Keyboard: arrows move between free tiles, Enter selects, H hint, S shuffle, U undo, P pause"
+    "Solitaire: tap a free tile, then its matching free tile",
+    "Table: tap a tile twice to throw it away; buttons appear when you can claim or win",
+    "Small screens: pinch to zoom a board and drag to move around",
+    "Keyboard in Solitaire: arrows, Enter, H hint, S shuffle, U undo, P pause"
   ],
   "tips": [
-    "Start with pairs that uncover the most tiles, especially on the tallest stacks",
-    "When three of the same picture are free, think about which two to take",
-    "Long rows lock from the middle, so work on them early"
+    "Solitaire: first take the pairs that uncover the most tiles",
+    "Solitaire: when three matching tiles are free, choose the two that open more",
+    "Table: throw lonely winds, dragons and end tiles early unless they can score",
+    "Hong Kong and Chinese Official: plan early how you will reach the minimum score",
+    "Riichi: if a winning tile is in your own discards, you can only win by drawing it"
   ],
   "faq": [
     {
-      "q": "Can every board be solved?",
-      "a": "Every new deal is built so that at least one order of moves clears it. A poor order of your own can still leave you stuck, and then you can undo or shuffle."
+      "q": "I have never played Mahjong. Where do I start?",
+      "a": "Read the Hong Kong lessons under How to play, then deal one hand against Easy players with the helper on."
+    },
+    {
+      "q": "Can every Solitaire board be solved?",
+      "a": "Every new deal has at least one order of moves that clears it. If your own order gets stuck, you can undo or shuffle."
     },
     {
       "q": "Is my progress saved?",
-      "a": "Yes, on this device. The home screen shows Continue when a board is unfinished."
+      "a": "Yes, on this device. An unfinished board or table is saved after every move, so you can continue later."
     },
     {
-      "q": "Do I need other players for Table Mahjong?",
-      "a": "No. The other three seats are computer players, and you can choose how strong they are."
+      "q": "Do I need other players for the table?",
+      "a": "No. The other three seats are computer players. Online play with friends is not available yet."
+    },
+    {
+      "q": "Do I earn and spend Stratos Coins?",
+      "a": "Playing, clearing boards, the Daily Challenge and winning a table can earn them, within the site's daily limits. In Solitaire they buy extra hints and shuffles; a few are free on each board, and undo is always free."
     }
   ],
   "resume": {
