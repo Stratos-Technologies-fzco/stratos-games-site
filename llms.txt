@@ -3,6 +3,7 @@
 Stratos Games is an indie game studio and a game portal. Play free casual, puzzle, word and party games in your browser, made by the Stratos family and the studio. Humans test, AI builds, games ship.
 
 ## Play (free browser games)
+- [Classic Ludo](https://stratos.games/play/classic-ludo/): The family board game, with fair dice: race your tokens home against 1 or 3 computer players. Made by Sk Sarfaraj Ali.
 - [Stratos Mahjong](https://stratos.games/play/stratos-mahjong/): Mahjong two ways: stacked Solitaire layouts, or a four player table with friends or computer players. Made by Sk Sarfaraj Ali.
 - [Rama Bana](https://stratos.games/play/rama-bana/): A 3D archery range with real arrow drop and wind: set your sights, draw to the gold sweet spot and clear five hits to move the target 25 m further back. Made by Md. Saiqul Haque Modi.
 - [Stratos BLITZ ARENA](https://stratos.games/play/stratos-blitz-arena/): A fast 6v6 team shooter with two modes: hold the moving hill or first to 30 kills, in about three minutes. Made by Sk Sarfaraj Ali.

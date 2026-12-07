@@ -1,7 +1,20 @@
 {
  "site": "https://stratos.games",
- "count": 41,
+ "count": 42,
  "games": [
+  {
+   "slug": "sksarfarajali-classic-ludo",
+   "title": "Classic Ludo",
+   "maker": "Sk Sarfaraj Ali",
+   "one_line": "The family board game, with fair dice: race your tokens home against 1 or 3 computer players.",
+   "category": "party",
+   "url": "play/classic-ludo/",
+   "thumb": "games/sksarfarajali-classic-ludo/thumbnail.png",
+   "added": "2026-12-07",
+   "github": "sksarfarajali",
+   "kind": "family",
+   "soon": false
+  },
   {
    "slug": "sksarfarajali-mahjong",
    "title": "Stratos Mahjong",
