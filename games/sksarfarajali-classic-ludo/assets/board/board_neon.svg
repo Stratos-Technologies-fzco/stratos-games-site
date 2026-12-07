@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1500" width="1500" height="1500" role="img" aria-label="Ludo board, Neon Arcade Night" xmlns:c2pa="http://c2pa.org/manifest">
+<title>STRATOS LUDO board - Neon Arcade Night</title>
+<defs><style>.bg{fill:#1A1144}.cell{fill:#2B1F66;stroke:#8F7CF0;stroke-width:3}
+.centre{fill:#2B1F66;stroke:#8F7CF0;stroke-width:3}
+.star{fill:#FFD166;stroke:#0E0824;stroke-width:3;stroke-linejoin:round}
+.arrow-start{opacity:.95}
+.cb-only{display:none}svg.cb .cb-only{display:inline}
+.arrow-red{fill:#10062B}
+.start-red{fill:#FF4F6D}.lane-red{fill:#B53E6B;stroke:#FF4F6D;stroke-width:3}.yard-red{fill:#6A2340}.pad-red{fill:#9F3350}.slot-red{fill:#3E1633;stroke:#FF4F6D;stroke-width:6}.tri-red{fill:#FF4F6D;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-red{fill:#FF4F6D;stroke:#1A1144;stroke-width:3}
+.arrow-green{fill:#10062B}
+.start-green{fill:#2EE59D}.lane-green{fill:#2DA08A;stroke:#2EE59D;stroke-width:3}.yard-green{fill:#1A5C52}.pad-green{fill:#218D6D}.slot-green{fill:#14343C;stroke:#2EE59D;stroke-width:6}.tri-green{fill:#2EE59D;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-green{fill:#2EE59D;stroke:#1A1144;stroke-width:3}
+.arrow-yellow{fill:#10062B}
+.start-yellow{fill:#FFD23F}.lane-yellow{fill:#B5934D;stroke:#FFD23F;stroke-width:3}.yard-yellow{fill:#6A552E}.pad-yellow{fill:#9F8134}.slot-yellow{fill:#3E3029;stroke:#FFD23F;stroke-width:6}.tri-yellow{fill:#FFD23F;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-yellow{fill:#FFD23F;stroke:#1A1144;stroke-width:3}
+.arrow-blue{fill:#10062B}
+.start-blue{fill:#4DA3FF}.lane-blue{fill:#4175C9;stroke:#4DA3FF;stroke-width:3}.yard-blue{fill:#264377}.pad-blue{fill:#3465A7}.slot-blue{fill:#1B2750;stroke:#4DA3FF;stroke-width:6}.tri-blue{fill:#4DA3FF;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-blue{fill:#4DA3FF;stroke:#1A1144;stroke-width:3}
+svg.cb .arrow-red{fill:#10062B}
+svg.cb .start-red{fill:#D55E00}svg.cb .lane-red{fill:#9A4824;stroke:#D55E00;stroke-width:3}svg.cb .yard-red{fill:#5A2916}svg.cb .pad-red{fill:#853C0E}svg.cb .slot-red{fill:#36191D;stroke:#D55E00;stroke-width:6}svg.cb .tri-red{fill:#D55E00;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-red{fill:#D55E00;stroke:#1A1144;stroke-width:3}
+svg.cb .arrow-green{fill:#10062B}
+svg.cb .start-green{fill:#009E73}svg.cb .lane-green{fill:#0F726E;stroke:#009E73;stroke-width:3}svg.cb .yard-green{fill:#094142}svg.cb .pad-green{fill:#066253}svg.cb .slot-green{fill:#0B2634;stroke:#009E73;stroke-width:6}svg.cb .tri-green{fill:#009E73;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-green{fill:#009E73;stroke:#1A1144;stroke-width:3}
+svg.cb .arrow-yellow{fill:#10062B}
+svg.cb .start-yellow{fill:#F0E442}svg.cb .lane-yellow{fill:#AB9F4F;stroke:#F0E442;stroke-width:3}svg.cb .yard-yellow{fill:#645C2F}svg.cb .pad-yellow{fill:#968C36}svg.cb .slot-yellow{fill:#3B342A;stroke:#F0E442;stroke-width:6}svg.cb .tri-yellow{fill:#F0E442;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-yellow{fill:#F0E442;stroke:#1A1144;stroke-width:3}
+svg.cb .arrow-blue{fill:#10062B}
+svg.cb .start-blue{fill:#56B4E9}svg.cb .lane-blue{fill:#4780BB;stroke:#56B4E9;stroke-width:3}svg.cb .yard-blue{fill:#29496F}svg.cb .pad-blue{fill:#396F9A}svg.cb .slot-blue{fill:#1C2A4B;stroke:#56B4E9;stroke-width:6}svg.cb .tri-blue{fill:#56B4E9;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-blue{fill:#56B4E9;stroke:#1A1144;stroke-width:3}</style><pattern id="pat_dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="4" fill="#F6F2FF" fill-opacity=".38"/></pattern>
+<pattern id="pat_diagonal" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H24" stroke="#F6F2FF" stroke-opacity=".38" fill="none" stroke-width="7"/></pattern>
+<pattern id="pat_horizontal" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 12H24" stroke="#F6F2FF" stroke-opacity=".38" fill="none" stroke-width="7"/></pattern>
+<pattern id="pat_cross" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M0 13H26M13 0V26" stroke="#F6F2FF" stroke-opacity=".38" fill="none" stroke-width="5"/></pattern></defs>
+<rect id="board_bg" class="bg" width="1500" height="1500" rx="70"/>
+<g id="yards">
+<g id="yard_red_group"><rect id="yard_red" class="yard-red" x="0" y="0" width="600" height="600" rx="50"/><rect id="yard_red_pad" class="pad-red" x="80" y="80" width="440" height="440" rx="70"/>
+<circle id="yard_red_slot_1" class="slot-red" cx="175.0" cy="175.0" r="62"/>
+<circle id="yard_red_slot_2" class="slot-red" cx="425.0" cy="175.0" r="62"/>
+<circle id="yard_red_slot_3" class="slot-red" cx="175.0" cy="425.0" r="62"/>
+<circle id="yard_red_slot_4" class="slot-red" cx="425.0" cy="425.0" r="62"/>
+<rect class="cb-only" x="80" y="80" width="440" height="440" rx="70" fill="url(#pat_dots)" pointer-events="none"/></g>
+<g id="yard_green_group"><rect id="yard_green" class="yard-green" x="900" y="0" width="600" height="600" rx="50"/><rect id="yard_green_pad" class="pad-green" x="980" y="80" width="440" height="440" rx="70"/>
+<circle id="yard_green_slot_1" class="slot-green" cx="1075.0" cy="175.0" r="62"/>
+<circle id="yard_green_slot_2" class="slot-green" cx="1325.0" cy="175.0" r="62"/>
+<circle id="yard_green_slot_3" class="slot-green" cx="1075.0" cy="425.0" r="62"/>
+<circle id="yard_green_slot_4" class="slot-green" cx="1325.0" cy="425.0" r="62"/>
+<rect class="cb-only" x="980" y="80" width="440" height="440" rx="70" fill="url(#pat_diagonal)" pointer-events="none"/></g>
+<g id="yard_yellow_group"><rect id="yard_yellow" class="yard-yellow" x="900" y="900" width="600" height="600" rx="50"/><rect id="yard_yellow_pad" class="pad-yellow" x="980" y="980" width="440" height="440" rx="70"/>
+<circle id="yard_yellow_slot_1" class="slot-yellow" cx="1075.0" cy="1075.0" r="62"/>
+<circle id="yard_yellow_slot_2" class="slot-yellow" cx="1325.0" cy="1075.0" r="62"/>
+<circle id="yard_yellow_slot_3" class="slot-yellow" cx="1075.0" cy="1325.0" r="62"/>
+<circle id="yard_yellow_slot_4" class="slot-yellow" cx="1325.0" cy="1325.0" r="62"/>
+<rect class="cb-only" x="980" y="980" width="440" height="440" rx="70" fill="url(#pat_horizontal)" pointer-events="none"/></g>
+<g id="yard_blue_group"><rect id="yard_blue" class="yard-blue" x="0" y="900" width="600" height="600" rx="50"/><rect id="yard_blue_pad" class="pad-blue" x="80" y="980" width="440" height="440" rx="70"/>
+<circle id="yard_blue_slot_1" class="slot-blue" cx="175.0" cy="1075.0" r="62"/>
+<circle id="yard_blue_slot_2" class="slot-blue" cx="425.0" cy="1075.0" r="62"/>
+<circle id="yard_blue_slot_3" class="slot-blue" cx="175.0" cy="1325.0" r="62"/>
+<circle id="yard_blue_slot_4" class="slot-blue" cx="425.0" cy="1325.0" r="62"/>
+<rect class="cb-only" x="80" y="980" width="440" height="440" rx="70" fill="url(#pat_cross)" pointer-events="none"/></g>
+</g>
+<g id="ring">
+<rect id="cell_ring_00" class="cell start-red" x="105" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_01" class="cell" x="205" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_02" class="cell" x="305" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_03" class="cell" x="405" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_04" class="cell" x="505" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_05" class="cell" x="605" y="505" width="90" height="90" rx="14"/>
+<rect id="cell_ring_06" class="cell" x="605" y="405" width="90" height="90" rx="14"/>
+<rect id="cell_ring_07" class="cell" x="605" y="305" width="90" height="90" rx="14"/>
+<rect id="cell_ring_08" class="cell" x="605" y="205" width="90" height="90" rx="14"/>
+<rect id="cell_ring_09" class="cell" x="605" y="105" width="90" height="90" rx="14"/>
+<rect id="cell_ring_10" class="cell" x="605" y="5" width="90" height="90" rx="14"/>
+<rect id="cell_ring_11" class="cell" x="705" y="5" width="90" height="90" rx="14"/>
+<rect id="cell_ring_12" class="cell" x="805" y="5" width="90" height="90" rx="14"/>
+<rect id="cell_ring_13" class="cell start-green" x="805" y="105" width="90" height="90" rx="14"/>
+<rect id="cell_ring_14" class="cell" x="805" y="205" width="90" height="90" rx="14"/>
+<rect id="cell_ring_15" class="cell" x="805" y="305" width="90" height="90" rx="14"/>
+<rect id="cell_ring_16" class="cell" x="805" y="405" width="90" height="90" rx="14"/>
+<rect id="cell_ring_17" class="cell" x="805" y="505" width="90" height="90" rx="14"/>
+<rect id="cell_ring_18" class="cell" x="905" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_19" class="cell" x="1005" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_20" class="cell" x="1105" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_21" class="cell" x="1205" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_22" class="cell" x="1305" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_23" class="cell" x="1405" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_24" class="cell" x="1405" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_ring_25" class="cell" x="1405" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_26" class="cell start-yellow" x="1305" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_27" class="cell" x="1205" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_28" class="cell" x="1105" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_29" class="cell" x="1005" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_30" class="cell" x="905" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_31" class="cell" x="805" y="905" width="90" height="90" rx="14"/>
+<rect id="cell_ring_32" class="cell" x="805" y="1005" width="90" height="90" rx="14"/>
+<rect id="cell_ring_33" class="cell" x="805" y="1105" width="90" height="90" rx="14"/>
+<rect id="cell_ring_34" class="cell" x="805" y="1205" width="90" height="90" rx="14"/>
+<rect id="cell_ring_35" class="cell" x="805" y="1305" width="90" height="90" rx="14"/>
+<rect id="cell_ring_36" class="cell" x="805" y="1405" width="90" height="90" rx="14"/>
+<rect id="cell_ring_37" class="cell" x="705" y="1405" width="90" height="90" rx="14"/>
+<rect id="cell_ring_38" class="cell" x="605" y="1405" width="90" height="90" rx="14"/>
+<rect id="cell_ring_39" class="cell start-blue" x="605" y="1305" width="90" height="90" rx="14"/>
+<rect id="cell_ring_40" class="cell" x="605" y="1205" width="90" height="90" rx="14"/>
+<rect id="cell_ring_41" class="cell" x="605" y="1105" width="90" height="90" rx="14"/>
+<rect id="cell_ring_42" class="cell" x="605" y="1005" width="90" height="90" rx="14"/>
+<rect id="cell_ring_43" class="cell" x="605" y="905" width="90" height="90" rx="14"/>
+<rect id="cell_ring_44" class="cell" x="505" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_45" class="cell" x="405" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_46" class="cell" x="305" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_47" class="cell" x="205" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_48" class="cell" x="105" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_49" class="cell" x="5" y="805" width="90" height="90" rx="14"/>
+<rect id="cell_ring_50" class="cell" x="5" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_ring_51" class="cell" x="5" y="605" width="90" height="90" rx="14"/>
+</g><g id="home_columns">
+<rect id="cell_home_red_1" class="lane-red" x="105" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_red_2" class="lane-red" x="205" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_red_3" class="lane-red" x="305" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_red_4" class="lane-red" x="405" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_red_5" class="lane-red" x="505" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_green_1" class="lane-green" x="705" y="105" width="90" height="90" rx="14"/>
+<rect id="cell_home_green_2" class="lane-green" x="705" y="205" width="90" height="90" rx="14"/>
+<rect id="cell_home_green_3" class="lane-green" x="705" y="305" width="90" height="90" rx="14"/>
+<rect id="cell_home_green_4" class="lane-green" x="705" y="405" width="90" height="90" rx="14"/>
+<rect id="cell_home_green_5" class="lane-green" x="705" y="505" width="90" height="90" rx="14"/>
+<rect id="cell_home_yellow_1" class="lane-yellow" x="1305" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_yellow_2" class="lane-yellow" x="1205" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_yellow_3" class="lane-yellow" x="1105" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_yellow_4" class="lane-yellow" x="1005" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_yellow_5" class="lane-yellow" x="905" y="705" width="90" height="90" rx="14"/>
+<rect id="cell_home_blue_1" class="lane-blue" x="705" y="1305" width="90" height="90" rx="14"/>
+<rect id="cell_home_blue_2" class="lane-blue" x="705" y="1205" width="90" height="90" rx="14"/>
+<rect id="cell_home_blue_3" class="lane-blue" x="705" y="1105" width="90" height="90" rx="14"/>
+<rect id="cell_home_blue_4" class="lane-blue" x="705" y="1005" width="90" height="90" rx="14"/>
+<rect id="cell_home_blue_5" class="lane-blue" x="705" y="905" width="90" height="90" rx="14"/>
+</g>
+<g id="centre"><rect class="centre" x="600" y="600" width="300" height="300" rx="10"/>
+<polygon id="home_red" class="tri-red" points="600,600 600,900 750,750"/>
+<polygon id="home_green" class="tri-green" points="600,600 900,600 750,750"/>
+<polygon id="home_yellow" class="tri-yellow" points="900,600 900,900 750,750"/>
+<polygon id="home_blue" class="tri-blue" points="600,900 900,900 750,750"/>
+</g>
+<g id="cb_patterns" class="cb-only" pointer-events="none">
+<rect x="105" y="605" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
+<rect x="105" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
+<rect x="205" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
+<rect x="305" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
+<rect x="405" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
+<rect x="505" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
+<rect x="805" y="105" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
+<rect x="705" y="105" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
+<rect x="705" y="205" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
+<rect x="705" y="305" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
+<rect x="705" y="405" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
+<rect x="705" y="505" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
+<rect x="1305" y="805" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
+<rect x="1305" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
+<rect x="1205" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
+<rect x="1105" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
+<rect x="1005" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
+<rect x="905" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
+<rect x="605" y="1305" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+<rect x="705" y="1305" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+<rect x="705" y="1205" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+<rect x="705" y="1105" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+<rect x="705" y="1005" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+<rect x="705" y="905" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+</g>
+<g id="markers_stars">
+<polygon id="star_ring_08" class="star" points="650.0,216.0 658.8,237.9 682.3,239.5 664.3,254.6 670.0,277.5 650.0,265.0 630.0,277.5 635.7,254.6 617.7,239.5 641.2,237.9"/>
+<polygon id="star_ring_21" class="star" points="1250.0,616.0 1258.8,637.9 1282.3,639.5 1264.3,654.6 1270.0,677.5 1250.0,665.0 1230.0,677.5 1235.7,654.6 1217.7,639.5 1241.2,637.9"/>
+<polygon id="star_ring_34" class="star" points="850.0,1216.0 858.8,1237.9 882.3,1239.5 864.3,1254.6 870.0,1277.5 850.0,1265.0 830.0,1277.5 835.7,1254.6 817.7,1239.5 841.2,1237.9"/>
+<polygon id="star_ring_47" class="star" points="250.0,816.0 258.8,837.9 282.3,839.5 264.3,854.6 270.0,877.5 250.0,865.0 230.0,877.5 235.7,854.6 217.7,839.5 241.2,837.9"/>
+</g><g id="markers_start_arrows">
+<polygon id="start_arrow_red" class="arrow-start arrow-red" points="126.0,628.4 171.6,650.0 126.0,671.6 139.2,650.0"/>
+<polygon id="start_arrow_green" class="arrow-start arrow-green" points="871.6,126.0 850.0,171.6 828.4,126.0 850.0,139.2"/>
+<polygon id="start_arrow_yellow" class="arrow-start arrow-yellow" points="1374.0,871.6 1328.4,850.0 1374.0,828.4 1360.8,850.0"/>
+<polygon id="start_arrow_blue" class="arrow-start arrow-blue" points="628.4,1374.0 650.0,1328.4 671.6,1374.0 650.0,1360.8"/>
+</g><g id="markers_entry_arrows">
+<polygon id="entry_arrow_red" class="entry-red" points="24.0,726.6 73.4,750.0 24.0,773.4 38.3,750.0"/>
+<polygon id="entry_arrow_green" class="entry-green" points="773.4,24.0 750.0,73.4 726.6,24.0 750.0,38.3"/>
+<polygon id="entry_arrow_yellow" class="entry-yellow" points="1476.0,773.4 1426.6,750.0 1476.0,726.6 1461.7,750.0"/>
+<polygon id="entry_arrow_blue" class="entry-blue" points="726.6,1476.0 750.0,1426.6 773.4,1476.0 750.0,1461.7"/>
+</g>
+<g id="tokens_layer"></g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyZWU2MzY5Yy0zMTZhLTRjZTItYTU0My1lMzA0M2JlOGQ2ZDcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCh2fCiVvlu/LxF3nnIvSRQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyY2RjMWZjNy1hNjRjLTQ3ZGQtYTk3YS1hYjgzMGY1ZDdlNWFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoi2vd5S2mHeIHaT6uTO++1QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggSkepHZhKtg6Q4fs2AgUqqgJhA+N2U+qq4RzYaL8GADKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaIRoFHKXoUrmBMbGEtMm8c4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIE+U5FlnGbJqi2eSX4e2AwzQAPpuQQZDtgUo/OSmoxj2ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUSvZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjJlZTYzNjljLTMxNmEtNGNlMi1hNTQzLWUzMDQzYmU4ZDZkNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjEzOTRmMmI4LTVhYzgtNGI0Zi05NmU3LTA2MzRlODZiNDhlNHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBKR6kdmEq2DpDh+zYCBSqqAmED43ZT6qrhHNhovwYAMqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggEWW8KNUg5NDJ3UxAbYA7ws+3+Gl8BhBa/K99QnFHsM6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggs3MMQv83uSPUE9yHTIoadaBPnBk4AY2lE/9rKQAEhkR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFoi8exU+/FjvXdSdIhbS4O6p7DUKr9HLWdtifUe81YFBx12Nw6Zr55LT0TL8hVCHR5TOnqXMAYSlNOgozHZbmY=</c2pa:manifest></metadata></svg>
