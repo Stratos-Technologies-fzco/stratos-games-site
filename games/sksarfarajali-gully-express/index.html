@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Gully Express</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-D7uMwyrm.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Z6GCAoDu.css">
+    <script type="module" crossorigin src="./assets/index-BjKpEaOR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Da43EDEc.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -37,7 +37,23 @@
         <p>Run as far as you can.</p>
         <p class="stats"><span>Best <b id="best">0</b></span><span><i class="coin" aria-hidden="true"></i> <b id="bank">0</b> Chillar</span></p>
         <button id="play" class="primary" type="button">Tap to Run</button>
+        <div class="links">
+          <button id="open-city" type="button">Mumbai</button>
+          <button id="open-style" type="button">Style</button>
+        </div>
         <p class="keys">Swipe, or use arrows / WASD. Double tap or Space for the board. Esc pauses.</p>
+      </section>
+
+      <section id="style-picker" class="picker" aria-labelledby="style-title" hidden>
+        <h2 id="style-title">Pick your look</h2>
+        <div id="style-choices" class="choices styles"></div>
+        <button id="style-done" class="primary" type="button">Use this style</button>
+      </section>
+
+      <section id="city-picker" class="picker" aria-labelledby="city-title" hidden>
+        <h2 id="city-title">Where to run?</h2>
+        <div id="city-choices" class="choices cities"></div>
+        <button id="city-done" class="primary" type="button">Done</button>
       </section>
 
       <section class="screen dim" data-show="paused">
@@ -67,6 +83,7 @@
           <button id="tunnel" type="button">Tunnel</button>
           <button id="safe" type="button" aria-pressed="false">No crash</button>
           <button id="power" type="button">Power</button>
+          <button id="runner" type="button">Runner</button>
         </div>
       </div>
     </div>
