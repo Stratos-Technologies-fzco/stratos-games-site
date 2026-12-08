@@ -1,17 +1,18 @@
 {
   "title": "Classic Ludo",
   "maker": "Sk Sarfaraj Ali",
-  "one_line": "The family board game, with fair dice: race your tokens home against 1 or 3 computer players.",
+  "one_line": "The family board game with fair dice: play friends online with a room code, or race the computer.",
   "category": "party",
   "github": "sksarfarajali",
-  "how_to_play": "Tap the dice to roll. A 6 brings a token out of your yard. Tap a glowing token to move it, capture rivals by landing on them, and bring all your tokens home first.",
-  "description": "Classic Ludo is the board game many families grew up with, made to be quick to start and comfortable to play on a phone. You choose your colour, pick one or three computer opponents, and set them to Easy, Medium or Hard. Easy players are relaxed, Medium players know the basics, and Hard players think about safety, chase your tokens and plan one roll ahead.\n\nThe dice are fair. Every roll comes from the same random generator for everyone, with no helping hand for whoever is behind, and the computer players cannot see what comes next. Winning is down to your choices: which token to move, when to take a risk, and when to wait on a safe star.\n\nClassic rules use four tokens each. Quick rules use two tokens and let them leave without a six, for a short game on a break, one tap from the home screen. If a token cannot move, the game tells you why. Tips guide you through your first game, your unfinished game is waiting under Continue, and a new daily challenge and a day streak give you a reason to come back tomorrow. You can also pick from four board themes and switch on a colour-blind mode.",
+  "how_to_play": "Tap the dice to roll. A 6 brings a token out of your yard. Tap a glowing token to move it and bring all your tokens home first. Tap Online to play friends with a room code.",
+  "description": "Classic Ludo is the board game many families grew up with, made to be quick to start and comfortable to play on a phone. You choose your colour, pick one or three computer opponents, and set them to Easy, Medium or Hard. Easy players are relaxed, Medium players know the basics, and Hard players think about safety, chase your tokens and plan one roll ahead.\n\nThe dice are fair. Every roll comes from the same random generator for everyone, with no helping hand for whoever is behind, and the computer players cannot see what comes next. Winning is down to your choices: which token to move, when to take a risk, and when to wait on a safe star.\n\nClassic rules use four tokens each. Quick rules use two tokens and let them leave without a six, for a short game on a break, one tap from the home screen. If a token cannot move, the game tells you why. Tips guide you through your first game, your unfinished game is waiting under Continue, and a new daily challenge and a day streak give you a reason to come back tomorrow. You can also pick from four board themes and switch on a colour-blind mode.\n\nYou can also play with friends. Tap Online, create a room and send the invite link or the five-letter code. Two players can race head to head, or up to four can share one board, with the computer filling any empty seat. The host's device referees the game, so keep that page open.",
   "controls": [
     "Tap the dice to roll, or press Space.",
     "Tap a glowing token to move it. With a keyboard, use the arrow keys to pick and Enter to move.",
     "Tap a token that does not glow to see why it cannot move.",
     "Use Hint if you want a suggestion for your move.",
-    "Press P for the pause menu and M to mute."
+    "Press P for the pause menu and M to mute.",
+    "To play friends, tap Online, then Create room, and share the code or invite link. Friends tap Join."
   ],
   "tips": [
     "Stars and starting squares are safe: nobody can capture you there.",
