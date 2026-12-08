@@ -1,7 +1,20 @@
 {
  "site": "https://stratos.games",
- "count": 42,
+ "count": 43,
  "games": [
+  {
+   "slug": "sksarfarajali-gully-express",
+   "title": "Gully Express",
+   "maker": "Sk Sarfaraj Ali",
+   "one_line": "A three-lane running game through India's cities, in the making.",
+   "category": "arcade",
+   "url": "play/gully-express/",
+   "thumb": "assets/covers/generated/sksarfarajali-gully-express.svg",
+   "added": "2026-12-08",
+   "github": "sksarfarajali",
+   "kind": "family",
+   "soon": false
+  },
   {
    "slug": "sksarfarajali-classic-ludo",
    "title": "Classic Ludo",
