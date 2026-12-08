@@ -1,178 +1,181 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1500" width="1500" height="1500" role="img" aria-label="Ludo board, Neon Arcade Night" class="cb" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1500" width="1500" height="1500" role="img" aria-label="Ludo board, Neon Arcade Night" class="cb">
 <title>STRATOS LUDO board - Neon Arcade Night</title>
-<defs><style>.bg{fill:#1A1144}.cell{fill:#2B1F66;stroke:#8F7CF0;stroke-width:3}
-.centre{fill:#2B1F66;stroke:#8F7CF0;stroke-width:3}
-.star{fill:#FFD166;stroke:#0E0824;stroke-width:3;stroke-linejoin:round}
-.arrow-start{opacity:.95}
+<defs><style>.bg{fill:url(#g_board)}.frame{fill:none;stroke:#F6F2FF;stroke-opacity:.22;stroke-width:3}.track{fill:#281F4F}
+.cell{fill:#2B1F66;stroke:#8F7CF0;stroke-width:2}
+.centre{fill:#1A1144}
+.star{fill:#FFD166;stroke:#FFD166;stroke-width:7;stroke-linejoin:round}
+.arrow-start{opacity:1}
 .cb-only{display:none}svg.cb .cb-only{display:inline}
 .arrow-red{fill:#10062B}
-.start-red{fill:#FF4F6D}.lane-red{fill:#B53E6B;stroke:#FF4F6D;stroke-width:3}.yard-red{fill:#6A2340}.pad-red{fill:#9F3350}.slot-red{fill:#3E1633;stroke:#FF4F6D;stroke-width:6}.tri-red{fill:#FF4F6D;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-red{fill:#FF4F6D;stroke:#1A1144;stroke-width:3}
+.start-red{fill:#FF4F6D;stroke:#FF8DA0;stroke-width:2}.lane-red{fill:#B53E6B;stroke:#FF4F6D;stroke-width:2;stroke-opacity:.55}.yard-red{fill:url(#gy_red)}.pad-red{fill:#9F3350}.slot-red{fill:#3E1633;stroke:#FF4F6D;stroke-width:5}.core-red{fill:#FF4F6D;fill-opacity:.30}.tri-red{fill:#FF4F6D;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}.entry-red{fill:#FF4F6D}
 .arrow-green{fill:#10062B}
-.start-green{fill:#2EE59D}.lane-green{fill:#2DA08A;stroke:#2EE59D;stroke-width:3}.yard-green{fill:#1A5C52}.pad-green{fill:#218D6D}.slot-green{fill:#14343C;stroke:#2EE59D;stroke-width:6}.tri-green{fill:#2EE59D;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-green{fill:#2EE59D;stroke:#1A1144;stroke-width:3}
+.start-green{fill:#2EE59D;stroke:#77EEBF;stroke-width:2}.lane-green{fill:#2DA08A;stroke:#2EE59D;stroke-width:2;stroke-opacity:.55}.yard-green{fill:url(#gy_green)}.pad-green{fill:#218D6D}.slot-green{fill:#14343C;stroke:#2EE59D;stroke-width:5}.core-green{fill:#2EE59D;fill-opacity:.30}.tri-green{fill:#2EE59D;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}.entry-green{fill:#2EE59D}
 .arrow-yellow{fill:#10062B}
-.start-yellow{fill:#FFD23F}.lane-yellow{fill:#B5934D;stroke:#FFD23F;stroke-width:3}.yard-yellow{fill:#6A552E}.pad-yellow{fill:#9F8134}.slot-yellow{fill:#3E3029;stroke:#FFD23F;stroke-width:6}.tri-yellow{fill:#FFD23F;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-yellow{fill:#FFD23F;stroke:#1A1144;stroke-width:3}
+.start-yellow{fill:#FFD23F;stroke:#FFE282;stroke-width:2}.lane-yellow{fill:#B5934D;stroke:#FFD23F;stroke-width:2;stroke-opacity:.55}.yard-yellow{fill:url(#gy_yellow)}.pad-yellow{fill:#9F8134}.slot-yellow{fill:#3E3029;stroke:#FFD23F;stroke-width:5}.core-yellow{fill:#FFD23F;fill-opacity:.30}.tri-yellow{fill:#FFD23F;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}.entry-yellow{fill:#FFD23F}
 .arrow-blue{fill:#10062B}
-.start-blue{fill:#4DA3FF}.lane-blue{fill:#4175C9;stroke:#4DA3FF;stroke-width:3}.yard-blue{fill:#264377}.pad-blue{fill:#3465A7}.slot-blue{fill:#1B2750;stroke:#4DA3FF;stroke-width:6}.tri-blue{fill:#4DA3FF;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}.entry-blue{fill:#4DA3FF;stroke:#1A1144;stroke-width:3}
+.start-blue{fill:#4DA3FF;stroke:#8BC3FF;stroke-width:2}.lane-blue{fill:#4175C9;stroke:#4DA3FF;stroke-width:2;stroke-opacity:.55}.yard-blue{fill:url(#gy_blue)}.pad-blue{fill:#3465A7}.slot-blue{fill:#1B2750;stroke:#4DA3FF;stroke-width:5}.core-blue{fill:#4DA3FF;fill-opacity:.30}.tri-blue{fill:#4DA3FF;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}.entry-blue{fill:#4DA3FF}
 svg.cb .arrow-red{fill:#10062B}
-svg.cb .start-red{fill:#D55E00}svg.cb .lane-red{fill:#9A4824;stroke:#D55E00;stroke-width:3}svg.cb .yard-red{fill:#5A2916}svg.cb .pad-red{fill:#853C0E}svg.cb .slot-red{fill:#36191D;stroke:#D55E00;stroke-width:6}svg.cb .tri-red{fill:#D55E00;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-red{fill:#D55E00;stroke:#1A1144;stroke-width:3}
+svg.cb .start-red{fill:#D55E00;stroke:#E49659;stroke-width:2}svg.cb .lane-red{fill:#9A4824;stroke:#D55E00;stroke-width:2;stroke-opacity:.55}svg.cb .yard-red{fill:url(#gy_red_cb)}svg.cb .pad-red{fill:#853C0E}svg.cb .slot-red{fill:#36191D;stroke:#D55E00;stroke-width:5}svg.cb .core-red{fill:#D55E00;fill-opacity:.30}svg.cb .tri-red{fill:#D55E00;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}svg.cb .entry-red{fill:#D55E00}
 svg.cb .arrow-green{fill:#10062B}
-svg.cb .start-green{fill:#009E73}svg.cb .lane-green{fill:#0F726E;stroke:#009E73;stroke-width:3}svg.cb .yard-green{fill:#094142}svg.cb .pad-green{fill:#066253}svg.cb .slot-green{fill:#0B2634;stroke:#009E73;stroke-width:6}svg.cb .tri-green{fill:#009E73;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-green{fill:#009E73;stroke:#1A1144;stroke-width:3}
+svg.cb .start-green{fill:#009E73;stroke:#59C0A4;stroke-width:2}svg.cb .lane-green{fill:#0F726E;stroke:#009E73;stroke-width:2;stroke-opacity:.55}svg.cb .yard-green{fill:url(#gy_green_cb)}svg.cb .pad-green{fill:#066253}svg.cb .slot-green{fill:#0B2634;stroke:#009E73;stroke-width:5}svg.cb .core-green{fill:#009E73;fill-opacity:.30}svg.cb .tri-green{fill:#009E73;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}svg.cb .entry-green{fill:#009E73}
 svg.cb .arrow-yellow{fill:#10062B}
-svg.cb .start-yellow{fill:#F0E442}svg.cb .lane-yellow{fill:#AB9F4F;stroke:#F0E442;stroke-width:3}svg.cb .yard-yellow{fill:#645C2F}svg.cb .pad-yellow{fill:#968C36}svg.cb .slot-yellow{fill:#3B342A;stroke:#F0E442;stroke-width:6}svg.cb .tri-yellow{fill:#F0E442;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-yellow{fill:#F0E442;stroke:#1A1144;stroke-width:3}
+svg.cb .start-yellow{fill:#F0E442;stroke:#F5ED84;stroke-width:2}svg.cb .lane-yellow{fill:#AB9F4F;stroke:#F0E442;stroke-width:2;stroke-opacity:.55}svg.cb .yard-yellow{fill:url(#gy_yellow_cb)}svg.cb .pad-yellow{fill:#968C36}svg.cb .slot-yellow{fill:#3B342A;stroke:#F0E442;stroke-width:5}svg.cb .core-yellow{fill:#F0E442;fill-opacity:.30}svg.cb .tri-yellow{fill:#F0E442;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}svg.cb .entry-yellow{fill:#F0E442}
 svg.cb .arrow-blue{fill:#10062B}
-svg.cb .start-blue{fill:#56B4E9}svg.cb .lane-blue{fill:#4780BB;stroke:#56B4E9;stroke-width:3}svg.cb .yard-blue{fill:#29496F}svg.cb .pad-blue{fill:#396F9A}svg.cb .slot-blue{fill:#1C2A4B;stroke:#56B4E9;stroke-width:6}svg.cb .tri-blue{fill:#56B4E9;stroke:#1A1144;stroke-width:4;stroke-linejoin:round}svg.cb .entry-blue{fill:#56B4E9;stroke:#1A1144;stroke-width:3}</style><pattern id="pat_dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="4" fill="#F6F2FF" fill-opacity=".38"/></pattern>
+svg.cb .start-blue{fill:#56B4E9;stroke:#91CEF1;stroke-width:2}svg.cb .lane-blue{fill:#4780BB;stroke:#56B4E9;stroke-width:2;stroke-opacity:.55}svg.cb .yard-blue{fill:url(#gy_blue_cb)}svg.cb .pad-blue{fill:#396F9A}svg.cb .slot-blue{fill:#1C2A4B;stroke:#56B4E9;stroke-width:5}svg.cb .core-blue{fill:#56B4E9;fill-opacity:.30}svg.cb .tri-blue{fill:#56B4E9;stroke:#1A1144;stroke-width:7;stroke-linejoin:round}svg.cb .entry-blue{fill:#56B4E9}</style><linearGradient id="gy_red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#793953"/><stop offset="1" stop-color="#551C33"/></linearGradient><linearGradient id="gy_green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#316C63"/><stop offset="1" stop-color="#154A42"/></linearGradient><linearGradient id="gy_yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#796643"/><stop offset="1" stop-color="#554425"/></linearGradient><linearGradient id="gy_blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3C5685"/><stop offset="1" stop-color="#1E365F"/></linearGradient><linearGradient id="gy_red_cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A3E2D"/><stop offset="1" stop-color="#482112"/></linearGradient><linearGradient id="gy_green_cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#225455"/><stop offset="1" stop-color="#073435"/></linearGradient><linearGradient id="gy_yellow_cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#746C44"/><stop offset="1" stop-color="#504A26"/></linearGradient><linearGradient id="gy_blue_cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3E5B7D"/><stop offset="1" stop-color="#213A59"/></linearGradient><radialGradient id="g_board" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#2A2251"/><stop offset="1" stop-color="#1A1144"/></radialGradient><pattern id="pat_dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="4" fill="#F6F2FF" fill-opacity=".38"/></pattern>
 <pattern id="pat_diagonal" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H24" stroke="#F6F2FF" stroke-opacity=".38" fill="none" stroke-width="7"/></pattern>
 <pattern id="pat_horizontal" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 12H24" stroke="#F6F2FF" stroke-opacity=".38" fill="none" stroke-width="7"/></pattern>
 <pattern id="pat_cross" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M0 13H26M13 0V26" stroke="#F6F2FF" stroke-opacity=".38" fill="none" stroke-width="5"/></pattern></defs>
 <rect id="board_bg" class="bg" width="1500" height="1500" rx="70"/>
+<g id="track"><rect class="track" x="0" y="598" width="1500" height="304" rx="26"/><rect class="track" x="598" y="0" width="304" height="1500" rx="26"/></g>
 <g id="yards">
-<g id="yard_red_group"><rect id="yard_red" class="yard-red" x="0" y="0" width="600" height="600" rx="50"/><rect id="yard_red_pad" class="pad-red" x="80" y="80" width="440" height="440" rx="70"/>
-<circle id="yard_red_slot_1" class="slot-red" cx="175.0" cy="175.0" r="62"/>
-<circle id="yard_red_slot_2" class="slot-red" cx="425.0" cy="175.0" r="62"/>
-<circle id="yard_red_slot_3" class="slot-red" cx="175.0" cy="425.0" r="62"/>
-<circle id="yard_red_slot_4" class="slot-red" cx="425.0" cy="425.0" r="62"/>
-<rect class="cb-only" x="80" y="80" width="440" height="440" rx="70" fill="url(#pat_dots)" pointer-events="none"/></g>
-<g id="yard_green_group"><rect id="yard_green" class="yard-green" x="900" y="0" width="600" height="600" rx="50"/><rect id="yard_green_pad" class="pad-green" x="980" y="80" width="440" height="440" rx="70"/>
-<circle id="yard_green_slot_1" class="slot-green" cx="1075.0" cy="175.0" r="62"/>
-<circle id="yard_green_slot_2" class="slot-green" cx="1325.0" cy="175.0" r="62"/>
-<circle id="yard_green_slot_3" class="slot-green" cx="1075.0" cy="425.0" r="62"/>
-<circle id="yard_green_slot_4" class="slot-green" cx="1325.0" cy="425.0" r="62"/>
-<rect class="cb-only" x="980" y="80" width="440" height="440" rx="70" fill="url(#pat_diagonal)" pointer-events="none"/></g>
-<g id="yard_yellow_group"><rect id="yard_yellow" class="yard-yellow" x="900" y="900" width="600" height="600" rx="50"/><rect id="yard_yellow_pad" class="pad-yellow" x="980" y="980" width="440" height="440" rx="70"/>
-<circle id="yard_yellow_slot_1" class="slot-yellow" cx="1075.0" cy="1075.0" r="62"/>
-<circle id="yard_yellow_slot_2" class="slot-yellow" cx="1325.0" cy="1075.0" r="62"/>
-<circle id="yard_yellow_slot_3" class="slot-yellow" cx="1075.0" cy="1325.0" r="62"/>
-<circle id="yard_yellow_slot_4" class="slot-yellow" cx="1325.0" cy="1325.0" r="62"/>
-<rect class="cb-only" x="980" y="980" width="440" height="440" rx="70" fill="url(#pat_horizontal)" pointer-events="none"/></g>
-<g id="yard_blue_group"><rect id="yard_blue" class="yard-blue" x="0" y="900" width="600" height="600" rx="50"/><rect id="yard_blue_pad" class="pad-blue" x="80" y="980" width="440" height="440" rx="70"/>
-<circle id="yard_blue_slot_1" class="slot-blue" cx="175.0" cy="1075.0" r="62"/>
-<circle id="yard_blue_slot_2" class="slot-blue" cx="425.0" cy="1075.0" r="62"/>
-<circle id="yard_blue_slot_3" class="slot-blue" cx="175.0" cy="1325.0" r="62"/>
-<circle id="yard_blue_slot_4" class="slot-blue" cx="425.0" cy="1325.0" r="62"/>
-<rect class="cb-only" x="80" y="980" width="440" height="440" rx="70" fill="url(#pat_cross)" pointer-events="none"/></g>
+<g id="yard_red_group"><rect id="yard_red" class="yard-red" x="0" y="0" width="600" height="600" rx="64"/><rect id="yard_red_pad" class="pad-red" x="90" y="90" width="420" height="420" rx="74"/>
+<circle id="yard_red_slot_1" class="slot-red" cx="175.0" cy="175.0" r="62"/><circle class="core-red" cx="175.0" cy="175.0" r="30"/>
+<circle id="yard_red_slot_2" class="slot-red" cx="425.0" cy="175.0" r="62"/><circle class="core-red" cx="425.0" cy="175.0" r="30"/>
+<circle id="yard_red_slot_3" class="slot-red" cx="175.0" cy="425.0" r="62"/><circle class="core-red" cx="175.0" cy="425.0" r="30"/>
+<circle id="yard_red_slot_4" class="slot-red" cx="425.0" cy="425.0" r="62"/><circle class="core-red" cx="425.0" cy="425.0" r="30"/>
+<rect class="cb-only" x="90" y="90" width="420" height="420" rx="74" fill="url(#pat_dots)" pointer-events="none"/></g>
+<g id="yard_green_group"><rect id="yard_green" class="yard-green" x="900" y="0" width="600" height="600" rx="64"/><rect id="yard_green_pad" class="pad-green" x="990" y="90" width="420" height="420" rx="74"/>
+<circle id="yard_green_slot_1" class="slot-green" cx="1075.0" cy="175.0" r="62"/><circle class="core-green" cx="1075.0" cy="175.0" r="30"/>
+<circle id="yard_green_slot_2" class="slot-green" cx="1325.0" cy="175.0" r="62"/><circle class="core-green" cx="1325.0" cy="175.0" r="30"/>
+<circle id="yard_green_slot_3" class="slot-green" cx="1075.0" cy="425.0" r="62"/><circle class="core-green" cx="1075.0" cy="425.0" r="30"/>
+<circle id="yard_green_slot_4" class="slot-green" cx="1325.0" cy="425.0" r="62"/><circle class="core-green" cx="1325.0" cy="425.0" r="30"/>
+<rect class="cb-only" x="990" y="90" width="420" height="420" rx="74" fill="url(#pat_diagonal)" pointer-events="none"/></g>
+<g id="yard_yellow_group"><rect id="yard_yellow" class="yard-yellow" x="900" y="900" width="600" height="600" rx="64"/><rect id="yard_yellow_pad" class="pad-yellow" x="990" y="990" width="420" height="420" rx="74"/>
+<circle id="yard_yellow_slot_1" class="slot-yellow" cx="1075.0" cy="1075.0" r="62"/><circle class="core-yellow" cx="1075.0" cy="1075.0" r="30"/>
+<circle id="yard_yellow_slot_2" class="slot-yellow" cx="1325.0" cy="1075.0" r="62"/><circle class="core-yellow" cx="1325.0" cy="1075.0" r="30"/>
+<circle id="yard_yellow_slot_3" class="slot-yellow" cx="1075.0" cy="1325.0" r="62"/><circle class="core-yellow" cx="1075.0" cy="1325.0" r="30"/>
+<circle id="yard_yellow_slot_4" class="slot-yellow" cx="1325.0" cy="1325.0" r="62"/><circle class="core-yellow" cx="1325.0" cy="1325.0" r="30"/>
+<rect class="cb-only" x="990" y="990" width="420" height="420" rx="74" fill="url(#pat_horizontal)" pointer-events="none"/></g>
+<g id="yard_blue_group"><rect id="yard_blue" class="yard-blue" x="0" y="900" width="600" height="600" rx="64"/><rect id="yard_blue_pad" class="pad-blue" x="90" y="990" width="420" height="420" rx="74"/>
+<circle id="yard_blue_slot_1" class="slot-blue" cx="175.0" cy="1075.0" r="62"/><circle class="core-blue" cx="175.0" cy="1075.0" r="30"/>
+<circle id="yard_blue_slot_2" class="slot-blue" cx="425.0" cy="1075.0" r="62"/><circle class="core-blue" cx="425.0" cy="1075.0" r="30"/>
+<circle id="yard_blue_slot_3" class="slot-blue" cx="175.0" cy="1325.0" r="62"/><circle class="core-blue" cx="175.0" cy="1325.0" r="30"/>
+<circle id="yard_blue_slot_4" class="slot-blue" cx="425.0" cy="1325.0" r="62"/><circle class="core-blue" cx="425.0" cy="1325.0" r="30"/>
+<rect class="cb-only" x="90" y="990" width="420" height="420" rx="74" fill="url(#pat_cross)" pointer-events="none"/></g>
 </g>
 <g id="ring">
-<rect id="cell_ring_00" class="cell start-red" x="105" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_01" class="cell" x="205" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_02" class="cell" x="305" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_03" class="cell" x="405" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_04" class="cell" x="505" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_05" class="cell" x="605" y="505" width="90" height="90" rx="14"/>
-<rect id="cell_ring_06" class="cell" x="605" y="405" width="90" height="90" rx="14"/>
-<rect id="cell_ring_07" class="cell" x="605" y="305" width="90" height="90" rx="14"/>
-<rect id="cell_ring_08" class="cell" x="605" y="205" width="90" height="90" rx="14"/>
-<rect id="cell_ring_09" class="cell" x="605" y="105" width="90" height="90" rx="14"/>
-<rect id="cell_ring_10" class="cell" x="605" y="5" width="90" height="90" rx="14"/>
-<rect id="cell_ring_11" class="cell" x="705" y="5" width="90" height="90" rx="14"/>
-<rect id="cell_ring_12" class="cell" x="805" y="5" width="90" height="90" rx="14"/>
-<rect id="cell_ring_13" class="cell start-green" x="805" y="105" width="90" height="90" rx="14"/>
-<rect id="cell_ring_14" class="cell" x="805" y="205" width="90" height="90" rx="14"/>
-<rect id="cell_ring_15" class="cell" x="805" y="305" width="90" height="90" rx="14"/>
-<rect id="cell_ring_16" class="cell" x="805" y="405" width="90" height="90" rx="14"/>
-<rect id="cell_ring_17" class="cell" x="805" y="505" width="90" height="90" rx="14"/>
-<rect id="cell_ring_18" class="cell" x="905" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_19" class="cell" x="1005" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_20" class="cell" x="1105" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_21" class="cell" x="1205" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_22" class="cell" x="1305" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_23" class="cell" x="1405" y="605" width="90" height="90" rx="14"/>
-<rect id="cell_ring_24" class="cell" x="1405" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_ring_25" class="cell" x="1405" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_26" class="cell start-yellow" x="1305" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_27" class="cell" x="1205" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_28" class="cell" x="1105" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_29" class="cell" x="1005" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_30" class="cell" x="905" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_31" class="cell" x="805" y="905" width="90" height="90" rx="14"/>
-<rect id="cell_ring_32" class="cell" x="805" y="1005" width="90" height="90" rx="14"/>
-<rect id="cell_ring_33" class="cell" x="805" y="1105" width="90" height="90" rx="14"/>
-<rect id="cell_ring_34" class="cell" x="805" y="1205" width="90" height="90" rx="14"/>
-<rect id="cell_ring_35" class="cell" x="805" y="1305" width="90" height="90" rx="14"/>
-<rect id="cell_ring_36" class="cell" x="805" y="1405" width="90" height="90" rx="14"/>
-<rect id="cell_ring_37" class="cell" x="705" y="1405" width="90" height="90" rx="14"/>
-<rect id="cell_ring_38" class="cell" x="605" y="1405" width="90" height="90" rx="14"/>
-<rect id="cell_ring_39" class="cell start-blue" x="605" y="1305" width="90" height="90" rx="14"/>
-<rect id="cell_ring_40" class="cell" x="605" y="1205" width="90" height="90" rx="14"/>
-<rect id="cell_ring_41" class="cell" x="605" y="1105" width="90" height="90" rx="14"/>
-<rect id="cell_ring_42" class="cell" x="605" y="1005" width="90" height="90" rx="14"/>
-<rect id="cell_ring_43" class="cell" x="605" y="905" width="90" height="90" rx="14"/>
-<rect id="cell_ring_44" class="cell" x="505" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_45" class="cell" x="405" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_46" class="cell" x="305" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_47" class="cell" x="205" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_48" class="cell" x="105" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_49" class="cell" x="5" y="805" width="90" height="90" rx="14"/>
-<rect id="cell_ring_50" class="cell" x="5" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_ring_51" class="cell" x="5" y="605" width="90" height="90" rx="14"/>
+<rect id="cell_ring_00" class="cell start-red" x="105" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_01" class="cell" x="205" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_02" class="cell" x="305" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_03" class="cell" x="405" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_04" class="cell" x="505" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_05" class="cell" x="605" y="505" width="90" height="90" rx="20"/>
+<rect id="cell_ring_06" class="cell" x="605" y="405" width="90" height="90" rx="20"/>
+<rect id="cell_ring_07" class="cell" x="605" y="305" width="90" height="90" rx="20"/>
+<rect id="cell_ring_08" class="cell" x="605" y="205" width="90" height="90" rx="20"/>
+<rect id="cell_ring_09" class="cell" x="605" y="105" width="90" height="90" rx="20"/>
+<rect id="cell_ring_10" class="cell" x="605" y="5" width="90" height="90" rx="20"/>
+<rect id="cell_ring_11" class="cell" x="705" y="5" width="90" height="90" rx="20"/>
+<rect id="cell_ring_12" class="cell" x="805" y="5" width="90" height="90" rx="20"/>
+<rect id="cell_ring_13" class="cell start-green" x="805" y="105" width="90" height="90" rx="20"/>
+<rect id="cell_ring_14" class="cell" x="805" y="205" width="90" height="90" rx="20"/>
+<rect id="cell_ring_15" class="cell" x="805" y="305" width="90" height="90" rx="20"/>
+<rect id="cell_ring_16" class="cell" x="805" y="405" width="90" height="90" rx="20"/>
+<rect id="cell_ring_17" class="cell" x="805" y="505" width="90" height="90" rx="20"/>
+<rect id="cell_ring_18" class="cell" x="905" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_19" class="cell" x="1005" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_20" class="cell" x="1105" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_21" class="cell" x="1205" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_22" class="cell" x="1305" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_23" class="cell" x="1405" y="605" width="90" height="90" rx="20"/>
+<rect id="cell_ring_24" class="cell" x="1405" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_ring_25" class="cell" x="1405" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_26" class="cell start-yellow" x="1305" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_27" class="cell" x="1205" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_28" class="cell" x="1105" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_29" class="cell" x="1005" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_30" class="cell" x="905" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_31" class="cell" x="805" y="905" width="90" height="90" rx="20"/>
+<rect id="cell_ring_32" class="cell" x="805" y="1005" width="90" height="90" rx="20"/>
+<rect id="cell_ring_33" class="cell" x="805" y="1105" width="90" height="90" rx="20"/>
+<rect id="cell_ring_34" class="cell" x="805" y="1205" width="90" height="90" rx="20"/>
+<rect id="cell_ring_35" class="cell" x="805" y="1305" width="90" height="90" rx="20"/>
+<rect id="cell_ring_36" class="cell" x="805" y="1405" width="90" height="90" rx="20"/>
+<rect id="cell_ring_37" class="cell" x="705" y="1405" width="90" height="90" rx="20"/>
+<rect id="cell_ring_38" class="cell" x="605" y="1405" width="90" height="90" rx="20"/>
+<rect id="cell_ring_39" class="cell start-blue" x="605" y="1305" width="90" height="90" rx="20"/>
+<rect id="cell_ring_40" class="cell" x="605" y="1205" width="90" height="90" rx="20"/>
+<rect id="cell_ring_41" class="cell" x="605" y="1105" width="90" height="90" rx="20"/>
+<rect id="cell_ring_42" class="cell" x="605" y="1005" width="90" height="90" rx="20"/>
+<rect id="cell_ring_43" class="cell" x="605" y="905" width="90" height="90" rx="20"/>
+<rect id="cell_ring_44" class="cell" x="505" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_45" class="cell" x="405" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_46" class="cell" x="305" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_47" class="cell" x="205" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_48" class="cell" x="105" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_49" class="cell" x="5" y="805" width="90" height="90" rx="20"/>
+<rect id="cell_ring_50" class="cell" x="5" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_ring_51" class="cell" x="5" y="605" width="90" height="90" rx="20"/>
 </g><g id="home_columns">
-<rect id="cell_home_red_1" class="lane-red" x="105" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_red_2" class="lane-red" x="205" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_red_3" class="lane-red" x="305" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_red_4" class="lane-red" x="405" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_red_5" class="lane-red" x="505" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_green_1" class="lane-green" x="705" y="105" width="90" height="90" rx="14"/>
-<rect id="cell_home_green_2" class="lane-green" x="705" y="205" width="90" height="90" rx="14"/>
-<rect id="cell_home_green_3" class="lane-green" x="705" y="305" width="90" height="90" rx="14"/>
-<rect id="cell_home_green_4" class="lane-green" x="705" y="405" width="90" height="90" rx="14"/>
-<rect id="cell_home_green_5" class="lane-green" x="705" y="505" width="90" height="90" rx="14"/>
-<rect id="cell_home_yellow_1" class="lane-yellow" x="1305" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_yellow_2" class="lane-yellow" x="1205" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_yellow_3" class="lane-yellow" x="1105" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_yellow_4" class="lane-yellow" x="1005" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_yellow_5" class="lane-yellow" x="905" y="705" width="90" height="90" rx="14"/>
-<rect id="cell_home_blue_1" class="lane-blue" x="705" y="1305" width="90" height="90" rx="14"/>
-<rect id="cell_home_blue_2" class="lane-blue" x="705" y="1205" width="90" height="90" rx="14"/>
-<rect id="cell_home_blue_3" class="lane-blue" x="705" y="1105" width="90" height="90" rx="14"/>
-<rect id="cell_home_blue_4" class="lane-blue" x="705" y="1005" width="90" height="90" rx="14"/>
-<rect id="cell_home_blue_5" class="lane-blue" x="705" y="905" width="90" height="90" rx="14"/>
+<rect id="cell_home_red_1" class="lane-red" x="105" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_red_2" class="lane-red" x="205" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_red_3" class="lane-red" x="305" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_red_4" class="lane-red" x="405" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_red_5" class="lane-red" x="505" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_green_1" class="lane-green" x="705" y="105" width="90" height="90" rx="20"/>
+<rect id="cell_home_green_2" class="lane-green" x="705" y="205" width="90" height="90" rx="20"/>
+<rect id="cell_home_green_3" class="lane-green" x="705" y="305" width="90" height="90" rx="20"/>
+<rect id="cell_home_green_4" class="lane-green" x="705" y="405" width="90" height="90" rx="20"/>
+<rect id="cell_home_green_5" class="lane-green" x="705" y="505" width="90" height="90" rx="20"/>
+<rect id="cell_home_yellow_1" class="lane-yellow" x="1305" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_yellow_2" class="lane-yellow" x="1205" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_yellow_3" class="lane-yellow" x="1105" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_yellow_4" class="lane-yellow" x="1005" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_yellow_5" class="lane-yellow" x="905" y="705" width="90" height="90" rx="20"/>
+<rect id="cell_home_blue_1" class="lane-blue" x="705" y="1305" width="90" height="90" rx="20"/>
+<rect id="cell_home_blue_2" class="lane-blue" x="705" y="1205" width="90" height="90" rx="20"/>
+<rect id="cell_home_blue_3" class="lane-blue" x="705" y="1105" width="90" height="90" rx="20"/>
+<rect id="cell_home_blue_4" class="lane-blue" x="705" y="1005" width="90" height="90" rx="20"/>
+<rect id="cell_home_blue_5" class="lane-blue" x="705" y="905" width="90" height="90" rx="20"/>
 </g>
-<g id="centre"><rect class="centre" x="600" y="600" width="300" height="300" rx="10"/>
-<polygon id="home_red" class="tri-red" points="600,600 600,900 750,750"/>
-<polygon id="home_green" class="tri-green" points="600,600 900,600 750,750"/>
-<polygon id="home_yellow" class="tri-yellow" points="900,600 900,900 750,750"/>
-<polygon id="home_blue" class="tri-blue" points="600,900 900,900 750,750"/>
+<g id="centre"><rect class="centre" x="600" y="600" width="300" height="300" rx="26"/>
+<polygon id="home_red" class="tri-red" points="612,612 612,888 750,750"/>
+<polygon id="home_green" class="tri-green" points="612,612 888,612 750,750"/>
+<polygon id="home_yellow" class="tri-yellow" points="888,612 888,888 750,750"/>
+<polygon id="home_blue" class="tri-blue" points="612,888 888,888 750,750"/>
 </g>
 <g id="cb_patterns" class="cb-only" pointer-events="none">
-<rect x="105" y="605" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
-<rect x="105" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
-<rect x="205" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
-<rect x="305" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
-<rect x="405" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
-<rect x="505" y="705" width="90" height="90" rx="14" fill="url(#pat_dots)"/>
-<rect x="805" y="105" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
-<rect x="705" y="105" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
-<rect x="705" y="205" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
-<rect x="705" y="305" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
-<rect x="705" y="405" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
-<rect x="705" y="505" width="90" height="90" rx="14" fill="url(#pat_diagonal)"/>
-<rect x="1305" y="805" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
-<rect x="1305" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
-<rect x="1205" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
-<rect x="1105" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
-<rect x="1005" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
-<rect x="905" y="705" width="90" height="90" rx="14" fill="url(#pat_horizontal)"/>
-<rect x="605" y="1305" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
-<rect x="705" y="1305" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
-<rect x="705" y="1205" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
-<rect x="705" y="1105" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
-<rect x="705" y="1005" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
-<rect x="705" y="905" width="90" height="90" rx="14" fill="url(#pat_cross)"/>
+<rect x="105" y="605" width="90" height="90" rx="20" fill="url(#pat_dots)"/>
+<rect x="105" y="705" width="90" height="90" rx="20" fill="url(#pat_dots)"/>
+<rect x="205" y="705" width="90" height="90" rx="20" fill="url(#pat_dots)"/>
+<rect x="305" y="705" width="90" height="90" rx="20" fill="url(#pat_dots)"/>
+<rect x="405" y="705" width="90" height="90" rx="20" fill="url(#pat_dots)"/>
+<rect x="505" y="705" width="90" height="90" rx="20" fill="url(#pat_dots)"/>
+<rect x="805" y="105" width="90" height="90" rx="20" fill="url(#pat_diagonal)"/>
+<rect x="705" y="105" width="90" height="90" rx="20" fill="url(#pat_diagonal)"/>
+<rect x="705" y="205" width="90" height="90" rx="20" fill="url(#pat_diagonal)"/>
+<rect x="705" y="305" width="90" height="90" rx="20" fill="url(#pat_diagonal)"/>
+<rect x="705" y="405" width="90" height="90" rx="20" fill="url(#pat_diagonal)"/>
+<rect x="705" y="505" width="90" height="90" rx="20" fill="url(#pat_diagonal)"/>
+<rect x="1305" y="805" width="90" height="90" rx="20" fill="url(#pat_horizontal)"/>
+<rect x="1305" y="705" width="90" height="90" rx="20" fill="url(#pat_horizontal)"/>
+<rect x="1205" y="705" width="90" height="90" rx="20" fill="url(#pat_horizontal)"/>
+<rect x="1105" y="705" width="90" height="90" rx="20" fill="url(#pat_horizontal)"/>
+<rect x="1005" y="705" width="90" height="90" rx="20" fill="url(#pat_horizontal)"/>
+<rect x="905" y="705" width="90" height="90" rx="20" fill="url(#pat_horizontal)"/>
+<rect x="605" y="1305" width="90" height="90" rx="20" fill="url(#pat_cross)"/>
+<rect x="705" y="1305" width="90" height="90" rx="20" fill="url(#pat_cross)"/>
+<rect x="705" y="1205" width="90" height="90" rx="20" fill="url(#pat_cross)"/>
+<rect x="705" y="1105" width="90" height="90" rx="20" fill="url(#pat_cross)"/>
+<rect x="705" y="1005" width="90" height="90" rx="20" fill="url(#pat_cross)"/>
+<rect x="705" y="905" width="90" height="90" rx="20" fill="url(#pat_cross)"/>
 </g>
 <g id="markers_stars">
-<polygon id="star_ring_08" class="star" points="650.0,216.0 658.8,237.9 682.3,239.5 664.3,254.6 670.0,277.5 650.0,265.0 630.0,277.5 635.7,254.6 617.7,239.5 641.2,237.9"/>
-<polygon id="star_ring_21" class="star" points="1250.0,616.0 1258.8,637.9 1282.3,639.5 1264.3,654.6 1270.0,677.5 1250.0,665.0 1230.0,677.5 1235.7,654.6 1217.7,639.5 1241.2,637.9"/>
-<polygon id="star_ring_34" class="star" points="850.0,1216.0 858.8,1237.9 882.3,1239.5 864.3,1254.6 870.0,1277.5 850.0,1265.0 830.0,1277.5 835.7,1254.6 817.7,1239.5 841.2,1237.9"/>
-<polygon id="star_ring_47" class="star" points="250.0,816.0 258.8,837.9 282.3,839.5 264.3,854.6 270.0,877.5 250.0,865.0 230.0,877.5 235.7,854.6 217.7,839.5 241.2,837.9"/>
+<polygon id="star_ring_08" class="star" points="650.0,220.0 658.2,238.7 678.5,240.7 663.3,254.3 667.6,274.3 650.0,264.0 632.4,274.3 636.7,254.3 621.5,240.7 641.8,238.7"/>
+<polygon id="star_ring_21" class="star" points="1250.0,620.0 1258.2,638.7 1278.5,640.7 1263.3,654.3 1267.6,674.3 1250.0,664.0 1232.4,674.3 1236.7,654.3 1221.5,640.7 1241.8,638.7"/>
+<polygon id="star_ring_34" class="star" points="850.0,1220.0 858.2,1238.7 878.5,1240.7 863.3,1254.3 867.6,1274.3 850.0,1264.0 832.4,1274.3 836.7,1254.3 821.5,1240.7 841.8,1238.7"/>
+<polygon id="star_ring_47" class="star" points="250.0,820.0 258.2,838.7 278.5,840.7 263.3,854.3 267.6,874.3 250.0,864.0 232.4,874.3 236.7,854.3 221.5,840.7 241.8,838.7"/>
 </g><g id="markers_start_arrows">
-<polygon id="start_arrow_red" class="arrow-start arrow-red" points="126.0,628.4 171.6,650.0 126.0,671.6 139.2,650.0"/>
-<polygon id="start_arrow_green" class="arrow-start arrow-green" points="871.6,126.0 850.0,171.6 828.4,126.0 850.0,139.2"/>
-<polygon id="start_arrow_yellow" class="arrow-start arrow-yellow" points="1374.0,871.6 1328.4,850.0 1374.0,828.4 1360.8,850.0"/>
-<polygon id="start_arrow_blue" class="arrow-start arrow-blue" points="628.4,1374.0 650.0,1328.4 671.6,1374.0 650.0,1360.8"/>
+<polygon id="start_arrow_red" class="arrow-start arrow-red" points="128.0,630.2 169.8,650.0 128.0,669.8 140.1,650.0"/>
+<polygon id="start_arrow_green" class="arrow-start arrow-green" points="869.8,128.0 850.0,169.8 830.2,128.0 850.0,140.1"/>
+<polygon id="start_arrow_yellow" class="arrow-start arrow-yellow" points="1372.0,869.8 1330.2,850.0 1372.0,830.2 1359.9,850.0"/>
+<polygon id="start_arrow_blue" class="arrow-start arrow-blue" points="630.2,1372.0 650.0,1330.2 669.8,1372.0 650.0,1359.9"/>
 </g><g id="markers_entry_arrows">
-<polygon id="entry_arrow_red" class="entry-red" points="24.0,726.6 73.4,750.0 24.0,773.4 38.3,750.0"/>
-<polygon id="entry_arrow_green" class="entry-green" points="773.4,24.0 750.0,73.4 726.6,24.0 750.0,38.3"/>
-<polygon id="entry_arrow_yellow" class="entry-yellow" points="1476.0,773.4 1426.6,750.0 1476.0,726.6 1461.7,750.0"/>
-<polygon id="entry_arrow_blue" class="entry-blue" points="726.6,1476.0 750.0,1426.6 773.4,1476.0 750.0,1461.7"/>
+<polygon id="entry_arrow_red" class="entry-red" points="26.0,728.4 71.6,750.0 26.0,771.6 39.2,750.0"/>
+<polygon id="entry_arrow_green" class="entry-green" points="771.6,26.0 750.0,71.6 728.4,26.0 750.0,39.2"/>
+<polygon id="entry_arrow_yellow" class="entry-yellow" points="1474.0,771.6 1428.4,750.0 1474.0,728.4 1460.8,750.0"/>
+<polygon id="entry_arrow_blue" class="entry-blue" points="728.4,1474.0 750.0,1428.4 771.6,1474.0 750.0,1460.8"/>
 </g>
+<rect class="frame" x="12" y="12" width="1476" height="1476" rx="60" pointer-events="none"/>
 <g id="tokens_layer"></g>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0YzhlNDc5Yy1mNTA3LTRlMDktYjg1NC0zZWI5OWVjNjc0M2IAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaO1vJFF44XfxqpaOckhaw9MAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0NWU5MWRhMi0wMjUwLTQxYTAtYjE0NS1lYmZkM2Y4ZjA3NTZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoAFy0NkZCzDduQefPK+XWfAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg/S3JMyMEqsysb8j2d4pN6ZdNJw7XJG0Fqw8RPVSw11SkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNx/W7wcVa8cTTee1101S+MAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYILvvUjS/rPRPBVjBNFmWqMcy0ljItWZdFhqbVEGxOc9oZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUS6Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjRjOGU0NzljLWY1MDctNGUwOS1iODU0LTNlYjk5ZWM2NzQzYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjk1NGQ0NTU5LTVhNjAtNDIzZS04YzczLTY0ZDFlMzFmYzJlZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD9LckzIwSqzKxvyPZ3ik3pl00nDtckbQWrDxE9VLDXVKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggu5tZLgz9WxFWhEJe/f6OIWM7ya49HsOYTEKcdZOr5wCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggZHsiwUtUOjZiG6DsPKxC3ADNnYItmr1DYxBXlHFrzDt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKinnxRecVOX39uooclS6BMYCjbdLWC7DEhCh8UqX7Mey3e3Uid6huE3lm/Im6j/OvzKrHIxCX4JEIr+IC8kMps=</c2pa:manifest></metadata></svg>
+</svg>
