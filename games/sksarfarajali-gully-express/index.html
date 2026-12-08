@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Gully Express</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-dbpw37B6.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CITKlhv7.css">
+    <script type="module" crossorigin src="./assets/index-D7uMwyrm.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Z6GCAoDu.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -16,7 +16,15 @@
       <div class="hud" data-show="running paused">
         <div class="pill score"><b id="multiplier">x1</b><span id="score">000000</span></div>
         <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="collected">0</span></div>
+        <div id="letters" class="letters" role="img" aria-label="Letter hunt: 0 of 7" hidden></div>
       </div>
+      <div id="effects" class="effects" data-show="running paused"></div>
+      <button id="board" class="board" type="button" data-show="running" aria-label="Glide Board">Board <b id="boards">3</b></button>
+      <div class="start-items" data-show="running">
+        <button id="head-start" type="button" hidden>Head Start <b id="head-starts">0</b></button>
+        <button id="booster" type="button" hidden>Score Booster <b id="boosters">0</b></button>
+      </div>
+      <div id="toast" class="toast" role="status" hidden></div>
 
       <div id="banner" class="banner" role="status" hidden><strong id="banner-title"></strong><span id="banner-tip"></span></div>
       <div id="chase" class="chase" role="status" hidden>Marshal Veer is close!</div>
@@ -29,7 +37,7 @@
         <p>Run as far as you can.</p>
         <p class="stats"><span>Best <b id="best">0</b></span><span><i class="coin" aria-hidden="true"></i> <b id="bank">0</b> Chillar</span></p>
         <button id="play" class="primary" type="button">Tap to Run</button>
-        <p class="keys">Swipe, or use arrows / WASD. Esc pauses.</p>
+        <p class="keys">Swipe, or use arrows / WASD. Double tap or Space for the board. Esc pauses.</p>
       </section>
 
       <section class="screen dim" data-show="paused">
@@ -47,6 +55,7 @@
           <div class="card"><span>Chillar</span><b id="result-chillar">0</b></div>
           <div class="card"><span>Distance</span><b id="result-distance">0 m</b></div>
         </div>
+        <p id="result-won" class="won" hidden></p>
         <button id="again" class="primary wide" type="button">Run Again</button>
         <button id="result-home" class="wide ghost" type="button">Home</button>
       </section>
@@ -57,6 +66,7 @@
           <button id="speed" type="button">Speed</button>
           <button id="tunnel" type="button">Tunnel</button>
           <button id="safe" type="button" aria-pressed="false">No crash</button>
+          <button id="power" type="button">Power</button>
         </div>
       </div>
     </div>
