@@ -5,15 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Gully Express</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-BrXxnafb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B2q49sPT.css">
+    <script type="module" crossorigin src="./assets/index-dbpw37B6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CITKlhv7.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
 
     <div id="ui">
       <button id="pause" class="round" type="button" aria-label="Pause" data-show="running">II</button>
-      <div class="hud" data-show="running paused"><span id="distance">0 m</span></div>
+      <div class="hud" data-show="running paused">
+        <div class="pill score"><b id="multiplier">x1</b><span id="score">000000</span></div>
+        <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="collected">0</span></div>
+      </div>
 
       <div id="banner" class="banner" role="status" hidden><strong id="banner-title"></strong><span id="banner-tip"></span></div>
       <div id="chase" class="chase" role="status" hidden>Marshal Veer is close!</div>
@@ -24,6 +27,7 @@
       <section class="screen" data-show="home">
         <h1>Gully Express</h1>
         <p>Run as far as you can.</p>
+        <p class="stats"><span>Best <b id="best">0</b></span><span><i class="coin" aria-hidden="true"></i> <b id="bank">0</b> Chillar</span></p>
         <button id="play" class="primary" type="button">Tap to Run</button>
         <p class="keys">Swipe, or use arrows / WASD. Esc pauses.</p>
       </section>
@@ -35,11 +39,16 @@
         <button id="home" type="button">Home</button>
       </section>
 
-      <section class="screen dim" data-show="results">
-        <h2 id="result-title">Crashed!</h2>
-        <p id="result-distance"></p>
-        <button id="again" class="primary" type="button">Run Again</button>
-        <button id="result-home" type="button">Home</button>
+      <section class="screen results" data-show="results">
+        <h2 id="result-title">Run over</h2>
+        <p id="result-new" class="new-best" hidden>New best!</p>
+        <div class="card big"><span>Score</span><b id="result-score">0</b></div>
+        <div class="tiles">
+          <div class="card"><span>Chillar</span><b id="result-chillar">0</b></div>
+          <div class="card"><span>Distance</span><b id="result-distance">0 m</b></div>
+        </div>
+        <button id="again" class="primary wide" type="button">Run Again</button>
+        <button id="result-home" class="wide ghost" type="button">Home</button>
       </section>
 
       <div id="debug" hidden>
