@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Gully Express</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-DI0N-_CO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BPMx9qe3.css">
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="ui">
+      <button id="pause" class="round" type="button" aria-label="Pause" data-show="running">II</button>
+      <div class="hud" data-show="running paused"><span id="distance">0 m</span></div>
+
+      <section class="screen" data-show="home">
+        <h1>Gully Express</h1>
+        <p>Run as far as you can.</p>
+        <button id="play" class="primary" type="button">Tap to Run</button>
+        <p class="keys">Swipe, or use arrows / WASD. Esc pauses.</p>
+      </section>
+
+      <section class="screen dim" data-show="paused">
+        <h2>Paused</h2>
+        <button id="resume" class="primary" type="button">Resume</button>
+        <button id="restart" type="button">Restart</button>
+        <button id="home" type="button">Home</button>
+      </section>
+
+      <div id="debug" hidden>
+        <pre id="readout"></pre>
+        <button id="speed" type="button">Speed</button>
+      </div>
+    </div>
+
+  </body>
+</html>
