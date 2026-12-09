@@ -1,9 +1,46 @@
 {
   "title": "Gully Express",
   "maker": "Sk Sarfaraj Ali",
-  "one_line": "A three-lane running game through India's cities, in the making.",
   "category": "arcade",
   "github": "sksarfarajali",
-  "how_to_play": "Swipe left or right to change lane, up to jump, down to slide. On a computer use the arrow keys or WASD.",
-  "resume": { "supported": false, "why": "an endless run: each run starts fresh, while best score and Chillar are kept" }
+  "one_line": "Dash through India's busy cities on a three-lane run: dodge trains, grab coins and glide away from the railway marshal.",
+  "how_to_play": "Swipe left or right to change lane, up to jump, down to slide, and double tap for the Glide Board. On a computer use the arrow keys or WASD, and Space for the board.",
+  "description": "Gully Express is a fast, friendly endless runner set in the lanes and railway yards of India's cities. You run down three lanes while trains rumble past, barriers and gates block the way, and a whistle-blowing railway marshal follows close behind. Swipe to change lane, jump over low barriers, slide under gates and ride up ramps onto train roofs. Every run gets faster, and tunnels along the way give you bonus rewards if you stay clean through them. Collect Chillar, the game's own coins, to unlock new runners and Glide Boards, open Mystery Crates and complete three fresh missions at a time that raise your score multiplier. Spell out STRATOS by finding letters on the track, keep your daily streak going, and climb the awards list. You can run through Mumbai, Kolkata or Jaipur, each with its own look, landmarks and music, and choose between three art styles. Gentle sound can be turned off with one tap, and there is a reduced motion option and a Low quality setting for older phones. It is free, needs no sign-up, and plays in your browser on a phone or a computer.",
+  "controls": [
+    "Swipe left or right to change lane",
+    "Swipe up to jump, swipe down to slide",
+    "Double tap to use the Glide Board, which saves you from one crash",
+    "On a computer: arrow keys or WASD to move, Space for the board",
+    "Esc or P pauses the run"
+  ],
+  "tips": [
+    "Low barriers need a jump, gates need a slide, and tall stacks and parked trains need a lane change.",
+    "A ramp lets you run up onto a train roof, where the coins are.",
+    "Use your Glide Board early in a risky stretch: it saves one crash.",
+    "Tunnels give bigger rewards the longer you stay clean, so take your time inside.",
+    "Finish missions to raise your score multiplier, and come back each day to keep your streak."
+  ],
+  "story": "Gully Express began as a simple idea: a run through the colourful, crowded lanes that every Indian city has. The marshal blows a whistle, the trains thunder in, and the only way out is forward.",
+  "faq": [
+    {
+      "q": "Is Gully Express free?",
+      "a": "Yes. It is free to play, with no sign-up. Chillar, the coins you collect while running, are earned by playing."
+    },
+    {
+      "q": "Does it work on a phone?",
+      "a": "Yes. It is made for a phone held upright: swipe to move. It also works on a computer with the keyboard."
+    },
+    {
+      "q": "Can I turn the sound off?",
+      "a": "Yes. Tap the speaker button on the home screen, or open Settings for music, sound effects, vibration, reduced motion and quality."
+    },
+    {
+      "q": "What is the Glide Board?",
+      "a": "A hoverboard you can call with a double tap or Space. It saves you from one crash each run."
+    }
+  ],
+  "resume": {
+    "supported": false,
+    "why": "an endless run: each run starts fresh, while best score and Chillar are kept"
+  }
 }
