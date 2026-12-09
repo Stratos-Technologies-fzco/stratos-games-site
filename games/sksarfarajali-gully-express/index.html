@@ -6,8 +6,8 @@
     <title>Gully Express</title>
     <style>#loading{z-index:9;color:#fff;text-align:center;background:#1e1440;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;font:600 15px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}#loading b{font-size:30px}#loading i{background:linear-gradient(90deg,#ffc83d 40%,#3b1c8c 40%) 0 0/200% 100%;border-radius:4px;width:180px;height:8px;animation:1s linear infinite loading}@keyframes loading{0%{background-position:100% 0}to{background-position:-100% 0}}</style>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-Cr1eFc1p.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Dm5iRoEV.css">
+    <script type="module" crossorigin src="./assets/index-BQ3xsz8X.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dv3FL757.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -26,6 +26,8 @@
         <button id="head-start" type="button" hidden>Head Start <b id="head-starts">0</b></button>
         <button id="booster" type="button" hidden>Score Booster <b id="boosters">0</b></button>
       </div>
+      <svg id="air-lines" class="air-lines" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"><line x1="102" y1="267" x2="0" y2="197"/><line x1="290" y1="310" x2="390" y2="290"/><line x1="102" y1="148" x2="26" y2="0"/><line x1="68" y1="501" x2="0" y2="592"/><line x1="294" y1="418" x2="390" y2="504"/><line x1="202" y1="159" x2="209" y2="0"/><line x1="102" y1="249" x2="0" y2="160"/><line x1="328" y1="231" x2="390" y2="184"/><line x1="279" y1="115" x2="323" y2="0"/><line x1="98" y1="427" x2="0" y2="524"/><line x1="313" y1="275" x2="390" y2="240"/><line x1="255" y1="111" x2="285" y2="0"/><line x1="103" y1="443" x2="0" y2="570"/><line x1="315" y1="380" x2="390" y2="411"/><line x1="196" y1="167" x2="197" y2="0"/><line x1="103" y1="332" x2="0" y2="335"/><line x1="325" y1="511" x2="390" y2="602"/><line x1="205" y1="157" x2="214" y2="0"/><line x1="79" y1="483" x2="0" y2="587"/><line x1="324" y1="490" x2="390" y2="572"/><line x1="197" y1="147" x2="198" y2="0"/><line x1="86" y1="373" x2="0" y2="407"/><line x1="298" y1="237" x2="390" y2="154"/><line x1="251" y1="178" x2="317" y2="0"/></svg>
+      <div id="praise" class="praise" aria-hidden="true"></div>
       <div id="toast" class="toast" role="status" hidden></div>
       <div id="coach" class="coach" role="status" hidden>
         <i id="coach-icon" aria-hidden="true"></i>
@@ -119,19 +121,33 @@
       </section>
 
       <section class="screen results" data-show="results">
-        <h2 id="result-title">Run over</h2>
-        <div class="card big"><span>Score</span><b id="result-score">0</b></div>
-        <div class="tiles">
+        <div class="rv-left">
+        <div class="rv-hero" id="result-hero" role="img" aria-label="">
+          <canvas id="hero-canvas" aria-hidden="true"></canvas>
+          <div id="hero-collage" class="rv-collage" aria-hidden="true" hidden></div>
+          <span class="rv-city" id="result-city"></span>
+          <div class="rv-score"><span>Score</span><b id="result-score">0</b></div>
+          <div class="rv-strip"><h2 id="result-title">Run over</h2><span id="result-tagline"></span></div>
+        </div>
+        <div class="rv-stats">
           <div class="card"><span>Chillar</span><b id="result-chillar">0</b></div>
           <div class="card"><span>Distance</span><b id="result-distance">0 m</b></div>
           <div class="card"><span>Rank</span><b id="result-rank">-</b></div>
         </div>
-        <p id="result-won" class="won" hidden></p>
-        <div class="card plain"><b>Missions</b><div id="result-missions"></div></div>
-        <button id="again" class="primary wide" type="button">Run Again</button>
+        <p id="result-won" class="won rv-letters" hidden></p>
+        </div>
+        <div class="rv-right">
+        <div class="rv-pick"><b>Pick your next city</b><span id="result-selected"></span></div>
+        <div class="rv-cities" id="result-cities" role="group" aria-label="Pick your next city"></div>
+        <div class="rv-missions">
+          <div class="rv-compact"><b>Missions</b><b id="result-started"></b><i><s id="result-bar"></s></i></div>
+          <div id="result-missions"></div>
+        </div>
+        <button id="again" class="primary wide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><span>Run Again in <span id="again-city">Mumbai</span></span></button>
         <div class="pair">
           <button id="result-home" class="ghost" type="button">Home</button>
           <button id="result-shop" class="ghost" type="button">Shop</button>
+        </div>
         </div>
       </section>
 

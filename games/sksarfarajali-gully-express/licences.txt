@@ -1,3 +1,5 @@
+Music: original compositions, synthesised by tools/music. No samples or third-party recordings.
+
 === baloo-2 ===
 Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
 
