@@ -6,8 +6,8 @@
     <title>Gully Express</title>
     <style>#loading{z-index:9;color:#fff;text-align:center;background:#1e1440;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;font:600 15px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}#loading b{font-size:30px}#loading i{background:linear-gradient(90deg,#ffc83d 40%,#3b1c8c 40%) 0 0/200% 100%;border-radius:4px;width:180px;height:8px;animation:1s linear infinite loading}@keyframes loading{0%{background-position:100% 0}to{background-position:-100% 0}}</style>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-CTrYZEuA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BoxbFmwU.css">
+    <script type="module" crossorigin src="./assets/index-D8DOGgBh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DEf8_WML.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -27,6 +27,12 @@
         <button id="booster" type="button" hidden>Score Booster <b id="boosters">0</b></button>
       </div>
       <div id="toast" class="toast" role="status" hidden></div>
+      <div id="coach" class="coach" role="status" hidden>
+        <i id="coach-icon" aria-hidden="true"></i>
+        <strong id="coach-title"></strong>
+        <span id="coach-hint"></span>
+        <button id="coach-skip" type="button">Skip tutorial</button>
+      </div>
 
       <div id="banner" class="banner" role="status" hidden><strong id="banner-title"></strong><span id="banner-tip"></span></div>
       <div id="chase" class="chase" role="status" hidden>Marshal Veer is close!</div>
@@ -39,7 +45,10 @@
           <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="bank">0</span></div>
           <div class="pill" aria-label="Revive tokens"><i class="heart" aria-hidden="true">♥</i><span id="tokens">0</span></div>
         </div>
-        <button id="open-style" class="top-right" type="button">Style</button>
+        <div class="top-right">
+          <button id="mute" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9z"/><path class="on" d="M17 8q4 4 0 8"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+          <button id="open-settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+        </div>
         <h1>Gully Express</h1>
         <p class="stats"><span>Run as far as you can.</span><span>Best <b id="best">0</b></span></p>
         <button id="open-city" class="wide ghost" type="button">Mumbai</button>
@@ -94,6 +103,10 @@
           <button id="home" type="button">Home</button>
         </div>
         <div class="card plain"><b>Current missions</b><div id="pause-missions"></div></div>
+        <div class="pair toggles">
+          <button id="pause-music" type="button" role="switch" aria-checked="true">Music</button>
+          <button id="pause-sfx" type="button" role="switch" aria-checked="true">Sounds</button>
+        </div>
       </section>
 
       <section class="screen dim revive" data-show="revive">
