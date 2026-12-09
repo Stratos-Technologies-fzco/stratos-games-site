@@ -6,8 +6,8 @@
     <title>Gully Express</title>
     <style>#loading{z-index:9;color:#fff;text-align:center;background:#1e1440;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;font:600 15px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}#loading b{font-size:30px}#loading i{background:linear-gradient(90deg,#ffc83d 40%,#3b1c8c 40%) 0 0/200% 100%;border-radius:4px;width:180px;height:8px;animation:1s linear infinite loading}@keyframes loading{0%{background-position:100% 0}to{background-position:-100% 0}}</style>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-DqTjeh6f.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-EFGyGs1u.css">
+    <script type="module" crossorigin src="./assets/index-Cqy4Aknl.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CbDdW_-U.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -20,6 +20,7 @@
         <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="collected">0</span></div>
         <div id="letters" class="letters" role="img" aria-label="Letter hunt: 0 of 7" hidden></div>
       </div>
+      <div id="clock" class="clock" role="timer" aria-label="Event time left" hidden></div>
       <div id="effects" class="effects" data-show="running paused"></div>
       <button id="board" class="board" type="button" data-show="running" aria-label="Glide Board">Board <b id="boards">3</b></button>
       <div class="start-items" data-show="running">
@@ -176,6 +177,7 @@
           <button id="power" type="button">Power</button>
           <button id="gift" type="button">Gift</button>
           <button id="kicks" type="button">Kicks</button>
+          <button id="extra" type="button">Extra</button>
           <button id="runner" type="button">Runner</button>
         </div>
       </div>
