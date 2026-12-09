@@ -4,12 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Gully Express</title>
+    <style>#loading{z-index:9;color:#fff;text-align:center;background:#1e1440;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;font:600 15px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}#loading b{font-size:30px}#loading i{background:linear-gradient(90deg,#ffc83d 40%,#3b1c8c 40%) 0 0/200% 100%;border-radius:4px;width:180px;height:8px;animation:1s linear infinite loading}@keyframes loading{0%{background-position:100% 0}to{background-position:-100% 0}}</style>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-BjKpEaOR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Da43EDEc.css">
+    <script type="module" crossorigin src="./assets/index-CTrYZEuA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BoxbFmwU.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
+    <div id="loading" role="status"><b>Gully Express</b><i></i><span>Tip: swipe down in the air to drop and slide.</span></div>
 
     <div id="ui">
       <button id="pause" class="round" type="button" aria-label="Pause" data-show="running">II</button>
@@ -32,17 +34,45 @@
       <div class="warning" data-lane="1" role="img" aria-label="Tram coming in the middle" hidden>⚠</div>
       <div class="warning" data-lane="2" role="img" aria-label="Tram coming on the right" hidden>⚠</div>
 
-      <section class="screen" data-show="home">
-        <h1>Gully Express</h1>
-        <p>Run as far as you can.</p>
-        <p class="stats"><span>Best <b id="best">0</b></span><span><i class="coin" aria-hidden="true"></i> <b id="bank">0</b> Chillar</span></p>
-        <button id="play" class="primary" type="button">Tap to Run</button>
-        <div class="links">
-          <button id="open-city" type="button">Mumbai</button>
-          <button id="open-style" type="button">Style</button>
+      <section class="screen home" data-show="home">
+        <div class="wallet top-left">
+          <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="bank">0</span></div>
+          <div class="pill" aria-label="Revive tokens"><i class="heart" aria-hidden="true">♥</i><span id="tokens">0</span></div>
         </div>
+        <button id="open-style" class="top-right" type="button">Style</button>
+        <h1>Gully Express</h1>
+        <p class="stats"><span>Run as far as you can.</span><span>Best <b id="best">0</b></span></p>
+        <button id="open-city" class="wide ghost" type="button">Mumbai</button>
+        <button id="play" class="primary wide" type="button">Tap to Run</button>
+        <nav class="tiles">
+          <button id="open-shop" type="button">Shop<b id="crates" hidden></b></button>
+          <button id="open-runners" type="button">Runners</button>
+          <button id="open-missions" type="button">Missions</button>
+          <button id="open-ranks" type="button">Ranks</button>
+        </nav>
         <p class="keys">Swipe, or use arrows / WASD. Double tap or Space for the board. Esc pauses.</p>
       </section>
+
+      <section id="menu" class="menu" aria-labelledby="menu-title" hidden>
+        <header>
+          <button id="menu-back" type="button" aria-label="Back">‹</button>
+          <h2 id="menu-title"></h2>
+          <div class="wallet">
+            <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="menu-chillar">0</span></div>
+            <div class="pill" aria-label="Revive tokens"><i class="heart" aria-hidden="true">♥</i><span id="menu-tokens">0</span></div>
+          </div>
+        </header>
+        <div id="menu-body" class="menu-body"></div>
+      </section>
+
+      <div id="ask" class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" hidden>
+        <div class="card">
+          <b id="ask-title">Not enough Chillar</b>
+          <span id="ask-text"></span>
+          <button id="ask-run" class="primary" type="button">Earn Chillar</button>
+          <button id="ask-close" class="ghost" type="button">Close</button>
+        </div>
+      </div>
 
       <section id="style-picker" class="picker" aria-labelledby="style-title" hidden>
         <h2 id="style-title">Pick your look</h2>
@@ -58,22 +88,45 @@
 
       <section class="screen dim" data-show="paused">
         <h2>Paused</h2>
-        <button id="resume" class="primary" type="button">Resume</button>
-        <button id="restart" type="button">Restart</button>
-        <button id="home" type="button">Home</button>
+        <button id="resume" class="primary wide" type="button">Resume</button>
+        <div class="pair">
+          <button id="restart" type="button">Restart</button>
+          <button id="home" type="button">Home</button>
+        </div>
+        <div class="card plain"><b>Current missions</b><div id="pause-missions"></div></div>
+      </section>
+
+      <section class="screen dim revive" data-show="revive">
+        <h2>Keep running?</h2>
+        <div id="countdown" class="countdown" role="timer"><b id="count">5</b></div>
+        <button id="revive-token" class="primary wide" type="button">Revive</button>
+        <button id="revive-coins" class="wide" type="button">Second chance</button>
+        <button id="revive-skip" class="wide ghost" type="button">Skip</button>
+        <p id="revive-note"></p>
       </section>
 
       <section class="screen results" data-show="results">
         <h2 id="result-title">Run over</h2>
-        <p id="result-new" class="new-best" hidden>New best!</p>
         <div class="card big"><span>Score</span><b id="result-score">0</b></div>
         <div class="tiles">
           <div class="card"><span>Chillar</span><b id="result-chillar">0</b></div>
           <div class="card"><span>Distance</span><b id="result-distance">0 m</b></div>
+          <div class="card"><span>Rank</span><b id="result-rank">-</b></div>
         </div>
         <p id="result-won" class="won" hidden></p>
+        <div class="card plain"><b>Missions</b><div id="result-missions"></div></div>
         <button id="again" class="primary wide" type="button">Run Again</button>
-        <button id="result-home" class="wide ghost" type="button">Home</button>
+        <div class="pair">
+          <button id="result-home" class="ghost" type="button">Home</button>
+          <button id="result-shop" class="ghost" type="button">Shop</button>
+        </div>
+      </section>
+
+      <section id="high" class="high" aria-labelledby="high-title" hidden>
+        <div class="confetti" aria-hidden="true"></div>
+        <h2 id="high-title">New high score!</h2>
+        <b id="high-score">0</b>
+        <button id="high-done" class="primary wide" type="button">Continue</button>
       </section>
 
       <div id="debug" hidden>
