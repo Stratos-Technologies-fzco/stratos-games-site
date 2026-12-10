@@ -1,7 +1,20 @@
 {
  "site": "https://stratos.games",
- "count": 43,
+ "count": 44,
  "games": [
+  {
+   "slug": "im-mohua-liza-snake-ladder",
+   "title": "Snake & Ladder Pro",
+   "maker": "im-mohua-liza",
+   "one_line": null,
+   "category": "arcade",
+   "url": "play/snake-ladder-pro/",
+   "thumb": "games/im-mohua-liza-snake-ladder/thumbnail.png",
+   "added": "2026-12-11",
+   "github": null,
+   "kind": "family",
+   "soon": false
+  },
   {
    "slug": "sksarfarajali-gully-express",
    "title": "Gully Express",
