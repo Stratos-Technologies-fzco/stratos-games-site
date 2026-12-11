@@ -323,6 +323,7 @@
     .card.show-lb .controls-grid { display: none; }
     .actions .btn-play { flex: 1 1 100%; }
     .actions .btn-secondary { flex: 1 1 20%; padding: 4px 6px; }
+    .actions .btn-play.btn-mode { flex: 1 1 40%; min-width: 0; padding-left: 8px; padding-right: 8px; }   /* 🤖 vs Computer and 👥 2 Players share one row */
     .card:has(#net-panel.show) #daily-box { display: none; }
     @media (max-height: 700px) {
       .card { padding: 10px 12px; }
@@ -349,7 +350,7 @@
       #daily-box small { display: inline; margin-left: 8px; }
       .lb-row { padding: 0; font-size: 11px; line-height: 1.25; }
       .actions { flex-wrap: nowrap; gap: 5px; }
-      .actions .btn-play { flex: 1.6 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; }
+      .actions .btn-play, .actions .btn-play.btn-mode { flex: 1.6 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; }
       .actions .btn-secondary { flex: 1 1 0; padding: 2px 4px; font-size: 11.5px; min-width: 0; }
       .card:has(#net-panel.show) .actions { display: none; }
     }
@@ -405,7 +406,7 @@
       </div>
       <h1 id="ov-title">Snake Ladder</h1>
       <div class="goal">Roll the dice, climb ladders, dodge snakes. Race to 100, then keep going!</div>
-      <p class="sub" id="ov-sub">Two players: 🔴 Red frog against 🔵 Blue frog.</p>
+      <p class="sub" id="ov-sub">🔴 You against the 🤖 computer, or two players on one phone.</p>
       <div id="final-stats"></div>
       <div class="controls-grid">
         <div class="ctrl-card"><strong>🎲 Your turn</strong><span id="how-roll">Tap the dice to hop</span></div>
@@ -422,7 +423,8 @@
       </div>
       <div class="actions">
         <button class="btn-play" id="btn-continue" style="display:none; background:linear-gradient(135deg,#6ee7b7,#10b981);">▶</button>
-        <button class="btn-play" id="btn-start" title="Play">▶ Play</button>
+        <button class="btn-play btn-mode" id="btn-cpu" title="Play alone against the computer">▶ 🤖 vs Computer</button>
+        <button class="btn-play btn-mode" id="btn-start" title="Two players on one screen">▶ 👥 2 Players</button>
         <button class="btn-secondary" id="btn-test-av" title="Sound test">🔔 Sound</button>
         <button class="btn-secondary" id="btn-host" title="Online: make a room">🌐 Make room</button>
         <button class="btn-secondary" id="btn-join" title="Online: join a room">🌐 Join room</button>
@@ -443,7 +445,7 @@
   <div id="lap-card"><div id="lap-box">
     <h2 id="lap-title"></h2>
     <div id="lap-lead"></div>
-    <table><thead><tr><th></th><th>🔴 Red</th><th>🔵 Blue</th></tr></thead><tbody id="lap-rows"></tbody></table>
+    <table><thead><tr><th></th><th>🔴 Red</th><th id="lap-h1">🔵 Blue</th></tr></thead><tbody id="lap-rows"></tbody></table>
     <button class="btn-play" id="btn-lap-go">▶ Keep going</button>
   </div></div>
 
@@ -486,6 +488,11 @@
   let net = null;
   function isHost() { return !!(net && net.role === 'host'); }
   function isGuest() { return !!(net && net.role === 'guest'); }
+
+  // 🤖 vs Computer: one person plays 🔴 Red, the computer plays 🔵 Blue (rolls by itself, steers its snake at you).
+  // Same screen only: online play is always Red vs Blue.
+  let cpuMode = false;
+  function isCpu() { return cpuMode && !net; }
 
   // Traditional board ladders: base tile -> top tile
   const BOARD_LADDERS = {
@@ -633,6 +640,7 @@
   const lbList = document.getElementById('lb-list');
   const btnContinue = document.getElementById('btn-continue');
   const btnStart = document.getElementById('btn-start');
+  const btnCpu = document.getElementById('btn-cpu');
   const btnTestAv = document.getElementById('btn-test-av');
   const btnRoll = document.getElementById('btn-roll');
   const btnMute = document.getElementById('btn-mute');
@@ -644,6 +652,11 @@
     { icon: '🔴', name: 'Red', hue: 0, color: '#ef4444', light: '#fca5a5', tint: 'rgba(239, 68, 68, 0.26)' },
     { icon: '🔵', name: 'Blue', hue: 215, color: '#3b82f6', light: '#93c5fd', tint: 'rgba(59, 130, 246, 0.26)' }
   ];
+  // vs Computer: Blue is called "Computer" in toasts, the dice text and the result card
+  function setCpuMode(on) {
+    cpuMode = !!on;
+    TEAMS[1].name = cpuMode ? 'Computer' : 'Blue';
+  }
 
   const SCORE_KEY = 'stratos_snake_ladder_top5_v2';
   const STREAK_KEY = 'stratos_snake_ladder_streak_v2';
@@ -706,7 +719,8 @@
         pads: pads.map((p) => ({ id: p.id, tile: p.tile })),
         swapStar: swapStar ? { tile: swapStar.tile, left: swapStar.left } : null,
         boss: { tile: boss.tile, dir: boss.dir },
-        turnCount
+        turnCount,
+        cpu: cpuMode
       }));
     } catch {}
   }
@@ -724,7 +738,7 @@
           saved.frogs.some((f) => f.tile > 1 || f.lap > 0 || f.score > 0)) {
         const at = (f) => (f.lap || 0) * 100 + f.tile;
         btnContinue.style.display = 'inline-block';
-        btnContinue.textContent = `▶ Continue  🔴 ${at(saved.frogs[0])} · 🔵 ${at(saved.frogs[1])}`;
+        btnContinue.textContent = `▶ Continue  🔴 ${at(saved.frogs[0])} · ${saved.cpu ? '🤖' : '🔵'} ${at(saved.frogs[1])}`;
         return saved;
       }
     } catch {}
@@ -766,6 +780,7 @@
   }
   function dailyStep(id) {
     if (net) return;
+    if (cpuMode && (id === 'catches' ? turn !== 1 : turn !== 0)) return;   // vs Computer: only your frog's moves and your snake's catches count
     const d = loadDaily(), g = dailyGoal(d.day);
     if (g.id !== id || d.last === d.day) return;
     d.got++;
@@ -804,6 +819,7 @@
     document.getElementById('lap-rows').innerHTML = ['🐸 Square', '🎯 Points', '⭐ Stars collected', '🐍 Snakes dodged', '💥 Times caught']
       .map((n, k) => `<tr><td>${n}</td><td>${rows[0][k]}</td><td>${rows[1][k]}</td></tr>`).join('')
       + `<tr><td>🏆 Best to beat</td><td colspan="2">${num(c.best)}</td></tr>`;
+    document.getElementById('lap-h1').textContent = `${TEAMS[1].icon} ${TEAMS[1].name}`;
     lapCard.classList.toggle('live', !!net);
     lapCard.classList.add('show');
     clearTimeout(lapTimer);
@@ -1002,9 +1018,11 @@
     mobileDice.style.background = T.tint;
     diceBadgeEl.style.borderColor = T.color;
     // online: the dice is bright only on the phone whose frog is to roll
-    const mine = !net || turn === net.me ? '' : '0.35';
+    const cpuRolls = isCpu() && turn === 1;
+    const mine = cpuRolls ? '0.35' : !net || turn === net.me ? '' : '0.35';
     btnRoll.style.opacity = mine;
     mobileDice.style.opacity = mine;
+    if (cpuRolls) { btnRoll.textContent = '🤖 🎲'; mobileDice.textContent = '🤖🎲'; }   // the computer rolls by itself
   }
   function switchTurn() {
     storeTurn();
@@ -1015,7 +1033,7 @@
     showToast(`${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`);
     turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
     spawnHunterBehind();
-    coach('turns', 'Take turns: one rolls for the frog, the other steers the snake. Then you swap.');
+    if (!isCpu()) coach('turns', 'Take turns: one rolls for the frog, the other steers the snake. Then you swap.');
     saveActiveRun();
     updateHud();
   }
@@ -1089,6 +1107,8 @@
     snake = hunters[0];
     pointerActive = false;
     bumpCooldown = 1.2;   // a short head start for the frog at the start of its turn
+    cpuAI.turnStart = timeElapsed; cpuAI.aimAt = 0; cpuAI.pickAt = 0;
+    cpuRollAt = timeElapsed + 1.1;   // 🤖 the computer rolls about 1.1 s after its turn starts
     if (quiet) syncHuntersShown(); else announceNewHunters();
     paintSwapButtons();
   }
@@ -1115,7 +1135,7 @@
       const h = hunters[n - 1];
       addPopup(h.x, h.y - 14, `${T.icon}🐍 ➕`, T.light);
       sfxLadderBoost();
-      coach('morehunters', `Every ${LIVE_SNAKE_EVERY} points brings one more snake after you. Switch snakes with ${isTouch ? '' : 'Q or '}🐍⇄`);
+      if (!(isCpu() && owner === 1)) coach('morehunters', `Every ${LIVE_SNAKE_EVERY} points brings one more snake after you. Switch snakes with ${isTouch ? '' : 'Q or '}🐍⇄`);
     }
     huntersShown[owner] = n;
   }
@@ -1127,7 +1147,7 @@
     spawnBurst(snake.x, snake.y, TEAMS[snakeOwner()].light, 10);
   }
   function paintSwapButtons() {
-    const show = hunters.length > 1 && (!net || snakeOwner() === net.me) ? '' : 'none';   // online: only on the hunting phone
+    const show = hunters.length > 1 && (!net || snakeOwner() === net.me) && !(isCpu() && snakeOwner() === 1) ? '' : 'none';   // online: only on the hunting phone; never while the computer hunts
     const T = TEAMS[snakeOwner()];
     for (const b of [btnSwap, mobileSwap]) {
       if (!b) continue;
@@ -1148,6 +1168,9 @@
     };
   }
   const hunters = [makeHunter()];   // the hunting team's live snakes this turn
+  // 🤖 the computer's snake: re-aims every 0.35 s, picks the closest snake every 0.8 s; rolls at cpuRollAt
+  const cpuAI = { turnStart: 0, aimAt: 0, pickAt: 0, x: 0, y: 0 };
+  let cpuRollAt = Infinity;
   let activeHunter = 0;
   let snake = hunters[0];           // the one being steered
   const btnSwap = document.getElementById('btn-swap');
@@ -1347,7 +1370,7 @@
     if ((e.code === 'Space' || e.code === 'Enter') && state === 'CARD') { e.preventDefault(); hideLapCard(); return; }
     if (e.code === 'Space') {
       if (state === 'PLAYING') requestRoll();
-      else if ((state === 'MENU' || state === 'GAMEOVER') && !overlay.classList.contains('hidden')) startGame(state === 'MENU' && btnContinue.style.display !== 'none');
+      else if ((state === 'MENU' || state === 'GAMEOVER') && !overlay.classList.contains('hidden')) startGame(state === 'MENU' && btnContinue.style.display !== 'none', true);
     }
     if (e.code === 'KeyQ') requestSwap();
     if (e.code === 'KeyP' && !net) togglePause();
@@ -1395,12 +1418,14 @@
   // Roll: same screen = always; online = only the phone whose frog is to move (the guest asks the host)
   function requestRoll() {
     if (state !== 'PLAYING') return;
+    if (isCpu() && turn === 1) return;   // the computer's turn: it rolls by itself
     if (!net) { rollDice(); return; }
     if (turn !== net.me) return;
     if (isHost()) rollDice(); else netSend({ t: 'roll' });
   }
   // Switch snake: online only on the phone whose team is hunting
   function requestSwap() {
+    if (isCpu() && snakeOwner() === 1) return;   // the computer is hunting
     if (!net) { switchHunter(); return; }
     if (snakeOwner() !== net.me) return;
     if (isHost()) switchHunter(); else netSend({ t: 'swap' });
@@ -1686,6 +1711,7 @@
   }
   function offerSecondChance(fromTile, scoreBefore) {
     if (net) return;   // no Stratos Coins in online play
+    if (isCpu() && turn === 1) return;   // never for the computer's frog
     if (secondChanceUsed || fromTile - boardTile < 10 || !SC()) return;
     pendingRevert = { idx: turn, tile: fromTile, score: scoreBefore };
     secondChanceBtn.textContent = `↩ Second chance: ${TEAMS[turn].icon} back to ${player.lap * 100 + fromTile}`;
@@ -1737,10 +1763,10 @@
     if (flutePill.style.display !== showPill) flutePill.style.display = showPill;
     const showBtn = (fluteCharge === 0 && !net && SC()) ? '' : 'none';   // no coins online
     if (btnFlute.style.display !== showBtn) btnFlute.style.display = showBtn;
-    btnFlute.style.visibility = state === 'PLAYING' ? '' : 'hidden';   // keeps its place, so the board never jumps
+    btnFlute.style.visibility = state === 'PLAYING' && !(isCpu() && turn === 1) ? '' : 'hidden';   // keeps its place, so the board never jumps
   }
   btnFlute.addEventListener('click', () => {
-    if (fluteCharge > 0 || state !== 'PLAYING') return;
+    if (fluteCharge > 0 || state !== 'PLAYING' || (isCpu() && turn === 1)) return;
     state = 'OFFER';
     const resume = () => { if (state === 'OFFER') state = 'PLAYING'; };
     const fallback = setTimeout(resume, 30000);
@@ -1770,11 +1796,11 @@
   function updateShieldBtn() {
     const show = (!net && SC()) ? '' : 'none';   // keeps its place while hidden, so the board never jumps
     if (btnShield.style.display !== show) btnShield.style.display = show;
-    btnShield.style.visibility = state === 'PLAYING' && !player.shield ? '' : 'hidden';
+    btnShield.style.visibility = state === 'PLAYING' && !player.shield && !(isCpu() && turn === 1) ? '' : 'hidden';
   }
   btnShield.addEventListener('click', () => {
     const coins = SC();
-    if (net || state !== 'PLAYING' || player.shield || !coins || typeof coins.offer !== 'function') return;
+    if (net || state !== 'PLAYING' || player.shield || (isCpu() && turn === 1) || !coins || typeof coins.offer !== 'function') return;
     const f = player, i = turn;
     state = 'OFFER';
     const resume = () => { if (state === 'OFFER') state = 'PLAYING'; };
@@ -1811,7 +1837,8 @@
     ovTitle.textContent = 'Snake Ladder';
     ovSub.innerHTML = ovSubDefault;
     finalStats.style.display = 'none';
-    btnStart.textContent = '🆕 New game';
+    btnCpu.textContent = '🆕 🤖 vs Computer';
+    btnStart.textContent = '🆕 👥 2 Players';
     btnPause.textContent = '⏸';
     renderTop5();
     renderDaily();
@@ -1863,7 +1890,7 @@
     sfxLadderBoost();
     showToast(`🔄 🔴🐸 1 · 🔵🐸 1   ⭐ ${frogs[0].score} · ${frogs[1].score}`);
     if (state === 'PAUSED') { state = 'PLAYING'; btnPause.textContent = '⏸'; }
-    trackEvent('level_start', { level: 1, players: 2, tile: 1, reset: true });
+    trackEvent('level_start', Object.assign({ level: 1, players: cpuMode ? 1 : 2, tile: 1, reset: true }, cpuMode ? { mode: 'cpu' } : {}));
     saveActiveRun();
     updateHud();
   }
@@ -1941,11 +1968,12 @@
     spawnStar();
   }
 
-  function startGame(resumeSaved = false) {
+  function startGame(resumeSaved = false, cpu = false) {
     hideLapCard();
     if (!net) cancelNetWait();   // ▶ on this phone while a room was waiting: drop the room
     initAudio();
     const saved = resumeSaved ? checkSavedRun() : null;
+    setCpuMode(!net && (saved ? !!saved.cpu : cpu));   // Continue keeps the saved mode
     lastDice = saved && Array.isArray(saved.lastDice) ? saved.lastDice : null;
     turnEndPending = false;
     frogs.forEach((f, i) => {
@@ -2029,17 +2057,24 @@
     secondChanceUsed = false;
     hideSecondChance();
     runStartedAt = Date.now();
-    trackEvent('level_start', { level: lapNow + 1, players: 2, tile: frogAt(player), resumed: Boolean(saved) });
+    trackEvent('level_start', Object.assign({ level: lapNow + 1, players: cpuMode ? 1 : 2, tile: frogAt(player), resumed: Boolean(saved) }, cpuMode ? { mode: 'cpu' } : {}));
     if (!tipsSeen.roll2p) {
       btnRoll.classList.add('pulse');
       mobileDice.classList.add('pulse');
+    }
+    if (isCpu()) {
+      coach('roll2p', isTouch ? '🔴 Your turn: tap the dice 🎲 to hop 2 to 12 squares.' : '🔴 Your turn: press Space or R to roll and hop 2 to 12 squares.');
+      coach('cpu', isTouch ? '🤖 The computer rolls for 🔵 and its snake hunts you. On its turn, hold a finger on the board to steer your snake and catch its frog.'
+        : '🤖 The computer rolls for 🔵 and its snake hunts you. On its turn, steer your snake with the arrow keys or the mouse and catch its frog.');
+      return;
     }
     const me = TEAMS[turn].icon, rival = TEAMS[1 - turn].icon;
     coach('roll2p', isTouch ? `${me} ${TEAMS[turn].name}: tap the dice 🎲 to hop 2 to 12 squares.` : `${me} ${TEAMS[turn].name}: press Space or R to roll and hop 2 to 12 squares.`);
     coach('steer2p', isTouch ? `${rival} ${TEAMS[1 - turn].name}: hold a finger on the board to steer your snake and catch the frog.` : `${rival} ${TEAMS[1 - turn].name}: steer your snake with the arrow keys or the mouse and catch the frog.`);
   }
 
-  btnStart.addEventListener('click', () => startGame(false));
+  btnStart.addEventListener('click', () => startGame(false, false));
+  btnCpu.addEventListener('click', () => startGame(false, true));
   btnContinue.addEventListener('click', () => startGame(true));
 
   // Endless: a frog on 100 gets +1000, celebrates, and starts the next hundred on square 1 (101, 201 …).
@@ -2059,8 +2094,13 @@
     player.lap += 1;
     boardTile = 1;
     storeTurn();
-    trackEvent('level_complete', { level: player.lap, players: 2, team: turn + 1, seconds: runSeconds(), score, tile: frogAt(player) });
-    saveScoreToTop5(score, frogAt(player) - 1, `${runId}-${turn}`);
+    if (isCpu() && turn === 1) {
+      // the computer's hundred: no level_complete (no Stratos Coins) and no Top 5 row
+      trackEvent('cpu_hundred', { level: player.lap, seconds: runSeconds(), tile: frogAt(player) });
+    } else {
+      trackEvent('level_complete', Object.assign({ level: player.lap, players: cpuMode ? 1 : 2, team: turn + 1, seconds: runSeconds(), score, tile: frogAt(player) }, cpuMode ? { mode: 'cpu' } : {}));
+      saveScoreToTop5(score, frogAt(player) - 1, `${runId}-${turn}`);
+    }
     renderTop5();
     // the frog hops down from the top square to square 1 of the new hundred
     const start = frogSpot(1);
@@ -2202,6 +2242,12 @@
       }
     }
 
+    // 🤖 the computer's turn: it rolls by itself once its frog is standing still
+    if (isCpu() && turn === 1 && !turnEndPending && stepQueue === 0 && !player.anim && timeElapsed >= cpuRollAt) {
+      cpuRollAt = Infinity;
+      rollDice();
+    }
+
     // Live team snake: the OTHER player steers it (arrow keys / WASD, or drag on the board) to catch the frog
     // whose turn it is. It moves at the frog's own speed: one square per dice step.
     // Online, the steering comes from the phone whose team is hunting (the guest's arrives over the network)
@@ -2218,7 +2264,7 @@
     snake.wavePhase += dt * 4.2;
     if (ix !== 0 || iy !== 0) {
       const len = Math.hypot(ix, iy);
-      let stepLen = snakeSpeed() * dt;
+      let stepLen = snakeSpeed() * dt * (sin.mul == null ? 1 : sin.mul);   // the computer's snake runs slower (sin.mul)
       if (sin.pa && !sin.l && !sin.r && !sin.u && !sin.d) {
         stepLen = Math.min(stepLen, len);   // a finger target: stop on it, don't overshoot
       }
@@ -3008,9 +3054,36 @@
   }
   // who steers the snake now: same screen = this phone; online = the phone whose team is hunting
   function steerInput() {
+    if (isCpu() && snakeOwner() === 1) return cpuSteer();
     if (!isHost() || snakeOwner() === net.me) return localSteer();
     const r = remoteIn;
     return { l: !!r.l, r: !!r.r, u: !!r.u, d: !!r.d, pa: !!r.pa, px: dX(r.px), py: dY(r.py) };
+  }
+
+  // 🤖 the computer steers its snake at your frog: a pointer target with a small miss, and a speed multiplier
+  function cpuSteer() {
+    const c = getTileCellRect(1);
+    if (hunters.length > 1 && timeElapsed >= cpuAI.pickAt) {   // several live snakes: use the one closest to your frog
+      cpuAI.pickAt = timeElapsed + 0.8;
+      let best = activeHunter, bd = Infinity;
+      hunters.forEach((h, i) => { const d = Math.hypot(h.x - player.x, h.y - player.y); if (d < bd) { bd = d; best = i; } });
+      activeHunter = best;
+      snake = hunters[best];
+    }
+    if (timeElapsed >= cpuAI.aimAt) {   // re-aim at your frog, missing by up to about a third of a square
+      cpuAI.aimAt = timeElapsed + 0.35;
+      cpuAI.x = player.x + (Math.random() * 2 - 1) * 0.35 * c.w;
+      cpuAI.y = player.y + (Math.random() * 2 - 1) * 0.35 * c.h;
+    }
+    let mul;
+    if (stepQueue === 0 && !player.anim) {
+      mul = timeElapsed - cpuAI.turnStart < 2.5 ? 0 : 0.15;   // your frog stands still: wait 2.5 s, then creep
+    } else {
+      storeTurn();
+      const gap = frogAt(frogs[0]) - frogAt(frogs[1]);   // + = you lead
+      mul = Math.max(0.6, Math.min(0.92, 0.78 + gap * 0.004));
+    }
+    return { l: false, r: false, u: false, d: false, pa: true, px: cpuAI.x, py: cpuAI.y, mul };
   }
 
   function loadPeerLib(onReady, onFail) {
@@ -3125,6 +3198,7 @@
     }
   }
   function startGuest() {
+    setCpuMode(false);
     hideSecondChance();
     overlay.classList.add('hidden');
     finalStats.style.display = 'none';
