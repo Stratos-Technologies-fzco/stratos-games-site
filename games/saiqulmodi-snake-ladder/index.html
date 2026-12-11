@@ -324,8 +324,13 @@
     .actions .btn-play { flex: 1 1 100%; }
     .actions .btn-secondary { flex: 1 1 20%; padding: 4px 6px; }
     .actions .btn-play.btn-mode { flex: 1 1 40%; min-width: 0; padding-left: 8px; padding-right: 8px; }   /* 🤖 vs Computer and 👥 2 Players share one row */
+    /* ✨ Stratos / 🎲 Classic switch: its own row above the Play buttons */
+    .mode-switch { flex: 1 1 100%; display: flex; gap: 6px; justify-content: center; }
+    .mode-switch .btn-secondary { flex: 0 1 130px; min-width: 44px; padding: 4px 8px; font-size: 13px; opacity: 0.6; }
+    .mode-switch .btn-secondary.on { opacity: 1; background: rgba(245, 158, 11, 0.32); border-color: #fde68a; color: #fff7ed; }
     .card:has(#net-panel.show) #daily-box { display: none; }
     @media (max-height: 700px) {
+      .actions { row-gap: 6px; }
       .card { padding: 10px 12px; }
       #overlay { padding: 8px; }
       .top-badges { margin-bottom: 3px; }
@@ -351,9 +356,17 @@
       .lb-row { padding: 0; font-size: 11px; line-height: 1.25; }
       .actions { flex-wrap: nowrap; gap: 5px; }
       .actions .btn-play, .actions .btn-play.btn-mode { flex: 1.6 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; }
+      .actions .mode-switch { flex: 2 1 0; min-width: 0; gap: 3px; }   /* sideways: the switch sits in the one row */
+      .actions .mode-switch { flex: 0 0 58px; min-width: 0; }
+      .actions .btn-play, .actions .btn-play.btn-mode { font-size: 12px; line-height: 1.1; }
+      .mode-switch .btn-secondary { flex: 1 1 auto; min-width: 48px; font-size: 11px; padding: 2px 3px; }
+      .ct-rules { display: none; }   /* sideways Continue: just 🎲 for a Classic save */
+      .mode-switch .btn-secondary:not(.on) { display: none; }   /* sideways: one button shows the rules, a tap flips them */
+      .mode-switch .btn-secondary.on::after { content: ' ⇄'; }
       .actions .btn-secondary { flex: 1 1 0; padding: 2px 4px; font-size: 11.5px; min-width: 0; }
       .card:has(#net-panel.show) .actions { display: none; }
     }
+    @media (max-width: 350px) { .actions .btn-play { font-size: 13.5px; line-height: 1.15; } }   /* one line per Play button on the narrowest phones */
     @media (max-height: 340px) { h1 { font-size: 19px; } .goal { font-size: 13px; } .ctrl-card { line-height: 1.15; } }
     /* sideways on a phone the big dice button is right under the thumb, so the small one makes room for the board */
     @media (max-height: 560px) and (pointer: coarse) {
@@ -423,6 +436,10 @@
       </div>
       <div class="actions">
         <button class="btn-play" id="btn-continue" style="display:none; background:linear-gradient(135deg,#6ee7b7,#10b981);">▶</button>
+        <div class="mode-switch" role="group" aria-label="Rules">
+          <button class="btn-secondary on" id="btn-rules-stratos" title="Stratos rules: two dice, live snakes, stars, endless">✨ Stratos</button>
+          <button class="btn-secondary" id="btn-rules-classic" title="Classic rules: one die, first to exactly 100 wins">🎲 Classic</button>
+        </div>
         <button class="btn-play btn-mode" id="btn-cpu" title="Play alone against the computer">▶ 🤖 vs Computer</button>
         <button class="btn-play btn-mode" id="btn-start" title="Two players on one screen">▶ 👥 2 Players</button>
         <button class="btn-secondary" id="btn-test-av" title="Sound test">🔔 Sound</button>
@@ -447,6 +464,7 @@
     <div id="lap-lead"></div>
     <table><thead><tr><th></th><th>🔴 Red</th><th id="lap-h1">🔵 Blue</th></tr></thead><tbody id="lap-rows"></tbody></table>
     <button class="btn-play" id="btn-lap-go">▶ Keep going</button>
+    <button class="btn-secondary" id="btn-win-home" style="display:none; margin-top:6px" title="Home">🏠 Home</button>
   </div></div>
 
   <div class="mobile-controls">
@@ -493,6 +511,13 @@
   // Same screen only: online play is always Red vs Blue.
   let cpuMode = false;
   function isCpu() { return cpuMode && !net; }
+
+  // 🎲 Classic rules (same screen only): one die, a fixed board, a 6 rolls again, land exactly on 100, first frog there wins.
+  // No live snakes, stars, boss snake, lily pads, swap star or flute. classicPick = the home switch.
+  let classic = false, classicPick = false;
+  let extraRoll = false;     // a 6 was rolled: the same frog rolls again after this move
+  let classicDir = 1;        // -1 while a move bounces back from 100
+  let classicWinner = -1;    // the frog that landed on 100: the winner card opens when its move has landed
 
   // Traditional board ladders: base tile -> top tile
   const BOARD_LADDERS = {
@@ -571,11 +596,22 @@
     for (const [b, t] of Object.entries(ladders)) { LADDER_BASES.add(Number(b)); LADDER_TOPS.add(t); }
     for (const h of Object.keys(snakes)) SNAKE_HEADS.add(Number(h));
   }
+  const CLASSIC_LADDERS = Object.assign({}, BOARD_LADDERS);   // the fixed classic board (never moves)
+  const CLASSIC_SNAKES = Object.assign({}, STATIONARY_SNAKES);
+  function setClassicBoard() {
+    for (const k of Object.keys(BOARD_LADDERS)) delete BOARD_LADDERS[k];
+    for (const k of Object.keys(STATIONARY_SNAKES)) delete STATIONARY_SNAKES[k];
+    Object.assign(BOARD_LADDERS, CLASSIC_LADDERS);
+    Object.assign(STATIONARY_SNAKES, CLASSIC_SNAKES);
+    LADDER_BASES.clear(); LADDER_TOPS.clear(); SNAKE_HEADS.clear();
+    for (const [b, t] of Object.entries(BOARD_LADDERS)) { LADDER_BASES.add(Number(b)); LADDER_TOPS.add(t); }
+    for (const h of Object.keys(STATIONARY_SNAKES)) SNAKE_HEADS.add(Number(h));
+  }
   makeDailyBoard(0);
   const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
   // Two dice, like Ludo / Snakes and Ladders: the frog moves the total of both
-  function diceSum(d) { return Array.isArray(d) ? d[0] + d[1] : 0; }
-  function diceText(d) { return Array.isArray(d) ? `${DICE_FACES[d[0] - 1]}${DICE_FACES[d[1] - 1]} ${d[0] + d[1]}` : '-'; }
+  function diceSum(d) { return Array.isArray(d) ? d.reduce((a, b) => a + b, 0) : 0; }
+  function diceText(d) { return Array.isArray(d) && d.length ? `${d.map((v) => DICE_FACES[v - 1]).join('')} ${diceSum(d)}` : '-'; }   // classic: one die
 
   // the standard Stratos helper: the site builder looks for this shape before it shows a game
   function track(name, details) { try { var S = window.Stratos || parent.Stratos; if (S) S.track(name, details); } catch (e) {} }
@@ -713,14 +749,15 @@
         frogs: frogs.map((f) => ({ tile: f.tile, lap: f.lap, score: f.score, flute: f.flute, shield: f.shield || 0, shieldPad: f.shieldPad, st: f.st })),
         runId,
         boardSeed,
-        turn: turnEndPending ? 1 - turn : turn,   // a finished move means the dice already belongs to the other frog
+        turn: turnEndPending && !extraRoll && classicWinner < 0 ? 1 - turn : turn,   // a finished move means the dice already belongs to the other frog
         lastDice,
         stars: stars.map((s) => ({ tile: s.tile, value: s.value, hue: s.hue })),
         pads: pads.map((p) => ({ id: p.id, tile: p.tile })),
         swapStar: swapStar ? { tile: swapStar.tile, left: swapStar.left } : null,
         boss: { tile: boss.tile, dir: boss.dir },
         turnCount,
-        cpu: cpuMode
+        cpu: cpuMode,
+        classic
       }));
     } catch {}
   }
@@ -738,7 +775,7 @@
           saved.frogs.some((f) => f.tile > 1 || f.lap > 0 || f.score > 0)) {
         const at = (f) => (f.lap || 0) * 100 + f.tile;
         btnContinue.style.display = 'inline-block';
-        btnContinue.textContent = `▶ Continue  🔴 ${at(saved.frogs[0])} · ${saved.cpu ? '🤖' : '🔵'} ${at(saved.frogs[1])}`;
+        btnContinue.innerHTML = `▶ Continue ${saved.classic ? '🎲<span class="ct-rules"> Classic</span> ' : ''}🔴 ${at(saved.frogs[0])} · ${saved.cpu ? '🤖' : '🔵'} ${at(saved.frogs[1])}`;   // numbers only
         return saved;
       }
     } catch {}
@@ -779,7 +816,7 @@
     dailyBox.innerHTML = `🎯 Today: ${g.text} ${done ? '✅' : `(${Math.min(d.got, g.n)}/${g.n})`}<small>${note}</small>`;
   }
   function dailyStep(id) {
-    if (net) return;
+    if (net || classic) return;   // the daily challenge is for Stratos rules only
     if (cpuMode && (id === 'catches' ? turn !== 1 : turn !== 0)) return;   // vs Computer: only your frog's moves and your snake's catches count
     const d = loadDaily(), g = dailyGoal(d.day);
     if (g.id !== id || d.last === d.day) return;
@@ -826,13 +863,49 @@
     if (net) lapTimer = setTimeout(hideLapCard, 5000);   // online: shown on both phones, the game never stops
     else state = 'CARD';
   }
+  const btnLapGo = document.getElementById('btn-lap-go');
+  const btnWinHome = document.getElementById('btn-win-home');
+  // 🎲 Classic: the winner card ends the game (Play again / Home)
+  function showWinCard(i) {
+    storeTurn();
+    const T = TEAMS[i];
+    document.getElementById('lap-title').textContent = `🏆 ${T.icon} ${T.name} wins!`;
+    document.getElementById('lap-lead').textContent = isCpu() && i === 1 ? '🤖 The computer got there first. Try again!' : `${T.icon} ${T.name} landed exactly on 100 🎉`;
+    document.getElementById('lap-h1').textContent = `${TEAMS[1].icon} ${TEAMS[1].name}`;
+    document.getElementById('lap-rows').innerHTML = [['🐸 Square', (f) => f.tile], ['🎯 Points', (f) => f.score], ['🐍 Snakes dodged', (f) => f.st.dodged]]
+      .map(([n, v]) => `<tr><td>${n}</td><td>${Number(v(frogs[0])) || 0}</td><td>${Number(v(frogs[1])) || 0}</td></tr>`).join('');
+    btnLapGo.textContent = '▶ Play again';
+    btnWinHome.style.display = '';
+    lapCard.classList.remove('live');
+    lapCard.classList.add('show');
+    state = 'WON';
+  }
   function hideLapCard() {
+    btnLapGo.textContent = '▶ Keep going';
+    btnWinHome.style.display = 'none';
     clearTimeout(lapTimer);
     lapPending = null;
     lapCard.classList.remove('show');
     if (state === 'CARD') state = 'PLAYING';
   }
-  document.getElementById('btn-lap-go').addEventListener('click', hideLapCard);
+  btnLapGo.addEventListener('click', () => { if (state === 'WON') { pickRules(true); startGame(false, cpuMode); } else hideLapCard(); });   // Play again keeps Classic
+  btnWinHome.addEventListener('click', () => {
+    if (state !== 'WON') return;
+    hideLapCard();
+    for (const f of frogs) { f.anim = null; f.animQueue = []; }
+    backToMenu();
+  });
+  // ✨ Stratos / 🎲 Classic switch on the home screen
+  const btnRulesStratos = document.getElementById('btn-rules-stratos');
+  const btnRulesClassic = document.getElementById('btn-rules-classic');
+  function pickRules(c) {
+    classicPick = c;
+    btnRulesStratos.classList.toggle('on', !c);
+    btnRulesClassic.classList.toggle('on', c);
+  }
+  const sidewaysMq = window.matchMedia('(max-height: 560px) and (min-width: 540px)');
+  btnRulesStratos.addEventListener('click', () => pickRules(sidewaysMq.matches && !classicPick));   // sideways it is one flip button
+  btnRulesClassic.addEventListener('click', () => pickRules(!(sidewaysMq.matches && classicPick)));
   if (!isTouch) {
     document.getElementById('how-roll').textContent = 'Press Space to roll and hop';
     document.getElementById('how-steer').textContent = 'Steer your snake: arrow keys or mouse';
@@ -1024,16 +1097,21 @@
     mobileDice.style.opacity = mine;
     if (cpuRolls) { btnRoll.textContent = '🤖 🎲'; mobileDice.textContent = '🤖🎲'; }   // the computer rolls by itself
   }
+  // the two lines under the dice: who rolls (and who steers, in Stratos rules)
+  function turnLine() {
+    const T = TEAMS[turn], R = TEAMS[1 - turn];
+    return classic ? `${T.icon} ${T.name} rolls 🎲\nOne die · a 6 rolls again` : `${T.icon} ${T.name} rolls\n${R.icon} ${R.name} steers 🐍`;
+  }
   function switchTurn() {
     storeTurn();
     loadTurn(1 - turn);
     const T = TEAMS[turn];
     paintTurnUi();
-    diceSubEl.textContent = `${TEAMS[turn].icon} ${TEAMS[turn].name} rolls\n${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`;
-    showToast(`${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`);
-    turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
+    diceSubEl.textContent = turnLine();
+    showToast(classic ? `${T.icon} ${T.name} rolls 🎲` : `${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`);
+    if (!classic) turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
     spawnHunterBehind();
-    if (!isCpu()) coach('turns', 'Take turns: one rolls for the frog, the other steers the snake. Then you swap.');
+    if (!isCpu() && !classic) coach('turns', 'Take turns: one rolls for the frog, the other steers the snake. Then you swap.');
     saveActiveRun();
     updateHud();
   }
@@ -1087,6 +1165,13 @@
   }
   // Put the opponent's snakes on the board around the frog whose turn it is (the first one just behind it)
   function spawnHunterBehind(quiet = false) {
+    cpuAI.turnStart = timeElapsed; cpuAI.aimAt = 0; cpuAI.pickAt = 0;
+    cpuRollAt = timeElapsed + 1.1;   // 🤖 the computer rolls about 1.1 s after its turn starts
+    if (classic) {   // 🎲 Classic: no live snakes
+      hunters.length = 0; activeHunter = 0; snake = makeHunter(); pointerActive = false;
+      paintSwapButtons();
+      return;
+    }
     const c = getTileCellRect(1);
     const behind = Math.max(1, boardTile - 2);
     let hx, hy;
@@ -1107,8 +1192,6 @@
     snake = hunters[0];
     pointerActive = false;
     bumpCooldown = 1.2;   // a short head start for the frog at the start of its turn
-    cpuAI.turnStart = timeElapsed; cpuAI.aimAt = 0; cpuAI.pickAt = 0;
-    cpuRollAt = timeElapsed + 1.1;   // 🤖 the computer rolls about 1.1 s after its turn starts
     if (quiet) syncHuntersShown(); else announceNewHunters();
     paintSwapButtons();
   }
@@ -1368,6 +1451,7 @@
       requestRoll();
     }
     if ((e.code === 'Space' || e.code === 'Enter') && state === 'CARD') { e.preventDefault(); hideLapCard(); return; }
+    if ((e.code === 'Space' || e.code === 'Enter') && state === 'WON') { e.preventDefault(); pickRules(true); startGame(false, cpuMode); return; }
     if (e.code === 'Space') {
       if (state === 'PLAYING') requestRoll();
       else if ((state === 'MENU' || state === 'GAMEOVER') && !overlay.classList.contains('hidden')) startGame(state === 'MENU' && btnContinue.style.display !== 'none', true);
@@ -1616,6 +1700,22 @@
     initAudio();
     btnRoll.classList.remove('pulse');
     mobileDice.classList.remove('pulse');
+    if (classic) {   // 🎲 one die; a 6 rolls again
+      const d = 1 + Math.floor(Math.random() * 6);
+      lastDice = [d];
+      stepQueue = d;
+      stepTimer = 0.04;
+      score += d * 25;
+      extraRoll = d === 6;
+      playTone(440 + d * 45, 0.12, 'triangle', 0.09, 660 + d * 50);
+      haptic(15);
+      const T = TEAMS[turn];
+      diceNumEl.textContent = diceText(lastDice);
+      diceSubEl.textContent = `${T.icon} 🎲 ${d} = 🐸 +${d} ➜${extraRoll ? '\n🎲 6: roll again!' : ''}`;
+      showToast(`${T.icon} ${DICE_FACES[d - 1]} ${d}  ➜  🐸 +${d}${extraRoll ? '   🎲 6: roll again!' : ''}`);
+      updateHud();
+      return;
+    }
     const d1 = 1 + Math.floor(Math.random() * 6);
     const d2 = 1 + Math.floor(Math.random() * 6);
     const rolled = d1 + d2;
@@ -1635,6 +1735,7 @@
   }
 
   function stepOneTileForward() {
+    if (classic) { stepClassic(); return; }
     if (boardTile >= 100) {
       stepQueue = 0;
       return;
@@ -1671,6 +1772,44 @@
       saveActiveRun();
     }
     updateHud();
+  }
+
+  // 🎲 Classic step: one square at a time; past 100 the frog bounces back by the extra squares
+  function stepClassic() {
+    if (boardTile >= 100) classicDir = -1;
+    boardTile = Math.max(1, Math.min(100, boardTile + classicDir));
+    const pos = frogSpot(boardTile);
+    animateFrogTo(pos.x, pos.y, 0.13);
+    playTone(500 + boardTile * 4, 0.05, 'sine', 0.05);
+    addPopup(pos.x, pos.y - 8, `${boardTile}`, TEAMS[turn].light);
+    if (stepQueue > 0 && STATIONARY_SNAKES[boardTile]) player.st.dodged++;
+    if (stepQueue === 0) {
+      if (classicDir < 0) {
+        showToast(`↩ ${TEAMS[turn].icon} ${TEAMS[turn].name} bounces back to ${boardTile}: land exactly on 100`);
+        coach('bounce', 'You must land exactly on 100. Too far and you bounce back.');
+      }
+      classicDir = 1;
+      checkTileBoardEffect(boardTile);
+      if (boardTile === 100) { classicWinner = turn; extraRoll = false; }
+      turnEndPending = true;   // the winner card / next roll waits until this move has landed
+      saveActiveRun();
+    }
+    updateHud();
+  }
+  // first frog exactly on 100: the game ends with the winner card
+  function finishClassic() {
+    const i = classicWinner;
+    classicWinner = -1;
+    hideSecondChance();
+    clearSavedRun();
+    const top = getTileCenter(100);
+    sfxLadderBoost();
+    spawnBurst(top.x, top.y, '#fbbf24', 36);
+    setTimeout(() => spawnBurst(top.x, top.y, TEAMS[i].light, 30), 350);
+    triggerShake(0.3, 3);
+    if (isCpu() && i === 1) trackEvent('game_over', { won: false, mode: 'classic', winner: 'cpu', seconds: runSeconds() });   // no coins for the computer
+    else trackEvent('game_over', Object.assign({ won: true, mode: 'classic', level: 1, players: cpuMode ? 1 : 2, team: i + 1, seconds: runSeconds(), score: frogs[i].score }, cpuMode ? { cpu: true } : {}));
+    showWinCard(i);
   }
 
   // Frog moves land on a felt beat: tween position (straight or along a curve), chained in order
@@ -1761,12 +1900,12 @@
   function updateFluteHud() {
     const showPill = fluteCharge > 0 ? '' : 'none';
     if (flutePill.style.display !== showPill) flutePill.style.display = showPill;
-    const showBtn = (fluteCharge === 0 && !net && SC()) ? '' : 'none';   // no coins online
+    const showBtn = (fluteCharge === 0 && !net && !classic && SC()) ? '' : 'none';   // no coins online
     if (btnFlute.style.display !== showBtn) btnFlute.style.display = showBtn;
     btnFlute.style.visibility = state === 'PLAYING' && !(isCpu() && turn === 1) ? '' : 'hidden';   // keeps its place, so the board never jumps
   }
   btnFlute.addEventListener('click', () => {
-    if (fluteCharge > 0 || state !== 'PLAYING' || (isCpu() && turn === 1)) return;
+    if (fluteCharge > 0 || state !== 'PLAYING' || classic || (isCpu() && turn === 1)) return;
     state = 'OFFER';
     const resume = () => { if (state === 'OFFER') state = 'PLAYING'; };
     const fallback = setTimeout(resume, 30000);
@@ -1794,13 +1933,13 @@
   // 🛡 Buy a shield for the frog whose turn it is (Stratos Coins 'boost'): same-screen play only, like the flute
   const btnShield = document.getElementById('btn-shield');
   function updateShieldBtn() {
-    const show = (!net && SC()) ? '' : 'none';   // keeps its place while hidden, so the board never jumps
+    const show = (!net && !classic && SC()) ? '' : 'none';   // keeps its place while hidden, so the board never jumps
     if (btnShield.style.display !== show) btnShield.style.display = show;
     btnShield.style.visibility = state === 'PLAYING' && !player.shield && !(isCpu() && turn === 1) ? '' : 'hidden';
   }
   btnShield.addEventListener('click', () => {
     const coins = SC();
-    if (net || state !== 'PLAYING' || player.shield || (isCpu() && turn === 1) || !coins || typeof coins.offer !== 'function') return;
+    if (net || classic || state !== 'PLAYING' || player.shield || (isCpu() && turn === 1) || !coins || typeof coins.offer !== 'function') return;
     const f = player, i = turn;
     state = 'OFFER';
     const resume = () => { if (state === 'OFFER') state = 'PLAYING'; };
@@ -1832,7 +1971,10 @@
     stepQueue = 0;
     for (const f of frogs) { f.anim = null; f.animQueue = []; }
     saveActiveRun();
-    trackEvent('game_over', { level: player.lap + 1, seconds: runSeconds(), score, tile: frogAt(player) });
+    trackEvent('game_over', Object.assign({ level: player.lap + 1, seconds: runSeconds(), score, tile: frogAt(player) }, classic ? { mode: 'classic' } : {}));
+    backToMenu();
+  }
+  function backToMenu() {
     state = 'MENU';
     ovTitle.textContent = 'Snake Ladder';
     ovSub.innerHTML = ovSubDefault;
@@ -1873,12 +2015,12 @@
     swapStar = null; swapPending = false; turnCount = 0;
     pads = [];
     resetBoss();
-    newHundredBoard(0);
+    extraRoll = false; classicDir = 1; classicWinner = -1;
+    if (classic) { setClassicBoard(); boss.tile = 0; } else newHundredBoard(0);
     teamSnakeLen[0] = 22; teamSnakeLen[1] = 22;
     chainCount = 0; chainTimer = 0;
     stars = [];
-    while (stars.length < STAR_COUNT) spawnStar();
-    placePads();
+    if (!classic) { while (stars.length < STAR_COUNT) spawnStar(); placePads(); }
     frogs.forEach((f, i) => {
       const pos = frogSpot(1, i);
       animateFrogTo(pos.x, pos.y, 0.6, { x: (f.x + pos.x) / 2, y: Math.min(f.y, pos.y) - getTileCellRect(1).h * 2 }, f);
@@ -1886,11 +2028,11 @@
     });
     spawnHunterBehind(true);
     paintTurnUi();
-    diceSubEl.textContent = `${TEAMS[0].icon} ${TEAMS[0].name} rolls\n${TEAMS[1].icon} ${TEAMS[1].name} steers 🐍`;
+    diceSubEl.textContent = turnLine();
     sfxLadderBoost();
     showToast(`🔄 🔴🐸 1 · 🔵🐸 1   ⭐ ${frogs[0].score} · ${frogs[1].score}`);
     if (state === 'PAUSED') { state = 'PLAYING'; btnPause.textContent = '⏸'; }
-    trackEvent('level_start', Object.assign({ level: 1, players: cpuMode ? 1 : 2, tile: 1, reset: true }, cpuMode ? { mode: 'cpu' } : {}));
+    trackEvent('level_start', Object.assign({ level: 1, players: cpuMode ? 1 : 2, tile: 1, reset: true }, classic ? { mode: 'classic', cpu: cpuMode } : cpuMode ? { mode: 'cpu' } : {}));
     saveActiveRun();
     updateHud();
   }
@@ -1974,6 +2116,8 @@
     initAudio();
     const saved = resumeSaved ? checkSavedRun() : null;
     setCpuMode(!net && (saved ? !!saved.cpu : cpu));   // Continue keeps the saved mode
+    classic = !net && (saved ? !!saved.classic : classicPick);   // 🎲 Classic or ✨ Stratos rules
+    extraRoll = false; classicDir = 1; classicWinner = -1;
     lastDice = saved && Array.isArray(saved.lastDice) ? saved.lastDice : null;
     turnEndPending = false;
     frogs.forEach((f, i) => {
@@ -1991,7 +2135,7 @@
     const lapNow = Math.max(frogs[0].lap, frogs[1].lap);
     boardSeed = saved && Number.isFinite(saved.boardSeed) ? saved.boardSeed : DAY_SEED;
     boardLap = lapNow;
-    makeDailyBoard(lapNow);
+    if (classic) setClassicBoard(); else makeDailyBoard(lapNow);
     loadTurn(saved && saved.turn === 1 ? 1 : 0);
     teamSnakeLen[0] = 22; teamSnakeLen[1] = 22;
     snakeMoveTimer = SNAKE_MOVE_EVERY;
@@ -2025,6 +2169,7 @@
     while (stars.length < STAR_COUNT) spawnStar();
     while (pads.length < SHIELD_PAD_COUNT) { const t = freeTile(); if (!t) break; pads.push({ id: pads.length, tile: t, born: timeElapsed }); }
     tidyItems();
+    if (classic) { stars = []; pads = []; swapStar = null; boss.tile = 0; }   // 🎲 Classic: only snakes and ladders
 
     layoutBoard();
     frogs.forEach((f, i) => {
@@ -2047,7 +2192,7 @@
 
     paintTurnUi();
     diceNumEl.textContent = lastDice ? diceText(lastDice) : '🎲 -';
-    diceSubEl.textContent = `${TEAMS[turn].icon} ${TEAMS[turn].name} rolls\n${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`;
+    diceSubEl.textContent = turnLine();
 
     overlay.classList.add('hidden');
     finalStats.style.display = 'none';
@@ -2057,10 +2202,14 @@
     secondChanceUsed = false;
     hideSecondChance();
     runStartedAt = Date.now();
-    trackEvent('level_start', Object.assign({ level: lapNow + 1, players: cpuMode ? 1 : 2, tile: frogAt(player), resumed: Boolean(saved) }, cpuMode ? { mode: 'cpu' } : {}));
+    trackEvent('level_start', Object.assign({ level: lapNow + 1, players: cpuMode ? 1 : 2, tile: frogAt(player), resumed: Boolean(saved) }, classic ? { mode: 'classic', cpu: cpuMode } : cpuMode ? { mode: 'cpu' } : {}));
     if (!tipsSeen.roll2p) {
       btnRoll.classList.add('pulse');
       mobileDice.classList.add('pulse');
+    }
+    if (classic) {
+      coach(isCpu() ? 'classiccpu' : 'classic', `${isCpu() ? '🤖 The computer rolls for 🔵. ' : ''}Classic rules: one die 🎲, a 6 rolls again. First frog to land exactly on 100 wins.`);
+      return;
     }
     if (isCpu()) {
       coach('roll2p', isTouch ? '🔴 Your turn: tap the dice 🎲 to hop 2 to 12 squares.' : '🔴 Your turn: press Space or R to roll and hop 2 to 12 squares.');
@@ -2170,6 +2319,7 @@
     timeElapsed += dt;
 
     snakeMoveTimer -= dt;
+    if (classic) { snakeMoveTimer = SNAKE_MOVE_EVERY; ladderMoveTimer = LADDER_MOVE_EVERY; }   // 🎲 Classic: the board never moves
     if (snakeMoveTimer <= 0) {
       snakeMoveTimer = SNAKE_MOVE_EVERY;
       moveRandomIdleSnake();
@@ -2229,6 +2379,19 @@
     // The move has landed (steps, ladder or snake slide done): the dice passes to the other frog
     if (turnEndPending && stepQueue === 0 && !player.anim) {
       turnEndPending = false;
+      if (classicWinner >= 0) { finishClassic(); return; }   // 🎲 Classic: first on 100 wins, the game ends
+      if (classic && extraRoll) {   // 🎲 a 6: the same frog rolls again
+        extraRoll = false;
+        const T = TEAMS[turn];
+        cpuRollAt = timeElapsed + 1.1;
+        diceSubEl.textContent = `${T.icon} ${T.name} rolls again 🎲\nA 6 gives another roll`;
+        showToast(`🎲 6! ${T.icon} ${T.name} rolls again`);
+        coach('six', 'You rolled a 6: roll again!');
+        paintTurnUi();
+        saveActiveRun();
+        updateHud();
+        return;
+      }
       switchTurn();
       if (lapPending) {
         const top = loadTop5()[0];
@@ -2248,6 +2411,7 @@
       rollDice();
     }
 
+    if (!classic) {   // 🎲 Classic has no live snakes
     // Live team snake: the OTHER player steers it (arrow keys / WASD, or drag on the board) to catch the frog
     // whose turn it is. It moves at the frog's own speed: one square per dice step.
     // Online, the steering comes from the phone whose team is hunting (the guest's arrives over the network)
@@ -2341,6 +2505,7 @@
       if (swapPending) doSwap();   // a swap star it already passed still counts
       turnEndPending = true;   // a caught frog's turn is over
     }
+    }   // end of the live snakes (Stratos rules)
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
@@ -2784,7 +2949,7 @@
 
   // 👑🐍 boss snake: the idle-snake drawing, bigger, with a crown and a red warning ring; its zone (90-99) is tinted
   function drawBoss() {
-    if (state === 'MENU' || boss.x === undefined) return;
+    if (state === 'MENU' || classic || boss.x === undefined) return;
     ctx.save();
     ctx.fillStyle = 'rgba(220, 38, 38, 0.07)';
     for (let t = BOSS_MIN; t <= BOSS_MAX; t++) { const c = getTileCellRect(t); ctx.fillRect(c.x, c.y, c.w, c.h); }
@@ -3199,6 +3364,7 @@
   }
   function startGuest() {
     setCpuMode(false);
+    classic = false;
     hideSecondChance();
     overlay.classList.add('hidden');
     finalStats.style.display = 'none';
