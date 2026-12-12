@@ -318,12 +318,40 @@
       #mobile-dice, #mobile-hop { width: 46px; height: 46px; }
     }
     /* the Top 5 and the rules share one place: the trophy button swaps them, so the home screen never scrolls */
-    .card .lb-box { display: none; }
-    .card.show-lb .lb-box { display: block; }
-    .card.show-lb .controls-grid { display: none; }
+    /* 🏆 Top 5 opens in its own small panel, so the rule cards always stay on the home screen (#122) */
+    #lb-panel { position: fixed; inset: 0; z-index: 24; display: none; align-items: center; justify-content: center; padding: 12px; background: rgba(10, 6, 4, 0.72); }
+    #lb-panel.show { display: flex; }
+    .lb-wrap { position: relative; width: min(340px, 100%); background: rgba(32, 20, 14, 0.98); border: 2px solid #fbbf24; border-radius: 18px; padding: 8px 12px 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); }
+    .lb-wrap .lb-box { margin: 0; font-size: 14px; background: none; border: none; padding: 0; }
+    .lb-wrap .lb-title { font-size: 16px; text-transform: none; letter-spacing: 0; min-height: 44px; align-items: center; padding-right: 46px; margin-bottom: 4px; flex-wrap: wrap; gap: 2px 10px; }
+    .lb-wrap .lb-title span:last-child { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .x-btn { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; border: 1px solid rgba(253, 230, 138, 0.5); background: rgba(245, 158, 11, 0.14); color: #fde68a; font-size: 18px; font-weight: 900; z-index: 2; }
+    /* ❓ How to Play: 4 pages with pictures drawn by the game itself (#122) */
+    #howto { position: fixed; inset: 0; z-index: 26; display: none; align-items: center; justify-content: center; padding: 10px; background: rgba(10, 6, 4, 0.8); }
+    #howto.show { display: flex; }
+    .ht-box { position: relative; width: min(440px, 100%); max-height: calc(100dvh - 20px); background: rgba(32, 20, 14, 0.98); border: 2px solid #6ee7b7; border-radius: 20px; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 7px; text-align: center; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); overflow: hidden; }
+    .ht-step { font-size: 12.5px; font-weight: 800; color: #a7f3d0; padding: 8px 44px 2px; }
+    #ht-pic { display: block; width: 100%; height: min(230px, 34dvh); border-radius: 14px; background: radial-gradient(circle at 50% 40%, #3b2719, #1b110b); }
+    .ht-title { font-size: 21px; font-weight: 900; color: #fde68a; }
+    .ht-text { font-size: 15.5px; line-height: 1.35; color: #fef3c7; min-height: 2.7em; }
+    .ht-dots { display: flex; justify-content: center; gap: 7px; }
+    .ht-dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(253, 230, 138, 0.28); }
+    .ht-dots span.on { background: #fde68a; }
+    .ht-nav { display: flex; gap: 8px; }
+    .ht-nav button { flex: 1 1 0; min-height: 48px; font-size: 15px; }
+    .ht-nav .btn-play { min-width: 0; }
+    #btn-howto { background: rgba(16, 185, 129, 0.2); border-color: rgba(110, 231, 183, 0.7); color: #d1fae5; }
+    /* sideways phone: picture on the left, words and buttons on the right */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .ht-box { width: min(660px, 100%); display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 14px; row-gap: 5px; align-content: center; }
+      #ht-pic { grid-column: 1; grid-row: 1 / span 5; height: min(260px, calc(100dvh - 44px)); }
+      .ht-step, .ht-title, .ht-text, .ht-dots, .ht-nav { grid-column: 2; }
+      .ht-title { font-size: 18px; }
+      .ht-text { font-size: 14px; }
+    }
     .actions .btn-play { flex: 1 1 100%; }
-    .actions .btn-secondary { flex: 1 1 20%; padding: 4px 6px; }
-    .actions .btn-play.btn-mode { flex: 1 1 40%; min-width: 0; padding-left: 8px; padding-right: 8px; }   /* 🤖 vs Computer and 👥 2 Players share one row */
+    .actions .btn-secondary { flex: 1 1 15%; padding: 4px 6px; }   /* 5 small buttons share one row */
+    .actions .btn-play.btn-mode { flex: 1 1 42%; min-width: 0; padding-left: 8px; padding-right: 8px; }   /* 42%: the small buttons always start their own row */   /* 🤖 vs Computer and 👥 2 Players share one row */
     /* ✨ Stratos / 🎲 Classic switch: its own row above the Play buttons */
     .mode-switch { flex: 1 1 100%; display: flex; gap: 6px; justify-content: center; }
     .mode-switch .btn-secondary { flex: 0 1 130px; min-width: 44px; padding: 4px 8px; font-size: 13px; opacity: 0.6; }
@@ -449,10 +477,6 @@
         <div class="ctrl-card"><strong>🪷 Lily pad</strong>Stops one snake or cat</div>
       </div>
       <div id="daily-box"></div>
-      <div class="lb-box">
-        <div class="lb-title"><span>🏆 Top 5</span><span>⭐ points • 🐭 square</span></div>
-        <div id="lb-list"></div>
-      </div>
       <div class="actions">
         <button class="btn-play" id="btn-continue" style="display:none; background:linear-gradient(135deg,#6ee7b7,#10b981);">▶</button>
         <div class="mode-switch" role="group" aria-label="Rules">
@@ -461,6 +485,7 @@
         </div>
         <button class="btn-play btn-mode" id="btn-cpu" title="Play alone against the computer">▶ 🤖 vs Computer</button>
         <button class="btn-play btn-mode" id="btn-start" title="Two players on one screen">▶ 👥 2 Players</button>
+        <button class="btn-secondary" id="btn-howto" title="How to play">❓ How to play</button>
         <button class="btn-secondary" id="btn-test-av" title="Sound test">🔔 Sound</button>
         <button class="btn-secondary" id="btn-host" title="Online: make a room">🌐 Make room</button>
         <button class="btn-secondary" id="btn-join" title="Online: join a room">🌐 Join room</button>
@@ -477,6 +502,24 @@
       </div>
     </div>
   </div>
+
+  <div id="lb-panel" role="dialog" aria-label="Top 5"><div class="lb-wrap">
+    <button class="x-btn" id="lb-close" title="Close">✕</button>
+    <div class="lb-box">
+      <div class="lb-title"><span>🏆 Top 5</span><span>⭐ points • 🐭 square</span></div>
+      <div id="lb-list"></div>
+    </div>
+  </div></div>
+
+  <div id="howto" role="dialog" aria-label="How to play"><div class="ht-box">
+    <button class="x-btn" id="ht-close" title="Close">✕</button>
+    <div class="ht-step" id="ht-step"></div>
+    <canvas id="ht-pic"></canvas>
+    <div class="ht-title" id="ht-title"></div>
+    <div class="ht-text" id="ht-text"></div>
+    <div class="ht-dots" id="ht-dots"><span></span><span></span><span></span><span></span></div>
+    <div class="ht-nav"><button class="btn-secondary" id="ht-back" title="Back">◀ Back</button><button class="btn-play" id="ht-next" title="Next">Next ▶</button></div>
+  </div></div>
 
   <div id="lap-card"><div id="lap-box">
     <h2 id="lap-title"></h2>
@@ -495,7 +538,7 @@
 <script>
 (() => {
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');   // let: the How to Play pictures point it at their own canvas for a moment
 
   // Extra live snakes: for every LIVE_SNAKE_EVERY points the frog's team has, the hunting team gets one more
   // live snake (500 = 2, 1000 = 3 …), never more than LIVE_SNAKE_MAX. Q / 🐍⇄ switches which one is steered.
@@ -945,9 +988,10 @@
   }
 
   const btnTop5 = document.getElementById('btn-top5');
-  btnTop5.addEventListener('click', () => {
-    btnTop5.textContent = document.querySelector('.card').classList.toggle('show-lb') ? '📖 Rules' : '🏆 Top 5';
-  });
+  const lbPanel = document.getElementById('lb-panel');
+  btnTop5.addEventListener('click', () => lbPanel.classList.add('show'));
+  document.getElementById('lb-close').addEventListener('click', () => lbPanel.classList.remove('show'));
+  lbPanel.addEventListener('click', (e) => { if (e.target === lbPanel) lbPanel.classList.remove('show'); });   // a tap outside closes it
 
   renderTop5();
   updateDailyStreak();
@@ -3313,8 +3357,8 @@
   // gentle watercolour hues for the board snakes (picked by the head square, so a snake keeps its colour)
   const SNAKE_HUES = [145, 28, 275, 195, 340, 85, 220, 10, 300];
   // 🎨 a watercolour snake, full body from head to tail; w = 0 (asleep, faded) … 1 (awake); rise = 0 … 1 while it appears
-  function drawWatercolourSnake(headTile, tailTile, w, rise, cell) {
-    const h = getTileCenter(headTile), t = getTileCenter(tailTile);
+  function drawWatercolourSnake(headTile, tailTile, w, rise, cell, ends) {
+    const h = ends ? ends.h : getTileCenter(headTile), t = ends ? ends.t : getTileCenter(tailTile);   // ends: the How to Play pictures
     let pts = snakeBodyPath(h.x, h.y, t.x, t.y, headTile, 24);
     if (rise < 1) pts = pts.slice(0, Math.max(2, Math.ceil(pts.length * rise)));   // a moved snake grows out from its head
     const hue = SNAKE_HUES[headTile % SNAKE_HUES.length];
@@ -4246,6 +4290,128 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+
+  // ❓ How to Play (#122): 4 pages, each with a picture drawn by the game's own drawing code (robot mouse and cat, dice,
+  // ladder, snake). Next / Back, swipe, arrow keys, ✕ / Esc. It opens by itself the first time on this device.
+  const HOWTO_KEY = 'stratos_snake_ladder_howto_v1';
+  const howtoEl = document.getElementById('howto');
+  const htPic = document.getElementById('ht-pic');
+  const htNext = document.getElementById('ht-next'), htBack = document.getElementById('ht-back');
+  const HOWTO = [
+    { title: '🏁 The goal', text: () => 'Roll the dice 🎲 and race your 🐭 robot mouse from 1 to 100.' },
+    { title: '🎲 Your turn', text: () => `${isTouch ? 'Tap the dice 🎲' : 'Press Space or tap 🎲'}: your mouse hops. A ladder 🪜 takes you up, a snake 🐍 takes you down.` },
+    { title: '🐱 Their turn', text: () => `Steer your cat ${isTouch ? 'with a finger' : 'with the mouse or the arrow keys'} to catch their mouse. Caught = they slide back.` },
+    { title: '🎲 Classic rules', text: () => 'One die. A 6 rolls again. Land exactly on 100: the first mouse there wins.' }
+  ];
+  let htPage = 0, htOpen = false;
+  function htTile(x, y, s, label, glow) {   // a board square with its number
+    ctx.save();
+    if (glow && !lowFx) { ctx.shadowBlur = s * 0.35; ctx.shadowColor = '#fbbf24'; }
+    ctx.fillStyle = glow ? 'rgba(120, 72, 18, 0.95)' : 'rgba(58, 38, 24, 0.95)';
+    ctx.strokeStyle = glow ? '#fbbf24' : 'rgba(245, 158, 11, 0.45)';
+    ctx.lineWidth = Math.max(1.5, s * 0.04);
+    ctx.beginPath(); rrect(x - s / 2, y - s / 2, s, s, s * 0.14); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = glow ? '#fde68a' : '#e7d5c3';
+    ctx.font = `900 ${Math.round(s * (label.length > 2 ? 0.34 : 0.42))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + s * 0.02);
+    ctx.restore();
+  }
+  function htEmoji(ch, x, y, size) {
+    ctx.save(); ctx.font = `${Math.round(size)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y); ctx.restore();
+  }
+  function drawHowtoPic() {
+    const cssW = htPic.clientWidth, cssH = htPic.clientHeight;
+    if (!cssW || !cssH) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (htPic.width !== Math.round(cssW * dpr) || htPic.height !== Math.round(cssH * dpr)) { htPic.width = Math.round(cssW * dpr); htPic.height = Math.round(cssH * dpr); }
+    const pc = htPic.getContext('2d');
+    pc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pc.clearRect(0, 0, cssW, cssH);
+    const keep = ctx;
+    ctx = pc;
+    try {
+      const w = cssW, h = cssH, u = Math.min(w / 7, h / 4.2), cx = w / 2, cell = { w: u * 1.2, h: u * 1.2 };
+      if (htPage === 0) {   // 🏁 goal: your mouse on 1, a path to 100
+        const y = h * 0.62;
+        htTile(cx - u * 2.4, y + u * 0.55, u * 1.15, '');
+        htTile(cx + u * 2.4, y + u * 0.55, u * 1.15, '100', true);
+        ctx.save(); ctx.setLineDash([u * 0.12, u * 0.16]); ctx.strokeStyle = 'rgba(253, 230, 138, 0.7)'; ctx.lineWidth = Math.max(2, u * 0.06);
+        ctx.beginPath(); ctx.moveTo(cx - u * 1.6, y); ctx.quadraticCurveTo(cx, y - u * 1.6, cx + u * 1.6, y); ctx.stroke(); ctx.restore();
+        htEmoji('🏁', cx + u * 2.4, y - u * 0.75, u * 0.8);
+        drawRobotMouse(cx - u * 2.4, y + u * 0.75, u * 1.6, 0, 1);
+        htTile(cx - u * 1.85, y + u * 1.0, u * 0.5, '1');   // the start square's number, in front of the mouse
+        drawOneDie(cx, h * 0.24, u * 0.95, -0.25 + Math.sin(timeElapsed * 2) * 0.08, 5, TEAMS[0], 1);
+      } else if (htPage === 1) {   // 🎲 your turn: dice, your mouse, a ladder up, a snake down
+        drawOneDie(cx - u * 0.55, h * 0.22, u * 0.85, -0.2, 3, TEAMS[0], 1);
+        drawOneDie(cx + u * 0.55, h * 0.22, u * 0.85, 0.18, 4, TEAMS[0], 1);
+        drawWatercolourLadder({ x: cx + u * 2.1, y: h * 0.9 }, { x: cx + u * 2.6, y: h * 0.12 }, 1, cell);
+        htEmoji('⬆️', cx + u * 3.05, h * 0.5, u * 0.55);
+        drawWatercolourSnake(16, 6, 1, 1, cell, { h: { x: cx - u * 2.5, y: h * 0.14 }, t: { x: cx - u * 2.0, y: h * 0.9 } });
+        htEmoji('⬇️', cx - u * 3.05, h * 0.5, u * 0.55);
+        drawRobotMouse(cx, h * 0.92, u * 1.75, 0, 1);
+      } else if (htPage === 2) {   // 🐱 their turn: you steer your cat to their mouse
+        const y = h * 0.82;
+        drawRobotMouse(cx + u * 1.9, y, u * 1.6, 1, -1);
+        drawRobotCat(cx - u * 1.6, y, u * 1.75, 0, 1);
+        ctx.save(); ctx.setLineDash([u * 0.1, u * 0.14]); ctx.strokeStyle = 'rgba(252, 165, 165, 0.85)'; ctx.lineWidth = Math.max(2, u * 0.06);
+        ctx.beginPath(); ctx.moveTo(cx - u * 0.8, y - u * 1.0); ctx.quadraticCurveTo(cx, y - u * 1.9, cx + u * 1.0, y - u * 1.1); ctx.stroke(); ctx.restore();
+        htEmoji(isTouch ? '👆' : '🖱️', cx - u * 0.1 + Math.sin(timeElapsed * 3) * u * 0.25, h * 0.24, u * 0.9);
+        htEmoji('💥', cx + u * 1.2, y - u * 1.45, u * 0.6);
+      } else {   // 🎲 Classic: one die showing 6, land exactly on 100
+        drawOneDie(cx - u * 1.9, h * 0.45, u * 1.25, -0.15 + Math.sin(timeElapsed * 2) * 0.06, 6, TEAMS[0], 1);
+        htTile(cx + u * 1.5, h * 0.68, u * 1.3, '100', true);
+        drawRobotMouse(cx + u * 1.5, h * 0.82, u * 1.55, 0, -1);
+        htEmoji('🏆', cx + u * 1.5, h * 0.2, u * 0.85);
+      }
+    } finally {
+      ctx = keep;
+    }
+  }
+  function showHowtoPage(n) {
+    htPage = Math.max(0, Math.min(HOWTO.length - 1, n));
+    const P = HOWTO[htPage];
+    document.getElementById('ht-step').textContent = `How to play · ${htPage + 1} of ${HOWTO.length}`;
+    document.getElementById('ht-title').textContent = P.title;
+    document.getElementById('ht-text').textContent = P.text();
+    document.querySelectorAll('#ht-dots span').forEach((d, i) => d.classList.toggle('on', i === htPage));
+    htBack.style.visibility = htPage === 0 ? 'hidden' : 'visible';
+    htNext.textContent = htPage === HOWTO.length - 1 ? "Let's play ✓" : 'Next ▶';
+    drawHowtoPic();
+  }
+  function htLoop() { if (!htOpen) return; drawHowtoPic(); requestAnimationFrame(htLoop); }
+  function openHowto() {
+    try { localStorage.setItem(HOWTO_KEY, '1'); } catch {}
+    htOpen = true;
+    howtoEl.classList.add('show');
+    showHowtoPage(0);
+    requestAnimationFrame(htLoop);
+  }
+  function closeHowto() { htOpen = false; howtoEl.classList.remove('show'); }
+  document.getElementById('btn-howto').addEventListener('click', openHowto);
+  document.getElementById('ht-close').addEventListener('click', closeHowto);
+  htNext.addEventListener('click', () => { if (htPage === HOWTO.length - 1) closeHowto(); else showHowtoPage(htPage + 1); });
+  htBack.addEventListener('click', () => showHowtoPage(htPage - 1));
+  let htSwipe = null;   // swipe left = next, swipe right = back
+  howtoEl.addEventListener('pointerdown', (e) => { htSwipe = { x: e.clientX, y: e.clientY }; });
+  howtoEl.addEventListener('pointerup', (e) => {
+    if (!htSwipe) return;
+    const dx = e.clientX - htSwipe.x, dy = e.clientY - htSwipe.y;
+    htSwipe = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) showHowtoPage(htPage + (dx < 0 ? 1 : -1));
+  });
+  window.addEventListener('keydown', (e) => {   // while it is open, keys turn its pages and never reach the game
+    if (!htOpen) return;
+    if (e.code === 'ArrowRight' || e.code === 'Enter') showHowtoPage(htPage + 1);
+    else if (e.code === 'ArrowLeft') showHowtoPage(htPage - 1);
+    else if (e.code === 'Escape') closeHowto();
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  let htSeen = false;
+  try { htSeen = localStorage.getItem(HOWTO_KEY) === '1'; } catch {}
+  if (!htSeen && state === 'MENU') openHowto();   // the very first time on this device
 })();
 </script>
 </body>
