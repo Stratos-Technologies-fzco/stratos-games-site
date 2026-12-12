@@ -1103,15 +1103,36 @@
   window.addEventListener('orientationchange', () => setTimeout(resize, 150));
   resize();
 
+  // 🔊 Sound (#121). Every sound goes: voice ➜ effects bus or music bus ➜ master ➜ soft compressor ➜ speaker.
+  // Mute 🔇 turns the master down, so everything goes quiet at once; the choice is remembered on this device.
+  // Effects peak about 0.4-0.6 (layered soft tones above 400 Hz, so small phone speakers play them); music sits well below.
+  const MUTE_KEY = 'stratos_snake_ladder_mute';
   let audioCtx = null;
   let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch {}
+  let master = null, fxBus = null, musicBus = null, noiseBuf = null;
+  const MUSIC_LEVEL = 0.55;   // music bus level (its notes are already soft): clearly under the effects
 
   function initAudio() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
+      if (!AC) return;
+      audioCtx = new AC();
+      const comp = audioCtx.createDynamicsCompressor();   // loud but never harsh: tames the peaks
+      comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+      comp.connect(audioCtx.destination);
+      master = audioCtx.createGain();
+      master.gain.value = muted ? 0 : 1;
+      master.connect(comp);
+      fxBus = audioCtx.createGain(); fxBus.gain.value = 1; fxBus.connect(master);
+      musicBus = audioCtx.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
+      noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.5), audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      setInterval(musicTick, 100);
     }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicTick();
   }
 
   function haptic(ms = 16) {
@@ -1120,46 +1141,140 @@
     }
   }
 
+  // one soft voice: a main tone plus a quiet octave above (richer, and easier to hear on a phone), gentle 6 ms attack, no clicks
+  function voice(freq, t, dur, type, peak, slideTo, bus) {
+    if (!audioCtx || muted) return;
+    while (freq < 400) { freq *= 2; if (slideTo) slideTo *= 2; }   // small phone speakers cannot play low notes
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(bus || fxBus);
+    [[1, 1], [2, 0.3]].forEach(([mul, lvl]) => {
+      const o = audioCtx.createOscillator();
+      o.type = mul === 1 ? type : 'sine';
+      o.frequency.setValueAtTime(freq * mul, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo * mul, t + dur);
+      let out = o;
+      if (lvl < 1) { const lg = audioCtx.createGain(); lg.gain.value = lvl; o.connect(lg); out = lg; }
+      out.connect(g);
+      o.start(t); o.stop(t + dur + 0.02);
+    });
+  }
+  // a short soft noise burst through a band-pass filter: wooden taps, dice clacks, whooshes
+  function noise(t, dur, freq, q, peak) {
+    if (!audioCtx || muted || !noiseBuf) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = audioCtx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(fxBus);
+    src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.02);
+  }
+
+  // the game's older small sounds (shield, swap, boss, flute …) keep their notes, made about 5x louder and above 400 Hz
   function playTone(freq, duration, type = 'sine', vol = 0.08, slideTo = null, local = false) {
     if (isHost() && !local) netFx(['tone', freq, duration, type, vol, slideTo]);
     if (muted || !audioCtx) return;
+    voice(freq, audioCtx.currentTime, Math.max(0.08, duration), type, Math.min(0.6, vol * 5), slideTo);
+  }
+
+  // the named effects; online, the host's phone sends their names so the other phone plays them too
+  const SFX = {
+    tick() { const t = audioCtx.currentTime; noise(t, 0.035, 2400, 3, 0.32); voice(880 + Math.random() * 160, t, 0.05, 'sine', 0.3); },   // big dice tumbling
+    land(n) {   // big dice lands: a wooden clack per die
+      const t = audioCtx.currentTime;
+      for (let k = 0; k < (n || 1); k++) { noise(t + k * 0.09, 0.07, 1500, 2, 0.5); voice(620 + k * 90, t + k * 0.09, 0.14, 'triangle', 0.4); }
+    },
+    tap() { const t = audioCtx.currentTime; noise(t, 0.05, 1100, 2.5, 0.42); voice(560 + Math.random() * 40, t, 0.09, 'triangle', 0.4, 470); },   // the hand puts the piece down
+    ladder() { const t = audioCtx.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => voice(n, t + i * 0.07, 0.22, 'triangle', 0.45)); },
+    snake() { const t = audioCtx.currentTime; voice(880, t, 0.5, 'triangle', 0.45, 440); voice(660, t + 0.05, 0.45, 'sine', 0.3, 330); noise(t, 0.35, 1800, 1.2, 0.3); },
+    pounce() {   // a cat catches a mouse: a soft pounce and two falling notes
+      const t = audioCtx.currentTime;
+      noise(t, 0.12, 1300, 1.5, 0.5); voice(784, t, 0.18, 'triangle', 0.5, 587); voice(587, t + 0.14, 0.3, 'triangle', 0.45, 440);
+    },
+    star(chain) {
+      const k = Math.min(1.6, 1 + ((chain || 1) - 1) * 0.08), t = audioCtx.currentTime;
+      voice(783.99 * k, t, 0.18, 'triangle', 0.45); voice(1174.66 * k, t + 0.07, 0.26, 'sine', 0.4);
+    },
+    win() {   // reaching 100 / the winner card: a warm rising chord that rings
+      const t = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => voice(n, t + i * 0.11, 0.6, 'triangle', 0.45));
+      [523.25, 659.25, 783.99].forEach((n) => voice(n, t + 0.5, 1.2, 'sine', 0.3));
+    }
+  };
+  function sfx(name, arg, local) {
+    if (isHost() && !local) netFx(['sfx', name, arg]);
+    if (muted || !audioCtx || !SFX[name]) return;
+    SFX[name](arg);
+  }
+
+  function sfxGem(chainCount = 1) { sfx('star', chainCount); haptic(14); }
+  function sfxHop() { sfx('tap'); haptic(16); }
+  function sfxLadderBoost() { sfx('ladder'); haptic([20, 25, 30]); }
+  function sfxSnakeSlide() { sfx('snake'); haptic(20); }
+  function sfxCatch() { sfx('pounce'); haptic([20, 30]); }
+  function sfxWin() { sfx('win'); haptic([20, 30, 40]); }
+
+  // 🎵 Background music, made here in code: a slow, soft loop (72 beats a minute) of warm chords and a gentle bell tune.
+  // It plays while a game is on; it pauses when the game is paused, the tab is hidden or the player is at Home, and follows mute.
+  const MUSIC_BEAT = 60 / 72 / 2;   // one eighth note
+  const MUSIC_CHORDS = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];   // Cmaj7 Am7 Fmaj7 G
+  const MUSIC_TUNE = [   // 4 bars x 8 eighths, notes of the C major pentatonic (null = rest)
+    [659.25, null, 783.99, null, 880, null, 783.99, null],
+    [659.25, null, 587.33, null, 523.25, null, null, null],
+    [523.25, null, 587.33, null, 659.25, null, 880, null],
+    [783.99, null, 659.25, null, 587.33, null, null, null]
+  ];
+  let musicNext = 0, musicStep = 0, musicOn = false;
+  function musicWanted() {
+    return !!audioCtx && !muted && !document.hidden && state !== 'MENU' && state !== 'PAUSED' && audioCtx.state === 'running';
+  }
+  function musicTick() {
+    if (!audioCtx || !musicBus) return;
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-    gain.gain.setValueAtTime(vol, now);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + duration);
+    const want = musicWanted();
+    if (want !== musicOn) {
+      musicOn = want;
+      musicBus.gain.cancelScheduledValues(now);
+      musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+      musicBus.gain.linearRampToValueAtTime(want ? MUSIC_LEVEL : 0, now + (want ? 0.8 : 0.25));   // fade in softly, fade out fast
+      if (want) musicNext = now + 0.05;
+    }
+    if (!musicOn) return;
+    while (musicNext < now + 0.5) {   // schedule a little ahead, so the music never stutters
+      const bar = Math.floor(musicStep / 8) % 4, beat = musicStep % 8, t = musicNext;
+      if (beat === 0) {   // a soft pad chord for the whole bar
+        MUSIC_CHORDS[bar].forEach((f) => voice(f, t, MUSIC_BEAT * 8 + 0.4, 'sine', 0.06, null, musicBus));
+      }
+      const n = MUSIC_TUNE[bar][beat];
+      if (n) voice(n, t, MUSIC_BEAT * 2.2, 'triangle', 0.09, null, musicBus);
+      musicStep++;
+      musicNext += MUSIC_BEAT;
+    }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    musicTick();
+  });
 
-  function sfxGem(chainCount = 1) {
-    const pitchBoost = Math.min(1.6, 1 + (chainCount - 1) * 0.08);
-    playTone(523.25 * pitchBoost, 0.1, 'triangle', 0.11, 783.99 * pitchBoost);
-    haptic(14);
-  }
-  function sfxHop() {
-    playTone(280, 0.2, 'sine', 0.11, 620);
-    haptic(16);
-  }
-  function sfxLadderBoost() {
-    [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
-      setTimeout(() => playTone(n, 0.16, 'triangle', 0.1), i * 60);
-    });
-    haptic([20, 25, 30]);
-  }
-  function sfxSnakeSlide() {
-    playTone(420, 0.26, 'sine', 0.09, 210);
-    haptic(20);
-  }
-
+  function paintMute() { btnMute.textContent = muted ? '🔇' : '🔊'; }
+  paintMute();
   btnMute.addEventListener('click', () => {
     muted = !muted;
-    btnMute.textContent = muted ? '🔇' : '🔊';
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch {}
+    paintMute();
+    initAudio();
+    if (master) {
+      const now = audioCtx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(muted ? 0 : 1, now);
+    }
+    musicTick();
   });
 
   btnTestAv.addEventListener('click', () => {
@@ -1900,7 +2015,7 @@
       if (b.faceT <= 0) {   // the faces flick while it tumbles, with a soft tick
         b.faceT = 0.1;
         b.faces = b.vals.map(() => 1 + Math.floor(Math.random() * 6));
-        playTone(330 + Math.random() * 90, 0.05, 'sine', 0.025, null, true);
+        sfx('tick', 0, true);
       }
     } else if (!b.landed) {
       landBigDice(b);
@@ -1910,7 +2025,7 @@
   function landBigDice(b) {
     b.landed = true;
     b.faces = b.vals.slice();
-    b.vals.forEach((v, k) => setTimeout(() => playTone(392 + v * 30, 0.14, 'triangle', 0.05, null, true), k * 90));   // soft "clack"
+    sfx('land', b.vals.length, true);   // soft wooden "clack" per die
     haptic(12);
     if (b.onLand) b.onLand();
   }
@@ -2075,7 +2190,7 @@
     hideSecondChance();
     clearSavedRun();
     const top = getTileCenter(100);
-    sfxLadderBoost();
+    sfxWin();
     spawnBurst(top.x, top.y, '#fbbf24', 36);
     setTimeout(() => spawnBurst(top.x, top.y, TEAMS[i].light, 30), 350);
     triggerShake(0.3, 3);
@@ -2194,7 +2309,7 @@
     if (k >= 1) {
       if (a.land) {   // put down: a small wobble and a soft wooden tap
         f.wobble = 0.35;
-        playTone(196 + Math.random() * 20, 0.08, 'sine', 0.05, 150);
+        sfx('tap');
         haptic(8);
       }
       startNextFrogAnim(f);
@@ -2598,7 +2713,7 @@
     const T = TEAMS[turn];
     const top = getTileCenter(100);
     const done = (player.lap + 1) * 100;
-    sfxLadderBoost();
+    sfxWin();
     spawnBurst(top.x, top.y, '#fbbf24', 36);
     setTimeout(() => spawnBurst(top.x, top.y, T.light, 30), 350);
     setTimeout(() => spawnBurst(top.x, top.y, '#fde68a', 30), 700);
@@ -2859,7 +2974,7 @@
       boardTile = toTile;
       score -= penalty;
       bumpCooldown = 2.5 * SLOW;
-      sfxSnakeSlide();
+      sfxCatch();
       triggerShake(0.18, 3);
       spawnBurst(player.x, player.y, TEAMS[owner].light, 16);
       addPopup(player.x, player.y - 12, `${TEAMS[owner].icon}🐱 ⬇${tilesDown}  -${penalty}`, TEAMS[owner].light);
@@ -4007,6 +4122,7 @@
       case 'burst': spawnBurst(dX(ev[1]), dY(ev[2]), ev[3], ev[4]); break;
       case 'shake': triggerShake(ev[1], ev[2]); break;
       case 'tone': playTone(ev[1], ev[2], ev[3], ev[4], ev[5]); break;
+      case 'sfx': sfx(ev[1], ev[2], true); break;
       case 'coach': coach(ev[1], ev[2]); break;
       case 'wake': if (typeof ev[1] === 'string' && /^[sl]\d{1,3}$/.test(ev[1])) wakeFeature(ev[1], Math.min(10, Number(ev[2]) || 0)); break;
       case 'bigdice': if (Array.isArray(ev[1])) startBigDice(ev[1].map((v) => Math.max(1, Math.min(6, v | 0))), ev[2], null, null); break;
