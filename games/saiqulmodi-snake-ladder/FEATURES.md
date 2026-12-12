@@ -71,17 +71,17 @@
 ## 4e. 🎨 The new look (added 12 Dec 2026, in 4 parts)
 - **Part 1, big dice** (`fb07e87a`): every roll (tap, R / Space or the computer) shows a big dice in the middle of the board, about 40% of its width: it tumbles **0.8 s**, lands and shows the number (two dice in Stratos, one in Classic), stays **0.7 s**, then shrinks into the dice box, and only then does the move start. Red dice for Red, blue for Blue / Computer, soft ticks and a soft clack. A tap on the board, the dice button or R / Space skips it. The cats wait while it shows, so it changes nothing in the rules. Online, the other phone plays the same animation.
 - **Part 2, slow moves** (`0fccbc5f`): like a hand moving the piece. Each square takes **0.45 s** (`MOVE_STEP`, was 0.16 s): the piece lifts a little (its shadow stays on the board), moves over, and is put down with a small wobble and a soft tap. Ladder climbs go rung by rung along the ladder and snake slides follow the snake's body, at 0.45 s per square of length (at least 1.5 s). **Fair:** the cats' speed is one square per step and their head start and catch pause are scaled by the same factor (`SLOW`), so catching is no easier or harder; the lift is drawn only. Same for the computer.
-- **Part 3, watercolour snakes and ladders** (`f8bda450`): full snake bodies from head to tail and full ladders, painted as soft watercolour (about **25%** opacity, a soft bleed edge, a darker dried rim, gentle colours). A snake or ladder **wakes up** (full colour and a glow, the snake shows its tongue) when the moving piece or a cat reaches its square, stays awake for the whole climb or slide, then fades back. The slide follows the exact body that is drawn. Square numbers are drawn last, on top, with a soft dark edge.
+- **Part 3, watercolour snakes and ladders** (`f8bda450`): full snake bodies from head to tail and full ladders, painted as soft watercolour (about **25%** opacity, a soft bleed edge, a darker dried rim, gentle colours). A snake or ladder **wakes up** (full colour and a glow, the snake shows its tongue) **only when a mouse lands on it and climbs the ladder or slides down the snake**: it glows while the mouse moves along it, **2 to 3 s** in full colour (`GLOW_MIN` / `GLOW_MAX`, at least 2 s even for a short one), then fades softly back to watercolour (about 0.6 s). Hopping over a ladder foot or a snake head, or a cat crossing the board, never makes anything glow, and only one glows at a time (changed `7e65247e`). Same in Stratos and Classic, vs Computer and 2 Players; online, the host's phone sends each glow so the other phone shows the same single glow. The slide follows the exact body that is drawn. Square numbers are drawn last, on top, with a soft dark edge.
 - **Part 4, robot mouse and robot cat** (`3369c2d1`): game pawns with robot details (panel lines, bolts, a chest light). The **🐭 mouse** has big round ears with pink insides, whiskers, a thin swishing tail, an antenna with a blinking light and LED eyes. The **🐱 cat** has pointy ears, glowing cat eyes with slit pupils, whiskers, a curly tail, cheek bolts and forehead panel lines. Team colours stay (red mouse and cat, blue mouse and cat), drawn in the canvas and sized to the squares. Words changed: 🐸 frog ➜ 🐭 mouse and live snake ➜ 🐱 cat in the HUD, rule cards, tips, toasts, result and winner cards and `game.json`; board snakes stay 🐍. New cover and new clip.
 - **Slow phones:** the dice shadow and shine, the watercolour bleed, rim and glow, and the cat's eye glow switch off by themselves when frames get slow (`lowFx`).
 
 ## 5. Idle snakes: enemies of both mice
-- **9 snakes**, each a **full watercolour body from head to tail** in its own gentle colour, quiet at about 25% until it wakes up (section 4e).
+- **9 snakes**, each a **full watercolour body from head to tail** in its own gentle colour, quiet at about 25% until a mouse slides down it (section 4e).
 - Landing on a snake head **slides the mouse down along the snake to the tail square** (−25 points per square lost).
 - **Moving snakes:** every **3 seconds**, one snake moves to a new spot and grows out from its head (Classic: the board never moves).
 
 ## 6. Ladders: friends of both mice
-- Ladders are **short (10 to 20 squares, 1 to 2 rows)** and painted in **soft watercolour wood**, quiet until a piece reaches the foot (section 4e).
+- Ladders are **short (10 to 20 squares, 1 to 2 rows)** and painted in **soft watercolour wood**, quiet until a mouse lands on the foot and climbs it (section 4e).
 - Landing on a ladder's foot (green ring with ⬆) **climbs it** with a chime and **+200 points**.
 - **Wobbly ladder:** every **7 seconds**, one ladder grows into a new spot.
 
@@ -227,4 +227,6 @@
 | 12 Dec 2026 | `fa839219` | Portrait phones: board grows taller (squares up to 1.35x taller than wide); no turn banner on the board; "your turn" tips go away when the turn passes |
 | 12 Dec 2026 | `4e6ad871` | Wide screens: messages in the left column above the dice box; portrait phones: messages never overlap the tip box; this file updated for all three changes |
 | 12 Dec 2026 | `af166cf1` | 🔊 Sound (#121): master volume and soft compressor, effects about 5x louder, soft background music made in code, mute remembered |
-| 12 Dec 2026 | (this commit) | Sound and music added to this features file (section 13b) |
+| 12 Dec 2026 | `23271887` | Sound and music added to this features file (section 13b) |
+| 12 Dec 2026 | `7e65247e` | Only the snake or ladder being used glows: a mouse climbing or sliding, 2 to 3 s, one at a time; hops and cats never cause a glow |
+| 12 Dec 2026 | (this commit) | The glow change added to this features file (section 4e, 5, 6) |
