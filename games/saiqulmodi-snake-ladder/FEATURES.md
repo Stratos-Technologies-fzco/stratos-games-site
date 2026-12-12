@@ -2,7 +2,7 @@
 
 **Play (phone):** https://stratos-family-staging.vercel.app/play/snake-ladder/
 **Folder:** `stratos-games-site/games/saiqulmodi-snake-ladder/`
-**Version:** game commit `21f5d87` on `staging` (22 Nov 2026). It goes live on stratos.games at the Saturday release if issue #33 shows ✅.
+**Version:** game commit `9de9c8ef` on `staging` (11 Dec 2026). It goes live on stratos.games at the Saturday release if issue #33 shows ✅.
 
 ---
 
@@ -10,6 +10,7 @@
 - **🔴 Red team vs 🔵 Blue team** on one phone or laptop.
 - Each team has **one frog and one live snake** of its own colour.
 - Race your frog from **1 to 100**, then on to **200, 300 … with no end**, for as long as both players want to play.
+- Playing alone? **🤖 vs Computer** (section 4c). Want the board game you grew up with? **🎲 Classic** rules (section 4d).
 
 ## 2. Turns: the hands swap after every roll
 - **Player 1 rolls for the 🔴 frog** while **Player 2 steers the 🔵 snake** to catch it.
@@ -45,6 +46,28 @@
 - **No Stratos Coins online** (Stratos rule): no ↩ second chance and no 🎶 flute; the analytics events get an `online_` name (`online_level_start` …), so they never pay coins.
 - Online games are **not saved** for Continue, so they never overwrite the same-screen game.
 - A strict network (some offices / mobile carriers) can block a direct link between two phones; then 📶❌ shows and the players use same-screen play.
+
+## 4c. 🤖 vs Computer: play alone (added 11 Dec 2026)
+- Home screen: **▶ 🤖 vs Computer** (the default) and **▶ 👥 2 Players** (the same-screen game, unchanged) on one row.
+- You are **🔴 Red**; the computer is **🔵 Blue**, called **"Computer"** in toasts, the dice text and the result card. Online play stays Red vs Blue.
+- **Its turn:** it rolls by itself about **1.1 s** after its turn starts. The dice button is dimmed (opacity 0.35) and shows **🤖🎲**; tapping it or pressing R / Space does nothing. You steer your 🔴 snake to catch its frog.
+- **Your turn:** its blue snake hunts your frog (`cpuSteer()`, hooked into `steerInput()`, which returns a target and a speed multiplier `mul`):
+  - re-aims every **0.35 s** at your frog with a small miss (about ±0.35 of a square);
+  - your frog standing still: no movement for the first **2.5 s** of the turn, then **15%** speed;
+  - your frog hopping: **78%** speed, faster when you lead and slower when you are behind, kept between **60% and 92%**;
+  - with several live snakes it switches to the one closest to your frog every **0.8 s**; you cannot use 🐍⇄ while it hunts.
+- **Fair play:** second chance, shield and flute are never offered for the computer's frog. The daily challenge counts only your moves (catches only by your snake). When the computer reaches a hundred it sends `cpu_hundred`, not `level_complete` (no Stratos Coins), and is not saved in Top 5.
+- Events in this mode send `players: 1, mode: 'cpu'`. Save and Continue remember the mode (`cpu: true`); the Continue button shows 🤖 instead of 🔵.
+
+## 4d. 🎲 Classic rules (added 11 Dec 2026)
+- A small **✨ Stratos / 🎲 Classic** switch above the Play buttons; **Stratos** (the game above) is the default. On a sideways phone it is one button that flips with a tap.
+- **One die** (1 to 6). A **6 gives another roll**.
+- A **fixed board** of snakes and ladders that never moves (the classic layout). No live snakes, stars, boss snake, lily pads, swap star, flute or bought shield.
+- You must **land exactly on 100**: a roll that goes past it **bounces back** by the extra squares.
+- The **first frog on 100 wins** and the game **ends** with a winner card (**▶ Play again** keeps Classic, **🏠 Home**). No endless hundreds.
+- Works with both **vs Computer** (the computer just rolls) and **2 Players**. Not online.
+- Events: `level_start` with `mode: 'classic'`. A human win sends `game_over` with `won: true` (pays Stratos Coins); a computer win sends `game_over` with `won: false` (no coins). No `level_complete` in Classic.
+- The daily challenge and Top 5 are for Stratos rules only. Continue remembers Classic (`classic: true`, the button shows 🎲 Classic); the save is cleared when someone wins. The second chance after a long snake slide is still offered.
 
 ## 5. Idle snakes: enemies of both frogs
 - **9 snakes** show a **clear, outlined head with eyes and small fangs** in the middle of their square; the short body under it is faded and the tail is hidden.
@@ -146,7 +169,7 @@
 - Remake the clip after any big change to how the game looks.
 
 ## 16. Stratos rules met
-- Analytics: `level_start`, `level_complete` (each hundred) and `game_over`, plus `reward_offered` / `reward_taken`.
+- Analytics: `level_start`, `level_complete` (each hundred) and `game_over`, plus `reward_offered` / `reward_taken`; vs Computer adds `mode: 'cpu'` and `cpu_hundred`; Classic adds `mode: 'classic'` and `game_over` with `won`.
 - Soft sounds with a mute button. No sign-up, no outside scripts, works offline.
 - Glow effects switch off on slow phones.
 - Real cover (800 × 500, from play), the 6-second clip, and a 300-word page text in `game.json`.
@@ -164,3 +187,6 @@
 | 23 Nov 2026 | `f0bbcbb` | 🌐 Online on two phones with a 4-digit room code (PeerJS, no account); no coins and no save online; page text updated (9 snakes, extra snakes, online) |
 | 24 Nov 2026 | (published 2 Dec) | 🪷 shield lily pads, 🟣⭐ swap star, 👑🐍 boss snake (90-99 ➜ 70); "Red/Blue got a new live snake!" message; stars never on a snake square; `ONLINE-PLAN.md` (PeerJS vs Firebase vs Supabase) |
 | 3 Dec 2026 | (#115) | Rules, tips and buttons in words, big bright board numbers, every button 44 px or more, Top 5 behind a 🏆 button; daily challenge with streak, result card after each 100, shield for Stratos Coins |
+| 11 Dec 2026 | `605ac81c` | 🤖 vs Computer mode: the computer rolls for 🔵 and steers its snake at your frog; fair-play rules; Continue remembers the mode |
+| 11 Dec 2026 | `9de9c8ef` | 🎲 Classic rules option: one die, fixed board, a 6 rolls again, exactly 100 wins, winner card; ✨ Stratos / 🎲 Classic switch on the home screen |
+| 12 Dec 2026 | (this commit) | Both modes added to this features file |
