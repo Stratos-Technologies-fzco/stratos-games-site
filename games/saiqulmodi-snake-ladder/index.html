@@ -377,6 +377,25 @@
       .pill { font-size: 10.5px; padding: 3px 7px; }
       .pill.combo:not(.active) { display: none; }
     }
+    /* wide screens (computer, sideways phone): the board is a square in the middle, the HUD sits in a column on each side.
+       body.wide and --side (the column width) are set by layoutBoard(); body.roomy = columns of 200 px or more */
+    body.wide #hud { top: 6px; bottom: 6px; left: 6px; right: 6px; align-items: flex-start; flex-wrap: nowrap; gap: 0; }
+    body.wide #hud .hud-group { flex: 0 0 var(--side); width: var(--side); flex-wrap: wrap; gap: 5px; }
+    body.wide #hud .hud-group:first-child { flex-direction: column; align-items: stretch; }
+    body.wide #hud .hud-group:last-child { justify-content: center; align-content: flex-start; }
+    body.wide .pill { justify-content: center; flex-wrap: wrap; text-align: center; }
+    body.wide #btn-roll { flex: 1 1 100%; }
+    body.wide #dice-badge { left: 6px; bottom: 6px; width: var(--side); flex-wrap: wrap; justify-content: center; padding: 5px 6px; gap: 2px 8px; }
+    body.wide #dice-sub { max-width: none; text-align: center; }
+    body.wide .mobile-controls { right: 6px; bottom: 6px; width: var(--side); justify-content: center; flex-wrap: wrap; gap: 6px; }
+    body.wide #coach { font-size: 13px; padding: 7px 9px; }
+    body.wide.roomy .pill { font-size: 15px; padding: 7px 12px; }
+    body.wide.roomy .pill.dice-pill span.val { font-size: 18px; }
+    body.wide.roomy .btn-action, body.wide.roomy .btn-icon { font-size: 18px; min-height: 52px; min-width: 52px; padding: 6px 12px; }
+    body.wide.roomy #dice-num { font-size: 30px; }
+    body.wide.roomy #dice-sub { font-size: 14px; }
+    body.wide.roomy #coach { font-size: 17px; padding: 10px 14px; }
+    #coach.tight { font-size: 13px; padding: 6px 10px; }
     @media (max-width: 350px) and (pointer: coarse) { #btn-roll { display: none; } .hud-group { gap: 2px; } #mobile-swap { font-size: 13px; padding: 0 6px; } .mobile-controls { gap: 5px; } #dice-badge { padding: 5px 6px; gap: 4px; } }
   </style>
 </head>
@@ -652,6 +671,7 @@
     if (!t) { coachBusy = false; coachEl.classList.remove('show'); return; }
     coachBusy = true;
     coachEl.textContent = t;
+    placeCoach();
     coachEl.classList.add('show');
     setTimeout(() => { coachEl.classList.remove('show'); setTimeout(nextCoach, 350); }, 4600);
   }
@@ -928,21 +948,80 @@
   const hudEl = document.getElementById('hud');
   const diceBadgeEl = document.getElementById('dice-badge');
   const mobileControlsEl = document.querySelector('.mobile-controls');
+  // The board is always a square (so every square is square), as big as the free space allows, centred.
+  // Wide screens (computer, sideways phone): the HUD moves into a column on each side and the board takes the full height.
+  // Tall screens (portrait phone): HUD above, dice box and buttons below, as before; the square sits in the middle of the space between.
+  const EDGE = 6, SIDE_MIN = 116;   // SIDE_MIN = the narrowest side column (two 44 px buttons side by side + padding)
+  let freeTop = 0, freeBottom = 0;  // portrait: the free space between the HUD and the bottom buttons (the tip box may use the gaps)
   function layoutBoard() {
-    const hudBottom = hudEl.getBoundingClientRect().bottom;
-    BOARD.left = 4;
-    BOARD.right = W - 4;
-    BOARD.top = Math.ceil(Math.max(30, hudBottom + 4));
-    let reserve = 0;
-    for (const el of [diceBadgeEl, mobileControlsEl]) {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0) reserve = Math.max(reserve, H - r.top);
+    const wide = W - (H - 2 * EDGE) >= 2 * SIDE_MIN + 4 * EDGE;
+    document.body.classList.toggle('wide', wide);
+    if (wide) {
+      const S = Math.floor(H - 2 * EDGE);
+      const side = Math.floor((W - S - 4 * EDGE) / 2);
+      document.body.classList.toggle('roomy', side >= 200);
+      document.documentElement.style.setProperty('--side', side + 'px');
+      BOARD.left = Math.round((W - S) / 2);
+      BOARD.top = EDGE;
+      freeTop = EDGE; freeBottom = H - EDGE;
+      BOARD.right = BOARD.left + S;
+      BOARD.bottom = BOARD.top + S;
+    } else {
+      document.body.classList.remove('roomy');
+      const hudBottom = hudEl.getBoundingClientRect().bottom;
+      let top = Math.ceil(Math.max(30, hudBottom + 4));
+      let reserve = 0;
+      for (const el of [diceBadgeEl, mobileControlsEl]) {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0) reserve = Math.max(reserve, H - r.top);
+      }
+      let bottom = Math.floor(H - Math.max(4, reserve + 4));
+      if (bottom - top < 200) bottom = Math.min(H - 4, top + 200);
+      freeTop = top; freeBottom = bottom;
+      const S = Math.floor(Math.min(W - 8, bottom - top));
+      BOARD.left = Math.round((W - S) / 2);
+      BOARD.top = Math.round(top + (bottom - top - S) / 2);
+      BOARD.right = BOARD.left + S;
+      BOARD.bottom = BOARD.top + S;
     }
-    BOARD.bottom = Math.floor(H - Math.max(4, reserve + 4));
-    if (BOARD.bottom - BOARD.top < 200) BOARD.bottom = Math.min(H - 4, BOARD.top + 200);
     toastEl.style.top = (BOARD.top + 6) + 'px';
-    coachEl.style.top = (BOARD.top + 52) + 'px';
     secondChanceBtn.style.bottom = (H - BOARD.bottom + 14) + 'px';
+    placeCoach();
+  }
+  // The tip box never covers the top two rows of the board.
+  // Wide: in the side column with the most free room. Tall: in the gap above or below the board; if neither gap is
+  // big enough, it sits on the bottom edge of the board, just above the dice box (bottom row only).
+  function placeCoach() {
+    const cs = coachEl.style;
+    if (document.body.classList.contains('wide')) {
+      coachEl.classList.remove('tight');
+      const side = BOARD.left - 2 * EDGE;
+      const groups = hudEl.querySelectorAll('.hud-group');
+      const mcr = mobileControlsEl.getBoundingClientRect();
+      const cols = [
+        { x: EDGE + side / 2, a: groups[0].getBoundingClientRect().bottom + 8, b: diceBadgeEl.getBoundingClientRect().top - 8 },
+        { x: W - EDGE - side / 2, a: groups[1].getBoundingClientRect().bottom + 8, b: (mcr.height > 0 ? mcr.top : H - EDGE) - 8 }
+      ];
+      const c = cols[0].b - cols[0].a >= cols[1].b - cols[1].a ? cols[0] : cols[1];
+      cs.left = c.x + 'px';
+      cs.width = side + 'px';
+      cs.maxWidth = side + 'px';
+      const h = coachEl.offsetHeight;
+      cs.top = Math.max(c.a, c.a + (c.b - c.a - h) / 2) + 'px';
+      return;
+    }
+    cs.left = '50%'; cs.width = ''; cs.maxWidth = '';
+    const gaps = [
+      { a: freeTop, b: BOARD.top - 4 },          // above the board
+      { a: BOARD.bottom + 4, b: freeBottom }     // below the board
+    ];
+    for (const tight of [false, true]) {
+      coachEl.classList.toggle('tight', tight);
+      const h = coachEl.offsetHeight;
+      const g = gaps.filter((x) => x.b - x.a >= h).sort((p, q) => (q.b - q.a) - (p.b - p.a))[0];
+      if (g) { cs.top = Math.round(g.a + (g.b - g.a - h) / 2) + 'px'; return; }
+    }
+    cs.top = Math.max(BOARD.top + (BOARD.bottom - BOARD.top) * 0.2, freeBottom - coachEl.offsetHeight) + 'px';
   }
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -956,9 +1035,9 @@
   }
   // the top buttons can wrap to a second row (bigger scores, coin buttons): the board moves down under them
   const hudSizes = window.ResizeObserver && new ResizeObserver(() => {
-    const old = BOARD.top, oldB = BOARD.bottom;
+    const old = BOARD.top, oldB = BOARD.bottom, oldL = BOARD.left, oldR = BOARD.right;
     layoutBoard();
-    if ((old !== BOARD.top || oldB !== BOARD.bottom) && gameObjectsReady) onBoardResized();
+    if ((old !== BOARD.top || oldB !== BOARD.bottom || oldL !== BOARD.left || oldR !== BOARD.right) && gameObjectsReady) onBoardResized();
   });
   if (hudSizes) { hudSizes.observe(hudEl); hudSizes.observe(diceBadgeEl); hudSizes.observe(mobileControlsEl); }
   window.addEventListener('resize', resize);

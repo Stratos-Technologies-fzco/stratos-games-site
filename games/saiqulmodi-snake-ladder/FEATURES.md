@@ -132,7 +132,10 @@
 
 ## 10. Board
 - **Daily board:** today's date sets the 7 ladders and 9 snakes, the same for every player (each new hundred has its own daily layout).
-- The board fills the screen on a phone and on a laptop, with **no scrolling**.
+- **The board is always a square** (added 12 Dec 2026, your words: "on wide screens (computer, sideways phone), keep the board SQUARE"): its size is the smaller of the free width and free height, centred, so every square is square and snakes and ladders keep their shape. **No scrolling.**
+  - **Wide screens** (computer, sideways phone): the board takes the full height in the middle; the scores sit in a **left column** with the dice box under them, and the buttons (🎲 R, 🔄, 🏠, 🔊, ⏸, coin buttons) sit in a **right column** with the big 🎲 under them on a phone. Columns of 200 px or more get bigger text and buttons. Sizes: 1280x720 → 708 px board (71 px squares), 1920x1080 → 1068 px, 667x375 → 363 px.
+  - **Portrait phones:** HUD on top and dice box / 🎲 at the bottom as before; the square board sits in the middle of the space between.
+  - Rule in the code: `layoutBoard()` (`EDGE`, `SIDE_MIN` = 116 px, the narrowest side column); everything on the board (pieces, snakes, ladders, big dice, steering) reads the same `BOARD` box.
 - A mouse's square is tinted in its team colour.
 
 ## 11. Controls
@@ -151,6 +154,7 @@
 ## 12. Teaching while playing, symbols only
 - The dice button **pulses** until the first roll.
 - **One-time tips in words** (since #115) cover rolling, steering the cat, turn swaps, catches, stars and hundreds.
+- **The tip box never covers the top two rows** (12 Dec 2026, `placeCoach()`): on wide screens it shows in the side column with the most room; on portrait phones it sits in the gap above or below the board (smaller text if needed), and only if neither gap fits it sits on the bottom edge of the board, above the dice box.
 - The home screen goal reads **"Roll the dice, climb ladders, dodge snakes. Race to 100, then keep going!"**, with rule cards (🎲 Your turn, 🐱 Their turn, 🪜, 🐍, ⭐, 🪷).
 
 ## 13. Saving and coming back
@@ -200,4 +204,5 @@
 | 12 Dec 2026 | `0fccbc5f` | New look 2: slow moves like a hand (0.45 s a square, lift, wobble, soft tap); slow climbs and slides; cats scaled so catching is unchanged |
 | 12 Dec 2026 | `f8bda450` | New look 3: watercolour snakes (full bodies) and ladders that wake up in full colour; numbers on top |
 | 12 Dec 2026 | `3369c2d1` | New look 4: robot mouse and robot cat pawns; frog ➜ mouse and live snake ➜ cat in all words and `game.json`; new cover and clip |
-| 12 Dec 2026 | (this commit) | The new look added to this features file (section 4e) and old lines brought up to date |
+| 12 Dec 2026 | `4e626f2a` | The new look added to this features file (section 4e) and old lines brought up to date |
+| 12 Dec 2026 | (this commit) | Square board on every screen; wide screens put the HUD in side columns; the tip box never covers the top two rows (section 10 and 12) |
