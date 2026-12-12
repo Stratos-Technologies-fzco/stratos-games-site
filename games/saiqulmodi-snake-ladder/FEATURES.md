@@ -165,6 +165,21 @@
 - **▶ 🔴 N · 🔵 M** on the home screen continues exactly where you left off.
 - **🏆 Top 5** scores (one row per mouse per game, updated at each hundred) and a **🔥 daily streak**.
 
+## 13b. 🔊 Sound and music (added 12 Dec 2026, issue #121)
+- Your words: "make the game's sound clearly audible on a phone, and add soft background music".
+- **One master volume:** every sound goes effect or music ➜ **master** ➜ a soft compressor (loud but never harsh) ➜ speaker. **🔊 / 🔇** (or **M**) turns the master down, so everything goes quiet at once. The choice is **remembered on this device** (`stratos_snake_ladder_mute`).
+- **Effects** (`SFX` in the script), about **5x louder** than before (peaks 0.32 to 0.5 at the master), soft layered tones above 400 Hz so small phone speakers play them, plus short soft noise for taps and clacks:
+  - big dice: a soft tick while it tumbles, a wooden clack per die when it lands;
+  - each step of the hand: a soft wooden tap;
+  - ladder climb: a rising four-note run; snake slide: a falling glide with a soft whoosh;
+  - a cat catches a mouse: a soft pounce and two falling notes;
+  - a star: a bright two-note chime (higher for a chain);
+  - reaching 100 and the Classic winner card: a warm rising chord that rings.
+  - The older small sounds (shield, swap star, boss snake, flute …) keep their notes, made 5x louder and above 400 Hz.
+- **Background music**, made in code (no outside files): a slow loop (72 beats a minute) of soft chords (Cmaj7, Am7, Fmaj7, G) and a gentle bell tune, about **10x quieter** than the effects. It **starts on the first tap** (Play or dice), **pauses** when the game is paused, the tab is hidden or the player goes Home, and follows mute.
+- **Online:** the host's phone sends the effect names, so the other phone plays the same effects.
+- Tested with a hooked AudioContext: no audio before the first tap, music after it, all 8 effects ≥ 0.3 at the master, pause / hidden tab / Home stop the music, mute stops everything and is kept after a reload.
+
 ## 14. Stratos Coins
 - **Earn:** automatic from the Stratos events (first play, and each hundred finished counts as a level).
 - **Spend, always the player's choice:**
@@ -183,7 +198,7 @@
 
 ## 16. Stratos rules met
 - Analytics: `level_start`, `level_complete` (each hundred) and `game_over`, plus `reward_offered` / `reward_taken`; vs Computer adds `mode: 'cpu'` and `cpu_hundred`; Classic adds `mode: 'classic'` and `game_over` with `won`.
-- Soft sounds with a mute button. No sign-up, no outside scripts, works offline.
+- Soothing sounds and soft music (section 13b) with a clear mute button that is remembered. No sign-up, no outside scripts, works offline.
 - Glow effects switch off on slow phones.
 - Real cover (800 × 500, from play: the red mouse chased by a blue cat, 12 Dec 2026), the 6-second clip, and a 540-word page text in `game.json`.
 - `tools/check_games.py`: **✅ goes live**, every column ✅.
@@ -210,4 +225,6 @@
 | 12 Dec 2026 | `4e626f2a` | The new look added to this features file (section 4e) and old lines brought up to date |
 | 12 Dec 2026 | `ca51dd20` | Square board on every screen; wide screens put the HUD in side columns; the tip box never covers the top two rows (section 10 and 12) |
 | 12 Dec 2026 | `fa839219` | Portrait phones: board grows taller (squares up to 1.35x taller than wide); no turn banner on the board; "your turn" tips go away when the turn passes |
-| 12 Dec 2026 | (this commit) | Wide screens: messages in the left column above the dice box; portrait phones: messages never overlap the tip box; this file updated for all three changes |
+| 12 Dec 2026 | `4e6ad871` | Wide screens: messages in the left column above the dice box; portrait phones: messages never overlap the tip box; this file updated for all three changes |
+| 12 Dec 2026 | `af166cf1` | 🔊 Sound (#121): master volume and soft compressor, effects about 5x louder, soft background music made in code, mute remembered |
+| 12 Dec 2026 | (this commit) | Sound and music added to this features file (section 13b) |
