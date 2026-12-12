@@ -982,8 +982,8 @@
     }
   }
 
-  function playTone(freq, duration, type = 'sine', vol = 0.08, slideTo = null) {
-    if (isHost()) netFx(['tone', freq, duration, type, vol, slideTo]);
+  function playTone(freq, duration, type = 'sine', vol = 0.08, slideTo = null, local = false) {
+    if (isHost() && !local) netFx(['tone', freq, duration, type, vol, slideTo]);
     if (muted || !audioCtx) return;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -1471,6 +1471,7 @@
   canvas.addEventListener('pointerdown', (e) => {
     if (state !== 'PLAYING') return;
     e.preventDefault();
+    if (bigDice) finishBigDice();   // a tap skips the big dice
     steerPointerId = e.pointerId;
     pointerActive = true;
     pointerX = e.clientX;
@@ -1502,6 +1503,7 @@
   // Roll: same screen = always; online = only the phone whose frog is to move (the guest asks the host)
   function requestRoll() {
     if (state !== 'PLAYING') return;
+    if (bigDice) { finishBigDice(); return; }   // the dice button / R / Space skip the big dice
     if (isCpu() && turn === 1) return;   // the computer's turn: it rolls by itself
     if (!net) { rollDice(); return; }
     if (turn !== net.me) return;
@@ -1696,42 +1698,173 @@
   }
 
   function rollDice() {
-    if (stepQueue > 0 || turnEndPending || player.anim) return;   // one roll per turn; wait for the move to land
+    if (bigDice || stepQueue > 0 || turnEndPending || player.anim) return;   // one roll per turn; wait for the move to land
     initAudio();
     btnRoll.classList.remove('pulse');
     mobileDice.classList.remove('pulse');
+    haptic(15);
+    const T = TEAMS[turn];
+    diceSubEl.textContent = `${T.icon} 🎲 …`;
     if (classic) {   // 🎲 one die; a 6 rolls again
       const d = 1 + Math.floor(Math.random() * 6);
-      lastDice = [d];
-      stepQueue = d;
-      stepTimer = 0.04;
-      score += d * 25;
-      extraRoll = d === 6;
-      playTone(440 + d * 45, 0.12, 'triangle', 0.09, 660 + d * 50);
-      haptic(15);
-      const T = TEAMS[turn];
-      diceNumEl.textContent = diceText(lastDice);
-      diceSubEl.textContent = `${T.icon} 🎲 ${d} = 🐸 +${d} ➜${extraRoll ? '\n🎲 6: roll again!' : ''}`;
-      showToast(`${T.icon} ${DICE_FACES[d - 1]} ${d}  ➜  🐸 +${d}${extraRoll ? '   🎲 6: roll again!' : ''}`);
-      updateHud();
+      startBigDice([d], turn, () => {   // landed: show the number
+        showToast(`${T.icon} ${DICE_FACES[d - 1]} ${d}  ➜  🐸 +${d}${d === 6 ? '   🎲 6: roll again!' : ''}`);
+      }, () => {                        // in the dice box: now the move starts
+        lastDice = [d];
+        stepQueue = d;
+        stepTimer = 0.04;
+        score += d * 25;
+        extraRoll = d === 6;
+        diceNumEl.textContent = diceText(lastDice);
+        diceSubEl.textContent = `${T.icon} 🎲 ${d} = 🐸 +${d} ➜${extraRoll ? '\n🎲 6: roll again!' : ''}`;
+        updateHud();
+      });
       return;
     }
     const d1 = 1 + Math.floor(Math.random() * 6);
     const d2 = 1 + Math.floor(Math.random() * 6);
     const rolled = d1 + d2;
-    lastDice = [d1, d2];
-    stepQueue = rolled;
-    stepTimer = 0.04;
-    score += rolled * 25;
-    playTone(440 + d1 * 45, 0.12, 'triangle', 0.09, 660 + d1 * 50);
-    setTimeout(() => playTone(440 + d2 * 45, 0.12, 'triangle', 0.09, 660 + d2 * 50), 110);
-    haptic(15);
+    startBigDice([d1, d2], turn, () => {
+      showToast(`${T.icon} ${DICE_FACES[d1 - 1]} ${d1} + ${DICE_FACES[d2 - 1]} ${d2}  ➜  🐸 +${rolled}`);
+    }, () => {
+      lastDice = [d1, d2];
+      stepQueue = rolled;
+      stepTimer = 0.04;
+      score += rolled * 25;
+      diceNumEl.textContent = diceText(lastDice);
+      diceSubEl.textContent = `${T.icon} ${d1} + ${d2} = 🐸 +${rolled} ➜`;
+      updateHud();
+    });
+  }
 
-    const T = TEAMS[turn];
-    diceNumEl.textContent = diceText(lastDice);
-    diceSubEl.textContent = `${T.icon} ${d1} + ${d2} = 🐸 +${rolled} ➜`;
-    showToast(`${T.icon} ${DICE_FACES[d1 - 1]} ${d1} + ${DICE_FACES[d2 - 1]} ${d2}  ➜  🐸 +${rolled}`);
-    updateHud();
+  // 🎲 Big dice: tumbles in the middle of the board (~0.8 s), lands and shows the number (~0.7 s), shrinks into
+  // the dice box (~0.35 s), and only then does the move start. Red dice for Red, blue for Blue / Computer.
+  // A tap on the board, the dice button or R / Space skips it. Online, the other phone plays the same animation.
+  const BIG_TUMBLE = 0.8, BIG_SHOW = 0.7, BIG_SHRINK = 0.35;
+  let bigDice = null;   // { vals, team, t, faces, faceT, landed, onLand, onDone, spin }
+  function startBigDice(vals, team, onLand, onDone) {
+    bigDice = {
+      vals, team, t: 0, faceT: 0, landed: false, onLand, onDone,
+      faces: vals.map(() => 1 + Math.floor(Math.random() * 6)),
+      spin: vals.map(() => (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 3))
+    };
+    if (isHost()) netFx(['bigdice', vals, team]);
+  }
+  function updateBigDice(dt) {
+    const b = bigDice;
+    if (!b) return;
+    b.t += dt;
+    if (b.t < BIG_TUMBLE) {
+      b.faceT -= dt;
+      if (b.faceT <= 0) {   // the faces flick while it tumbles, with a soft tick
+        b.faceT = 0.1;
+        b.faces = b.vals.map(() => 1 + Math.floor(Math.random() * 6));
+        playTone(330 + Math.random() * 90, 0.05, 'sine', 0.025, null, true);
+      }
+    } else if (!b.landed) {
+      landBigDice(b);
+    }
+    if (b.t >= BIG_TUMBLE + BIG_SHOW + BIG_SHRINK) finishBigDice();
+  }
+  function landBigDice(b) {
+    b.landed = true;
+    b.faces = b.vals.slice();
+    b.vals.forEach((v, k) => setTimeout(() => playTone(392 + v * 30, 0.14, 'triangle', 0.05, null, true), k * 90));   // soft "clack"
+    haptic(12);
+    if (b.onLand) b.onLand();
+  }
+  function finishBigDice() {   // also the skip: lands at once and the move starts
+    const b = bigDice;
+    if (!b) return;
+    bigDice = null;
+    if (!b.landed) landBigDice(b);
+    if (b.onDone) b.onDone();
+  }
+  const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+    5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+  function rrect(x, y, w, h, r) {   // rounded box path (ctx.roundRect is missing on older phones)
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawOneDie(x, y, size, rot, face, T, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    const h = size / 2, r = size * 0.18;
+    if (!lowFx) { ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = size * 0.18; ctx.shadowOffsetY = size * 0.06; }
+    const g = ctx.createLinearGradient(-h, -h, h, h);
+    g.addColorStop(0, T.light);
+    g.addColorStop(1, T.color);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    rrect(-h, -h, size, size, r);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = Math.max(2, size * 0.035);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.stroke();
+    if (!lowFx) {   // a soft shine on the top-left
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.beginPath();
+      rrect(-h + size * 0.08, -h + size * 0.08, size * 0.5, size * 0.3, r * 0.7);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    const off = size * 0.26, pr = size * 0.085;
+    for (const [px, py] of PIPS[face] || []) {
+      ctx.beginPath();
+      ctx.arc(px * off, py * off, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawBigDice() {
+    const b = bigDice;
+    if (!b || state === 'MENU') return;
+    const T = TEAMS[b.team === 1 ? 1 : 0];
+    const bw = BOARD.right - BOARD.left, bh = BOARD.bottom - BOARD.top;
+    const n = b.vals.length;
+    const size = n === 1 ? Math.min(bw * 0.4, bh * 0.4) : Math.min(bw * 0.3, bh * 0.36);
+    const gap = size * 0.2;
+    let cx = BOARD.left + bw / 2, cy = BOARD.top + bh / 2;
+    let scale = 1, alpha = 1, bounce = 0, rotK = 0;
+    if (b.t < BIG_TUMBLE) {
+      const k = b.t / BIG_TUMBLE;
+      scale = 0.35 + 0.65 * Math.min(1, k / 0.3);
+      bounce = -Math.abs(Math.sin(k * Math.PI * 3)) * size * 0.3 * (1 - k);
+      rotK = (1 - k) * (1 - k);
+    } else if (b.t < BIG_TUMBLE + BIG_SHOW) {
+      const k = (b.t - BIG_TUMBLE) / BIG_SHOW;
+      scale = 1 + 0.08 * Math.exp(-k * 8) * Math.cos(k * 20);   // a small settle after landing
+    } else {   // shrink into the dice box
+      const k = Math.min(1, (b.t - BIG_TUMBLE - BIG_SHOW) / BIG_SHRINK);
+      const e = k * k * (3 - 2 * k);
+      const r = diceBadgeEl.getBoundingClientRect();
+      const tx = r.left + r.width * 0.3, ty = r.top + r.height / 2;
+      const end = Math.max(0.08, (r.height * 0.7) / size);
+      cx += (tx - cx) * e; cy += (ty - cy) * e;
+      scale = 1 + (end - 1) * e;
+      alpha = 1 - 0.5 * e;
+    }
+    if (!lowFx && b.t < BIG_TUMBLE + BIG_SHOW) {   // a soft shadow on the board under the dice
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + size * 0.62 * scale, (n * size + (n - 1) * gap) * 0.5 * scale, size * 0.12 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    const total = n * size + (n - 1) * gap;
+    for (let k = 0; k < n; k++) {
+      const dx = (-total / 2 + size / 2 + k * (size + gap)) * scale;
+      drawOneDie(cx + dx, cy + bounce, size * scale, b.spin[k] * rotK, b.faces[k], T, alpha);
+    }
   }
 
   function stepOneTileForward() {
@@ -1975,6 +2108,7 @@
     backToMenu();
   }
   function backToMenu() {
+    bigDice = null;
     state = 'MENU';
     ovTitle.textContent = 'Snake Ladder';
     ovSub.innerHTML = ovSubDefault;
@@ -2004,6 +2138,7 @@
     if (isGuest()) netSend({ t: 'reset' }); else resetGameKeepScores();
   });
   function resetGameKeepScores() {
+    bigDice = null;
     hideSecondChance();
     storeTurn();
     stepQueue = 0;
@@ -2111,6 +2246,7 @@
   }
 
   function startGame(resumeSaved = false, cpu = false) {
+    bigDice = null;
     hideLapCard();
     if (!net) cancelNetWait();   // ▶ on this phone while a room was waiting: drop the room
     initAudio();
@@ -2317,6 +2453,7 @@
     if (state !== 'PLAYING') return;
     if (isGuest()) { guestUpdate(dt); return; }   // the guest only shows what the host's phone sends
     timeElapsed += dt;
+    updateBigDice(dt);
 
     snakeMoveTimer -= dt;
     if (classic) { snakeMoveTimer = SNAKE_MOVE_EVERY; ladderMoveTimer = LADDER_MOVE_EVERY; }   // 🎲 Classic: the board never moves
@@ -2426,7 +2563,7 @@
       if (Math.hypot(dx, dy) > 4) { ix = dx; iy = dy; }
     }
     snake.wavePhase += dt * 4.2;
-    if (ix !== 0 || iy !== 0) {
+    if ((ix !== 0 || iy !== 0) && !bigDice) {   // the hunters wait while the big dice shows, so it changes nothing
       const len = Math.hypot(ix, iy);
       let stepLen = snakeSpeed() * dt * (sin.mul == null ? 1 : sin.mul);   // the computer's snake runs slower (sin.mul)
       if (sin.pa && !sin.l && !sin.r && !sin.u && !sin.d) {
@@ -3365,6 +3502,7 @@
   function startGuest() {
     setCpuMode(false);
     classic = false;
+    bigDice = null;
     hideSecondChance();
     overlay.classList.add('hidden');
     finalStats.style.display = 'none';
@@ -3468,12 +3606,14 @@
       case 'shake': triggerShake(ev[1], ev[2]); break;
       case 'tone': playTone(ev[1], ev[2], ev[3], ev[4], ev[5]); break;
       case 'coach': coach(ev[1], ev[2]); break;
+      case 'bigdice': if (Array.isArray(ev[1])) startBigDice(ev[1].map((v) => Math.max(1, Math.min(6, v | 0))), ev[2], null, null); break;
       case 'lap': if (ev[1] && Array.isArray(ev[1].rows) && ev[1].rows.length === 2 && ev[1].rows.every(Array.isArray)) showLapCard(ev[1]); break;
     }
   }
   // guest's frame: glide frogs and snakes towards the host's latest positions
   function guestUpdate(dt) {
     timeElapsed += dt;
+    updateBigDice(dt);
     const k = Math.min(1, dt * 16);
     for (const f of frogs) {
       if (f.tx === undefined) continue;
@@ -3533,6 +3673,7 @@
     const n = net;
     setTimeout(() => { try { n.conn.close(); } catch (e) {} try { n.peer.destroy(); } catch (e) {} }, 300);
     net = null;
+    bigDice = null;
     hideSecondChance();
     stepQueue = 0;
     turnEndPending = false;
@@ -3578,6 +3719,7 @@
     drawFrogs();
     drawParticlesAndPopups();
     ctx.restore();
+    drawBigDice();
 
     drawPausedBanner();
 
