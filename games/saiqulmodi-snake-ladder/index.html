@@ -2261,7 +2261,7 @@
     const dist = Math.hypot(pos.x - player.x, pos.y - player.y) / cell;
     const dur = Math.max(1.5, dist * MOVE_STEP);   // as slow as hand steps: MOVE_STEP per square of length
     animateFrogTo(pos.x, pos.y, dur, null, player, { rungs: Math.max(3, Math.round(dist * 1.5)), rungLift: Math.min(c.w, c.h) * 0.12, land: true });
-    wakeFeature('l' + baseTile, dur + 0.15);
+    wakeFeature('l' + baseTile, glowFor(dur));
   }
   // down the snake, following its wavy body from head to tail
   function slideSnake(headTile, headPos, pos) {
@@ -2271,25 +2271,23 @@
     const dist = Math.hypot(pos.x - headPos.x, pos.y - headPos.y) / cell;
     const dur = Math.max(1.5, dist * MOVE_STEP);   // as slow as hand steps: MOVE_STEP per square of length
     animateFrogTo(pos.x, pos.y, dur, null, player, { path, land: true });
-    wakeFeature('s' + headTile, dur + 0.15);
+    wakeFeature('s' + headTile, glowFor(dur));
   }
-  // 🎨 A watercolour snake or ladder "wakes up" (full colour + glow) while a piece is on its square or climbs / slides
-  // along it, then fades back. key = 's' + head square or 'l' + foot square. Online, each phone works it out itself.
+  // 🎨 A watercolour snake or ladder "wakes up" (full colour + glow) ONLY when a mouse lands on it and climbs the ladder
+  // or slides down the snake: it glows while the mouse moves along it, GLOW_MIN to GLOW_MAX seconds in full colour, then
+  // fades softly back to watercolour. Hopping over it or a cat crossing it never wakes it. Only one glows at a time.
+  // key = 's' + head square or 'l' + foot square. Online, the host's phone sends the wake, so the other phone shows the same glow.
+  const GLOW_MIN = 2, GLOW_MAX = 3;
+  const glowFor = (moveSeconds) => Math.max(GLOW_MIN, Math.min(GLOW_MAX, moveSeconds + 0.15));
   const awake = {};
   function wakeFeature(key, hold) {
+    for (const k of Object.keys(awake)) if (k !== key) delete awake[k];   // only the one being used glows
     const a = awake[key];
     if (a) a.hold = Math.max(a.hold, hold);
     else awake[key] = { hold, w: 0 };
-    if (isHost() && hold > 0.5) netFx(['wake', key, hold]);   // long wakes (climb / slide) go to the other phone too
-  }
-  function wakeOnTile(tile, hold) {
-    if (STATIONARY_SNAKES[tile]) wakeFeature('s' + tile, hold);
-    if (BOARD_LADDERS[tile]) wakeFeature('l' + tile, hold);
+    if (isHost()) netFx(['wake', key, hold]);
   }
   function updateAwake(dt) {
-    // the moving piece and every hunter wake what they stand on (short hold, refreshed while they stay)
-    for (const f of frogs) if (f.anim) wakeOnTile(tileAt(f.x, f.y), 0.35);
-    for (const h of hunters) if (h.segments && h.segments.length) wakeOnTile(tileAt(h.x, h.y), 0.35);
     for (const k of Object.keys(awake)) {
       const a = awake[k];
       if (a.hold > 0) { a.hold -= dt; a.w = Math.min(1, a.w + dt / 0.25); }
@@ -4168,7 +4166,7 @@
       case 'tone': playTone(ev[1], ev[2], ev[3], ev[4], ev[5]); break;
       case 'sfx': sfx(ev[1], ev[2], true); break;
       case 'coach': coach(ev[1], ev[2]); break;
-      case 'wake': if (typeof ev[1] === 'string' && /^[sl]\d{1,3}$/.test(ev[1])) wakeFeature(ev[1], Math.min(10, Number(ev[2]) || 0)); break;
+      case 'wake': if (typeof ev[1] === 'string' && /^[sl]\d{1,3}$/.test(ev[1])) wakeFeature(ev[1], Math.min(GLOW_MAX, Number(ev[2]) || 0)); break;
       case 'bigdice': if (Array.isArray(ev[1])) startBigDice(ev[1].map((v) => Math.max(1, Math.min(6, v | 0))), ev[2], null, null); break;
       case 'lap': if (ev[1] && Array.isArray(ev[1].rows) && ev[1].rows.length === 2 && ev[1].rows.every(Array.isArray)) showLapCard(ev[1]); break;
     }
