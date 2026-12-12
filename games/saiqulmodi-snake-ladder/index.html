@@ -1054,6 +1054,7 @@
       hopTimer: 0, hopCooldown: 0,
       anim: null, animQueue: [],
       tailHistory: [],
+      lift: 0, wobble: 0,                   // drawn only: lifted by the hand, wobble when put down
       tile: 1, lap: 0, score: 0, flute: 0,  // tile 1..100 inside the current hundred; lap = hundreds finished
       st: newStats(),                       // stars, dodged snakes, times caught (result card)
       shield: 0, shieldPad: -1              // 🛡 from a lily pad (and which pad gave it)
@@ -1120,10 +1121,14 @@
   // player: 🔴 rolls for the red frog while 🔵 steers the blue snake, then the hands swap after every roll.
   const teamSnakeLen = [22, 22];   // each team's snake grows by 3 for every catch
   function snakeOwner() { return 1 - turn; }
-  // equal speed: the snake covers one square in the time a frog takes for one dice step (0.16 s)
+  // Slow moves, like a hand moving the piece: MOVE_STEP seconds per square (it was 0.16 s). Everything that races
+  // a moving piece (the hunters' speed, their head start) is scaled by SLOW, so catching is no easier or harder.
+  const MOVE_STEP = 0.45;
+  const SLOW = MOVE_STEP / 0.16;
+  // equal speed: the snake covers one square in the time a frog takes for one dice step
   function snakeSpeed() {
     const c = getTileCellRect(1);
-    return ((c.w + c.h) * 0.5) / 0.16;
+    return ((c.w + c.h) * 0.5) / MOVE_STEP;
   }
   // How many live snakes hunt a frog: 1, plus 1 for every LIVE_SNAKE_EVERY points that frog's team has, up to LIVE_SNAKE_MAX
   function liveSnakeCountFor(frogScore) {
@@ -1191,7 +1196,7 @@
     activeHunter = 0;
     snake = hunters[0];
     pointerActive = false;
-    bumpCooldown = 1.2;   // a short head start for the frog at the start of its turn
+    bumpCooldown = 1.2 * SLOW;   // a short head start for the frog at the start of its turn (scaled with the slow moves)
     if (quiet) syncHuntersShown(); else announceNewHunters();
     paintSwapButtons();
   }
@@ -1591,7 +1596,7 @@
       score += 200;
       dailyStep('ladders');
       const pos = frogSpot(boardTile);
-      animateFrogTo(pos.x, pos.y, 0.55);
+      climbLadder(tileNum, pos);
       sfxLadderBoost();
       spawnBurst(pos.x, pos.y, '#fde68a', 20);
       addPopup(pos.x, pos.y - 12, `🪜 ${boardTile}  +200`, '#fde68a');
@@ -1621,11 +1626,8 @@
       score -= penalty;
       const headPos = frogSpot(tileNum);
       const pos = frogSpot(boardTile);
-      // slide along the drawn snake body (same curve the board draws)
-      animateFrogTo(pos.x, pos.y, 0.6, {
-        x: (headPos.x + pos.x) * 0.5 + Math.sin(timeElapsed * 2.2 + tileNum) * 14,
-        y: (headPos.y + pos.y) * 0.5 + Math.cos(timeElapsed * 2.2 + tileNum) * 14
-      });
+      // slide slowly along the snake's body, head to tail (the same path the board's snake body uses)
+      slideSnake(tileNum, headPos, pos);
       sfxSnakeSlide();
       spawnBurst(pos.x, pos.y, '#fca5a5', 14);
       addPopup(pos.x, pos.y - 12, `🐍 ⬇${tilesDown}  -${penalty}`, '#fca5a5');
@@ -1875,8 +1877,7 @@
     }
     boardTile = Math.min(100, boardTile + 1);
     const pos = frogSpot(boardTile);
-    animateFrogTo(pos.x, pos.y, 0.13);
-    playTone(500 + boardTile * 4, 0.05, 'sine', 0.05);
+    handStep(pos);
     addPopup(pos.x, pos.y - 8, `${player.lap * 100 + boardTile}`, TEAMS[turn].light);
     collectStarAt(boardTile);   // ⭐ landed on or hopped over
     if (swapStar && swapStar.tile === boardTile) {   // 🟣⭐ landed on or hopped over: swap when the move lands
@@ -1912,8 +1913,7 @@
     if (boardTile >= 100) classicDir = -1;
     boardTile = Math.max(1, Math.min(100, boardTile + classicDir));
     const pos = frogSpot(boardTile);
-    animateFrogTo(pos.x, pos.y, 0.13);
-    playTone(500 + boardTile * 4, 0.05, 'sine', 0.05);
+    handStep(pos);
     addPopup(pos.x, pos.y - 8, `${boardTile}`, TEAMS[turn].light);
     if (stepQueue > 0 && STATIONARY_SNAKES[boardTile]) player.st.dodged++;
     if (stepQueue === 0) {
@@ -1946,13 +1946,59 @@
   }
 
   // Frog moves land on a felt beat: tween position (straight or along a curve), chained in order
-  function animateFrogTo(x, y, dur, curve = null, f = player) {
-    f.animQueue.push({ tx: x, ty: y, dur, cx: curve ? curve.x : null, cy: curve ? curve.y : null });
+  // opts: hop (lift height in px), land (wobble + soft tap at the end), rungs/rungLift (little lifts on a ladder),
+  //       path (points to follow, for a snake slide)
+  function animateFrogTo(x, y, dur, curve = null, f = player, opts = null) {
+    f.animQueue.push(Object.assign({ tx: x, ty: y, dur, cx: curve ? curve.x : null, cy: curve ? curve.y : null }, opts || {}));
     if (!f.anim) startNextFrogAnim(f);
+  }
+  // one square, like a hand: lift up a little, move over, put down with a small wobble and a soft tap
+  function handStep(pos) {
+    const c = getTileCellRect(1);
+    animateFrogTo(pos.x, pos.y, MOVE_STEP * 0.88, null, player, { hop: Math.min(c.w, c.h) * 0.3, land: true });
+  }
+  // up the ladder rung by rung, slowly
+  function climbLadder(baseTile, pos) {
+    const c = getTileCellRect(1), cell = (c.w + c.h) / 2;
+    const dist = Math.hypot(pos.x - player.x, pos.y - player.y) / cell;
+    const dur = Math.max(1.5, dist * MOVE_STEP);   // as slow as hand steps: MOVE_STEP per square of length
+    animateFrogTo(pos.x, pos.y, dur, null, player, { rungs: Math.max(3, Math.round(dist * 1.5)), rungLift: Math.min(c.w, c.h) * 0.12, land: true });
+  }
+  // down the snake, following its wavy body from head to tail
+  function slideSnake(headTile, headPos, pos) {
+    const c = getTileCellRect(1), cell = (c.w + c.h) / 2;
+    const path = snakeBodyPath(headPos.x, headPos.y, pos.x, pos.y, headTile);
+    const dist = Math.hypot(pos.x - headPos.x, pos.y - headPos.y) / cell;
+    const dur = Math.max(1.5, dist * MOVE_STEP);   // as slow as hand steps: MOVE_STEP per square of length
+    animateFrogTo(pos.x, pos.y, dur, null, player, { path, land: true });
+  }
+  // a snake's body from head (a) to tail (b): a gentle S-wave, the same for the board drawing and the slide
+  function snakeBodyPath(ax, ay, bx, by, seed, n = 28) {
+    const c = getTileCellRect(1), cell = Math.min(c.w, c.h);
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const nx = -(by - ay) / len, ny = (bx - ax) / len;
+    const waves = Math.max(1, Math.min(3, len / (cell * 2.2)));
+    const amp = cell * 0.32 * (seed % 2 ? 1 : -1);
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const w = Math.sin(t * Math.PI * 2 * waves) * amp * Math.sin(t * Math.PI);   // calm at both ends
+      pts.push({ x: ax + (bx - ax) * t + nx * w, y: ay + (by - ay) * t + ny * w });
+    }
+    return pts;
   }
   function startNextFrogAnim(f = player) {
     const n = f.animQueue.shift();
     f.anim = n ? Object.assign({ fx: f.x, fy: f.y, t: 0 }, n) : null;
+    if (f.anim && f.anim.path) {   // start the path where the piece is now, and measure it
+      const pts = f.anim.path;
+      pts[0] = { x: f.x, y: f.y };
+      pts[pts.length - 1] = { x: f.anim.tx, y: f.anim.ty };
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+      f.anim.cum = cum;
+    }
+    if (!f.anim) f.lift = 0;
   }
   function stepFrogAnim(dt, f = player) {
     const a = f.anim;
@@ -1960,7 +2006,14 @@
     a.t += dt;
     const k = Math.min(1, a.t / a.dur);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    if (a.cx !== null) {
+    if (a.path) {
+      const total = a.cum[a.cum.length - 1] || 1, want = e * total;
+      let i = 1;
+      while (i < a.cum.length - 1 && a.cum[i] < want) i++;
+      const seg = (a.cum[i] - a.cum[i - 1]) || 1, u = Math.max(0, Math.min(1, (want - a.cum[i - 1]) / seg));
+      f.x = a.path[i - 1].x + (a.path[i].x - a.path[i - 1].x) * u;
+      f.y = a.path[i - 1].y + (a.path[i].y - a.path[i - 1].y) * u;
+    } else if (a.cx !== null) {
       const u = 1 - e;
       f.x = u * u * a.fx + 2 * u * e * a.cx + e * e * a.tx;
       f.y = u * u * a.fy + 2 * u * e * a.cy + e * e * a.ty;
@@ -1969,7 +2022,16 @@
       f.y = a.fy + (a.ty - a.fy) * e;
     }
     f.vx = 0; f.vy = 0;
-    if (k >= 1) startNextFrogAnim(f);
+    // lifted by the hand (drawn only: the piece's real spot stays on the board, so catching is unchanged)
+    f.lift = a.hop ? Math.sin(Math.PI * k) * a.hop : a.rungs ? Math.abs(Math.sin(k * Math.PI * a.rungs)) * a.rungLift : 0;
+    if (k >= 1) {
+      if (a.land) {   // put down: a small wobble and a soft wooden tap
+        f.wobble = 0.35;
+        playTone(196 + Math.random() * 20, 0.08, 'sine', 0.05, 150);
+        haptic(8);
+      }
+      startNextFrogAnim(f);
+    }
   }
 
   // Second chance (Stratos Coins 'continue'): offered once per climb after a big drop; the player chooses
@@ -2490,7 +2552,7 @@
       stepTimer -= dt;
       if (stepTimer <= 0) {
         stepQueue--;
-        stepTimer = 0.16;
+        stepTimer = MOVE_STEP;
         stepOneTileForward();
         if (state !== 'PLAYING') return;
       }
@@ -2508,6 +2570,7 @@
     for (const f of frogs) {
       const fx = f.x, fy = f.y;
       stepFrogAnim(dt, f);
+      if (f.wobble > 0) f.wobble = Math.max(0, f.wobble - dt);
       if (Math.hypot(f.x - fx, f.y - fy) > 0.3) f.angle = Math.atan2(f.y - fy, f.x - fx);
       f.tailHistory.unshift({ x: f.x, y: f.y });
       while (f.tailHistory.length > 18) f.tailHistory.pop();
@@ -2611,7 +2674,7 @@
     const catcher = hunters.find((h) => h.segments.length && Math.hypot(player.x - h.x, player.y - h.y) < catchR);
     if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher && player.shield) {
       useShield(turn, `${TEAMS[snakeOwner()].icon}🐍`);   // 🛡 blocks the live snake; the frog keeps moving
-      bumpCooldown = 2.5;
+      bumpCooldown = 2.5 * SLOW;
     } else if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher) {
       const owner = snakeOwner();
       const fromTile = boardTile;
@@ -2626,7 +2689,7 @@
       player.animQueue = [];
       boardTile = toTile;
       score -= penalty;
-      bumpCooldown = 2.5;
+      bumpCooldown = 2.5 * SLOW;
       sfxSnakeSlide();
       triggerShake(0.18, 3);
       spawnBurst(player.x, player.y, TEAMS[owner].light, 16);
@@ -3187,7 +3250,9 @@
   }
   function drawPlayer(player, idx) {
     const isTurn = idx === turn && state === 'PLAYING';
-    const hopScale = player.anim ? 1.18 : 1;   // a frog in mid-hop looks a little bigger
+    const liftCell = getTileCellRect(1);
+    const lift = player.lift || 0;
+    const hopScale = 1 + Math.min(0.25, lift / Math.max(1, Math.min(liftCell.w, liftCell.h)) * 0.7);   // lifted = a little bigger
 
     const climberHue = TEAMS[idx].hue;
     const eyeGlowing = true;
@@ -3237,8 +3302,23 @@
     }
     ctx.restore();
 
+    if (lift > 0.5) {   // its shadow stays on the board while the hand lifts it
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      const sr = Math.min(liftCell.w, liftCell.h) * 0.22;
+      ctx.ellipse(player.x, player.y + sr * 0.5, sr, sr * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
-    ctx.translate(player.x, player.y);
+    ctx.translate(player.x, player.y - lift);
+    if (player.wobble > 0) {   // put down: a little wobble that settles
+      const w = player.wobble / 0.35;
+      ctx.rotate(Math.sin(w * Math.PI * 4) * 0.22 * w);
+      ctx.scale(1 + 0.08 * w, 1 - 0.08 * w);
+    }
     // frogs grow with the square size so both are easy to spot on a phone and a laptop
     const cellNow = getTileCellRect(1);
     const sizeK = Math.max(1.3, Math.min(2.6, Math.min(cellNow.w, cellNow.h) / 26));
