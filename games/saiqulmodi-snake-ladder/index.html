@@ -657,23 +657,36 @@
   let tipsSeen = {};
   try { tipsSeen = JSON.parse(localStorage.getItem(TIPS_KEY) || '{}') || {}; } catch {}
   const coachQueue = [];
-  let coachBusy = false;
+  let coachBusy = false, coachNow = '', coachTimer = null;
   function coach(id, text) {
     if (isHost()) netFx(['coach', id, text]);   // the other phone shows its own first-time tips
     if (tipsSeen[id]) return;
     tipsSeen[id] = 1;
     try { localStorage.setItem(TIPS_KEY, JSON.stringify(tipsSeen)); } catch {}
-    coachQueue.push(text);
+    coachQueue.push({ id, text });
     if (!coachBusy) nextCoach();
   }
   function nextCoach() {
     const t = coachQueue.shift();
-    if (!t) { coachBusy = false; coachEl.classList.remove('show'); return; }
+    if (!t) { coachBusy = false; coachNow = ''; coachEl.classList.remove('show'); return; }
     coachBusy = true;
-    coachEl.textContent = t;
+    coachNow = t.id;
+    coachEl.textContent = t.text;
     placeCoach();
     coachEl.classList.add('show');
-    setTimeout(() => { coachEl.classList.remove('show'); setTimeout(nextCoach, 350); }, 4600);
+    clearTimeout(coachTimer);
+    coachTimer = setTimeout(() => { coachEl.classList.remove('show'); coachTimer = setTimeout(nextCoach, 350); }, 4600);
+  }
+  // tips about the turn that just ended ("Your turn: tap the dice") go away when the turn passes
+  const TURN_TIPS = ['roll2p', 'six'];
+  function dropTurnTips() {
+    for (let i = coachQueue.length - 1; i >= 0; i--) if (TURN_TIPS.includes(coachQueue[i].id)) coachQueue.splice(i, 1);
+    if (coachBusy && TURN_TIPS.includes(coachNow)) {
+      coachNow = '';
+      clearTimeout(coachTimer);
+      coachEl.classList.remove('show');
+      coachTimer = setTimeout(nextCoach, 350);
+    }
   }
 
   const hudTeam = [0, 1].map((i) => ({
@@ -952,7 +965,9 @@
   // Wide screens (computer, sideways phone): the HUD moves into a column on each side and the board takes the full height.
   // Tall screens (portrait phone): HUD above, dice box and buttons below, as before; the square sits in the middle of the space between.
   const EDGE = 6, SIDE_MIN = 116;   // SIDE_MIN = the narrowest side column (two 44 px buttons side by side + padding)
-  let freeTop = 0, freeBottom = 0;  // portrait: the free space between the HUD and the bottom buttons (the tip box may use the gaps)
+  let freeTop = 0, freeBottom = 0;
+  const PORTRAIT_STRETCH = 1.35;    // portrait phones: a square may be up to 1.35x taller than wide
+  let portraitBoard = false;        // portrait phone layout (HUD above, dice row below)  // portrait: the free space between the HUD and the bottom buttons (the tip box may use the gaps)
   function layoutBoard() {
     const wide = W - (H - 2 * EDGE) >= 2 * SIDE_MIN + 4 * EDGE;
     document.body.classList.toggle('wide', wide);
@@ -979,14 +994,22 @@
       if (bottom - top < 200) bottom = Math.min(H - 4, top + 200);
       freeTop = top; freeBottom = bottom;
       const S = Math.floor(Math.min(W - 8, bottom - top));
+      // portrait phone: the board grows taller into the empty space, squares at most PORTRAIT_STRETCH x taller than wide
+      const BH = H > W ? Math.floor(Math.min(bottom - top, S * PORTRAIT_STRETCH)) : S;
       BOARD.left = Math.round((W - S) / 2);
-      BOARD.top = Math.round(top + (bottom - top - S) / 2);
+      BOARD.top = Math.round(top + (bottom - top - BH) / 2);
       BOARD.right = BOARD.left + S;
-      BOARD.bottom = BOARD.top + S;
+      BOARD.bottom = BOARD.top + BH;
     }
-    toastEl.style.top = (BOARD.top + 6) + 'px';
+    portraitBoard = !wide && H > W;
     secondChanceBtn.style.bottom = (H - BOARD.bottom + 14) + 'px';
+    placeToast();
     placeCoach();
+  }
+  // Messages (toasts): wide screens on the board's top edge as before; portrait phones above the board, never on its rows
+  function placeToast() {
+    if (!portraitBoard) { toastEl.style.top = (BOARD.top + 6) + 'px'; return; }
+    toastEl.style.top = Math.max(2, BOARD.top - toastEl.offsetHeight - 4) + 'px';
   }
   // The tip box never covers the top two rows of the board.
   // Wide: in the side column with the most free room. Tall: in the gap above or below the board; if neither gap is
@@ -1020,6 +1043,11 @@
       const h = coachEl.offsetHeight;
       const g = gaps.filter((x) => x.b - x.a >= h).sort((p, q) => (q.b - q.a) - (p.b - p.a))[0];
       if (g) { cs.top = Math.round(g.a + (g.b - g.a - h) / 2) + 'px'; return; }
+    }
+    if (portraitBoard) {   // the board fills the space: the tip shows over the top buttons for a moment (taps still reach them)
+      coachEl.classList.add('tight');
+      cs.top = Math.max(2, BOARD.top - 4 - coachEl.offsetHeight) + 'px';
+      return;
     }
     cs.top = Math.max(BOARD.top + (BOARD.bottom - BOARD.top) * 0.2, freeBottom - coachEl.offsetHeight) + 'px';
   }
@@ -1188,7 +1216,8 @@
     const T = TEAMS[turn];
     paintTurnUi();
     diceSubEl.textContent = turnLine();
-    showToast(classic ? `${T.icon} ${T.name} rolls 🎲` : `${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐱`);
+    dropTurnTips();
+    if (!portraitBoard) showToast(classic ? `${T.icon} ${T.name} rolls 🎲` : `${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐱`);   // portrait: the dice box says it
     if (!classic) turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
     spawnHunterBehind();
     if (!isCpu() && !classic) coach('turns', 'Take turns: one rolls for the mouse, the other steers the cat. Then you swap.');
@@ -2344,6 +2373,7 @@
   function showToast(text) {
     if (isHost()) netFx(['toast', text]);
     toastEl.textContent = text;
+    placeToast();
     toastEl.classList.add('show');
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2100);
