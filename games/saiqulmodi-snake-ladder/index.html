@@ -672,8 +672,8 @@
     coachBusy = true;
     coachNow = t.id;
     coachEl.textContent = t.text;
-    placeCoach();
     coachEl.classList.add('show');
+    placeMessages();
     clearTimeout(coachTimer);
     coachTimer = setTimeout(() => { coachEl.classList.remove('show'); coachTimer = setTimeout(nextCoach, 350); }, 4600);
   }
@@ -1003,13 +1003,38 @@
     }
     portraitBoard = !wide && H > W;
     secondChanceBtn.style.bottom = (H - BOARD.bottom + 14) + 'px';
-    placeToast();
-    placeCoach();
+    placeMessages();
   }
-  // Messages (toasts): wide screens on the board's top edge as before; portrait phones above the board, never on its rows
+  // Messages (toast) and tips (coach) never cover board rows and never cover each other.
+  // Wide: the message sits at the bottom of the left column, just above the dice box; the tip uses the room left.
+  // Portrait: the tip goes first; the message goes just above the board, else above the tip, else just below the board.
+  function placeMessages() {
+    if (document.body.classList.contains('wide')) { placeToast(); placeCoach(); } else { placeCoach(); placeToast(); }
+  }
+  function wideLeftColumn() {
+    const groups = hudEl.querySelectorAll('.hud-group');
+    return { a: groups[0].getBoundingClientRect().bottom + 8, b: diceBadgeEl.getBoundingClientRect().top - 8 };
+  }
   function placeToast() {
-    if (!portraitBoard) { toastEl.style.top = (BOARD.top + 6) + 'px'; return; }
-    toastEl.style.top = Math.max(2, BOARD.top - toastEl.offsetHeight - 4) + 'px';
+    const ts = toastEl.style;
+    if (document.body.classList.contains('wide')) {
+      const side = BOARD.left - 2 * EDGE, col = wideLeftColumn();
+      ts.left = (EDGE + side / 2) + 'px';
+      ts.width = side + 'px';
+      ts.maxWidth = side + 'px';
+      ts.top = Math.max(col.a, col.b - toastEl.offsetHeight) + 'px';
+      return;
+    }
+    ts.left = ''; ts.width = ''; ts.maxWidth = '';
+    if (!portraitBoard) { ts.top = (BOARD.top + 6) + 'px'; return; }
+    const th = toastEl.offsetHeight;
+    const coachOn = coachEl.classList.contains('show');
+    const ct = parseFloat(coachEl.style.top) || 0, cb = ct + coachEl.offsetHeight;
+    // the message slides up 6 px as it appears, so it keeps 8 px from the screen top, the board and the tip
+    const free = (y) => y >= 8 && y + th <= H - 2 && !(coachOn && y - 8 < cb && y + th + 2 > ct) && !(y + th > BOARD.top - 2 && y - 8 < BOARD.bottom);
+    const spots = [BOARD.top - 4 - th, ct - 4 - th, BOARD.bottom + 10];   // above the board, above the tip, below the board
+    const y = spots.find(free);
+    ts.top = (y === undefined ? Math.max(8, BOARD.top - 4 - th) : y) + 'px';
   }
   // The tip box never covers the top two rows of the board.
   // Wide: in the side column with the most free room. Tall: in the gap above or below the board; if neither gap is
@@ -1021,15 +1046,21 @@
       const side = BOARD.left - 2 * EDGE;
       const groups = hudEl.querySelectorAll('.hud-group');
       const mcr = mobileControlsEl.getBoundingClientRect();
+      const left = wideLeftColumn();
+      const toastOn = toastEl.classList.contains('show');
+      if (toastOn) left.b = Math.min(left.b, parseFloat(toastEl.style.top) - 10);   // 10: the message slides 6 px as it appears
       const cols = [
-        { x: EDGE + side / 2, a: groups[0].getBoundingClientRect().bottom + 8, b: diceBadgeEl.getBoundingClientRect().top - 8 },
+        { x: EDGE + side / 2, a: left.a, b: left.b },
         { x: W - EDGE - side / 2, a: groups[1].getBoundingClientRect().bottom + 8, b: (mcr.height > 0 ? mcr.top : H - EDGE) - 8 }
       ];
-      const c = cols[0].b - cols[0].a >= cols[1].b - cols[1].a ? cols[0] : cols[1];
-      cs.left = c.x + 'px';
       cs.width = side + 'px';
       cs.maxWidth = side + 'px';
-      const h = coachEl.offsetHeight;
+      const h = coachEl.offsetHeight;   // same width in both columns
+      const room = (k) => cols[k].b - cols[k].a;
+      // the column the tip fits in (the roomier one first); if it fits in neither, the right one while a message is in the left one
+      const fit = [0, 1].filter((k) => room(k) >= h).sort((p, q) => room(q) - room(p));
+      const c = cols[fit.length ? fit[0] : (toastOn || room(1) > room(0) ? 1 : 0)];
+      cs.left = c.x + 'px';
       cs.top = Math.max(c.a, c.a + (c.b - c.a - h) / 2) + 'px';
       return;
     }
@@ -2373,8 +2404,8 @@
   function showToast(text) {
     if (isHost()) netFx(['toast', text]);
     toastEl.textContent = text;
-    placeToast();
     toastEl.classList.add('show');
+    placeMessages();
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2100);
   }

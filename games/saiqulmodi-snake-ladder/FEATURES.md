@@ -132,9 +132,9 @@
 
 ## 10. Board
 - **Daily board:** today's date sets the 7 ladders and 9 snakes, the same for every player (each new hundred has its own daily layout).
-- **The board is always a square** (added 12 Dec 2026, your words: "on wide screens (computer, sideways phone), keep the board SQUARE"): its size is the smaller of the free width and free height, centred, so every square is square and snakes and ladders keep their shape. **No scrolling.**
+- **Board shape** (12 Dec 2026, your words: "on wide screens (computer, sideways phone), keep the board SQUARE"): **square on wide screens**, the smaller of the free width and free height, centred, so snakes and ladders keep their shape. **No scrolling.**
   - **Wide screens** (computer, sideways phone): the board takes the full height in the middle; the scores sit in a **left column** with the dice box under them, and the buttons (🎲 R, 🔄, 🏠, 🔊, ⏸, coin buttons) sit in a **right column** with the big 🎲 under them on a phone. Columns of 200 px or more get bigger text and buttons. Sizes: 1280x720 → 708 px board (71 px squares), 1920x1080 → 1068 px, 667x375 → 363 px.
-  - **Portrait phones:** HUD on top and dice box / 🎲 at the bottom as before; the square board sits in the middle of the space between.
+  - **Portrait phones** (changed 12 Dec 2026, your words: "let the board grow taller to use the empty space. Squares may be up to 1.35x taller than wide"): HUD on top and dice box / 🎲 at the bottom as before; the board is as wide as the screen and grows taller to fill the space between, each square at most **1.35x taller than wide** (`PORTRAIT_STRETCH`). Sizes: 375x667 → 367x495 px board, 320x568 → 312x420, 390x844 → 382x515.
   - Rule in the code: `layoutBoard()` (`EDGE`, `SIDE_MIN` = 116 px, the narrowest side column); everything on the board (pieces, snakes, ladders, big dice, steering) reads the same `BOARD` box.
 - A mouse's square is tinted in its team colour.
 
@@ -154,7 +154,10 @@
 ## 12. Teaching while playing, symbols only
 - The dice button **pulses** until the first roll.
 - **One-time tips in words** (since #115) cover rolling, steering the cat, turn swaps, catches, stars and hundreds.
-- **The tip box never covers the top two rows** (12 Dec 2026, `placeCoach()`): on wide screens it shows in the side column with the most room; on portrait phones it sits in the gap above or below the board (smaller text if needed), and only if neither gap fits it sits on the bottom edge of the board, above the dice box.
+- **Tips and messages never cover the board rows, and never cover each other** (12 Dec 2026, `placeMessages()`, `placeToast()`, `placeCoach()`):
+  - **Wide screens:** messages (dice result, "Red rolls / Blue steers", "new cat" …) show at the bottom of the **left column**, just above the dice box; the tip box uses the column with the most room left.
+  - **Portrait phones:** the turn banner ("Red rolls / Blue steers") is not shown, because the dice box under the board says the same. The tip box sits in a free gap, or else over the top buttons for a moment (taps still reach them). Other messages sit just above the board; if the tip is there, above the tip, else just below the board.
+- **A tip about a turn goes away when the turn passes** (12 Dec 2026, your words: "A tip about your own turn ("Your turn: tap the dice") must disappear when the turn passes to the other side"): `roll2p` ("Your turn: tap the dice") and `six` ("roll again"), see `TURN_TIPS` / `dropTurnTips()`.
 - The home screen goal reads **"Roll the dice, climb ladders, dodge snakes. Race to 100, then keep going!"**, with rule cards (🎲 Your turn, 🐱 Their turn, 🪜, 🐍, ⭐, 🪷).
 
 ## 13. Saving and coming back
@@ -205,4 +208,6 @@
 | 12 Dec 2026 | `f8bda450` | New look 3: watercolour snakes (full bodies) and ladders that wake up in full colour; numbers on top |
 | 12 Dec 2026 | `3369c2d1` | New look 4: robot mouse and robot cat pawns; frog ➜ mouse and live snake ➜ cat in all words and `game.json`; new cover and clip |
 | 12 Dec 2026 | `4e626f2a` | The new look added to this features file (section 4e) and old lines brought up to date |
-| 12 Dec 2026 | (this commit) | Square board on every screen; wide screens put the HUD in side columns; the tip box never covers the top two rows (section 10 and 12) |
+| 12 Dec 2026 | `ca51dd20` | Square board on every screen; wide screens put the HUD in side columns; the tip box never covers the top two rows (section 10 and 12) |
+| 12 Dec 2026 | `fa839219` | Portrait phones: board grows taller (squares up to 1.35x taller than wide); no turn banner on the board; "your turn" tips go away when the turn passes |
+| 12 Dec 2026 | (this commit) | Wide screens: messages in the left column above the dice box; portrait phones: messages never overlap the tip box; this file updated for all three changes |
