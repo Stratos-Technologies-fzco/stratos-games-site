@@ -1963,15 +1963,43 @@
     const dist = Math.hypot(pos.x - player.x, pos.y - player.y) / cell;
     const dur = Math.max(1.5, dist * MOVE_STEP);   // as slow as hand steps: MOVE_STEP per square of length
     animateFrogTo(pos.x, pos.y, dur, null, player, { rungs: Math.max(3, Math.round(dist * 1.5)), rungLift: Math.min(c.w, c.h) * 0.12, land: true });
+    wakeFeature('l' + baseTile, dur + 0.15);
   }
   // down the snake, following its wavy body from head to tail
   function slideSnake(headTile, headPos, pos) {
     const c = getTileCellRect(1), cell = (c.w + c.h) / 2;
-    const path = snakeBodyPath(headPos.x, headPos.y, pos.x, pos.y, headTile);
+    const h = getTileCenter(headTile), t = getTileCenter(STATIONARY_SNAKES[headTile] || 1);
+    const path = snakeBodyPath(h.x, h.y, t.x, t.y, headTile);   // the very body drawn on the board (its ends follow the piece)
     const dist = Math.hypot(pos.x - headPos.x, pos.y - headPos.y) / cell;
     const dur = Math.max(1.5, dist * MOVE_STEP);   // as slow as hand steps: MOVE_STEP per square of length
     animateFrogTo(pos.x, pos.y, dur, null, player, { path, land: true });
+    wakeFeature('s' + headTile, dur + 0.15);
   }
+  // 🎨 A watercolour snake or ladder "wakes up" (full colour + glow) while a piece is on its square or climbs / slides
+  // along it, then fades back. key = 's' + head square or 'l' + foot square. Online, each phone works it out itself.
+  const awake = {};
+  function wakeFeature(key, hold) {
+    const a = awake[key];
+    if (a) a.hold = Math.max(a.hold, hold);
+    else awake[key] = { hold, w: 0 };
+    if (isHost() && hold > 0.5) netFx(['wake', key, hold]);   // long wakes (climb / slide) go to the other phone too
+  }
+  function wakeOnTile(tile, hold) {
+    if (STATIONARY_SNAKES[tile]) wakeFeature('s' + tile, hold);
+    if (BOARD_LADDERS[tile]) wakeFeature('l' + tile, hold);
+  }
+  function updateAwake(dt) {
+    // the moving piece and every hunter wake what they stand on (short hold, refreshed while they stay)
+    for (const f of frogs) if (f.anim) wakeOnTile(tileAt(f.x, f.y), 0.35);
+    for (const h of hunters) if (h.segments && h.segments.length) wakeOnTile(tileAt(h.x, h.y), 0.35);
+    for (const k of Object.keys(awake)) {
+      const a = awake[k];
+      if (a.hold > 0) { a.hold -= dt; a.w = Math.min(1, a.w + dt / 0.25); }
+      else { a.w -= dt / 0.6; if (a.w <= 0) delete awake[k]; }
+    }
+  }
+  function wakeLevel(key) { const a = awake[key]; if (!a) return 0; const w = Math.max(0, Math.min(1, a.w)); return w * w * (3 - 2 * w); }
+
   // a snake's body from head (a) to tail (b): a gentle S-wave, the same for the board drawing and the slide
   function snakeBodyPath(ax, ay, bx, by, seed, n = 28) {
     const c = getTileCellRect(1), cell = Math.min(c.w, c.h);
@@ -2516,6 +2544,7 @@
     if (isGuest()) { guestUpdate(dt); return; }   // the guest only shows what the host's phone sends
     timeElapsed += dt;
     updateBigDice(dt);
+    updateAwake(dt);
 
     snakeMoveTimer -= dt;
     if (classic) { snakeMoveTimer = SNAKE_MOVE_EVERY; ladderMoveTimer = LADDER_MOVE_EVERY; }   // 🎲 Classic: the board never moves
@@ -2901,6 +2930,7 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
 
+    const numbers = [];   // drawn last, on top of the watercolour snakes and ladders
     for (let tileNum = 1; tileNum <= 100; tileNum++) {
       const cell = getTileCellRect(tileNum);
       // a frog's square is tinted in its team colour (the frog whose turn it is wins a shared square)
@@ -2934,12 +2964,11 @@
       } else {
         ctx.fillStyle = 'rgba(254, 243, 199, 0.82)';
       }
-      ctx.fillText(String(lapBase + tileNum), cell.x + 3, cell.y + 2);
+      numbers.push([String(lapBase + tileNum), cell.x + 3, cell.y + 2, ctx.fillStyle]);
     }
     ctx.restore();
 
-    // Traditional board ladders (base -> top)
-    ctx.save();
+    // 🎨 Watercolour ladders and snakes: soft and faded (~25%), full colour + glow only while awake
     for (const [baseStr, topTile] of Object.entries(BOARD_LADDERS)) {
       const baseTile = Number(baseStr);
       const a = getTileCenter(baseTile);
@@ -2947,37 +2976,10 @@
       const lr = LADDER_RISE[baseTile] !== undefined ? LADDER_RISE[baseTile] : 1;
       const wob = lr < 1 ? Math.sin(timeElapsed * 30) * 4 * (1 - lr) : 0;
       const b = { x: a.x + (bFull.x - a.x) * lr + wob, y: a.y + (bFull.y - a.y) * lr };
-      const angle = Math.atan2(b.y - a.y, b.x - a.x);
-      const perp = angle + Math.PI / 2;
-      const halfW = Math.max(3, Math.min(cellRef.w, cellRef.h) * 0.07);   // narrow ladder
-
-      // dark outline under the ladder so it reads on every square
-      ctx.lineCap = 'round';
-      for (const pass of [1]) {
-      // a faint pencil sketch: one hairline, mostly see-through, so the board shows through
-      ctx.strokeStyle = 'rgba(245, 193, 108, 0.22)';
-      ctx.lineWidth = 1;
-      ctx.shadowBlur = 0;
-      ctx.shadowColor = '#fbbf24';
-      ctx.beginPath();
-      ctx.moveTo(a.x + Math.cos(perp) * halfW, a.y + Math.sin(perp) * halfW);
-      ctx.lineTo(b.x + Math.cos(perp) * halfW, b.y + Math.sin(perp) * halfW);
-      ctx.moveTo(a.x - Math.cos(perp) * halfW, a.y - Math.sin(perp) * halfW);
-      ctx.lineTo(b.x - Math.cos(perp) * halfW, b.y - Math.sin(perp) * halfW);
-
-      const dist = Math.hypot(b.x - a.x, b.y - a.y);
-      const rungs = Math.max(3, Math.floor(dist / 30));
-      for (let r = 1; r < rungs; r++) {
-        const t = r / rungs;
-        const rx = a.x + (b.x - a.x) * t;
-        const ry = a.y + (b.y - a.y) * t;
-        ctx.moveTo(rx + Math.cos(perp) * halfW, ry + Math.sin(perp) * halfW);
-        ctx.lineTo(rx - Math.cos(perp) * halfW, ry - Math.sin(perp) * halfW);
-      }
-      ctx.stroke();
-      }
-      ctx.shadowBlur = 0;
+      drawWatercolourLadder(a, b, wakeLevel('l' + baseTile), cellRef);
       // green foot ring with an up arrow: step here to climb
+      const halfW = Math.max(3, Math.min(cellRef.w, cellRef.h) * 0.07);
+      ctx.save();
       const pulse = 0.35 + Math.sin(timeElapsed * 4 + baseTile) * 0.15;
       ctx.strokeStyle = `rgba(52, 211, 153, ${pulse})`;
       ctx.lineWidth = 1.4;
@@ -2989,24 +2991,141 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('⬆', a.x + halfW * 3.4, a.y);
+      ctx.restore();
+    }
+    for (const [headStr, tailTile] of Object.entries(STATIONARY_SNAKES)) {
+      const headTile = Number(headStr);
+      const rise = SNAKE_RISE[headTile] !== undefined ? SNAKE_RISE[headTile] : 1;
+      drawWatercolourSnake(headTile, Number(tailTile), wakeLevel('s' + headTile), rise, cellRef);
+    }
+
+    // square numbers on top: big, bright, with a soft dark edge so they read over any colour
+    ctx.save();
+    ctx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2, fontSize * 0.16);
+    ctx.strokeStyle = 'rgba(20, 12, 8, 0.6)';
+    for (const [txt, x, y, col] of numbers) {
+      ctx.strokeText(txt, x, y);
+      ctx.fillStyle = col;
+      ctx.fillText(txt, x, y);
     }
     ctx.restore();
-
-    // Idle snakes in 3D: an enemy of both frogs. Only the head (small fangs) twists out of a hole on the head square
-    const snakeSz = Math.max(18, Math.min(cellRef.w, cellRef.h));
-    for (const headStr of Object.keys(STATIONARY_SNAKES)) {
-      const headTile = Number(headStr);
-      const hp = getTileCenter(headTile);
-
-      // Step 2: only the small head shows, on its own square; the body and tail stay hidden underground.
-      // Either frog landing here slides down to the tail square.
-      const rise = SNAKE_RISE[headTile] !== undefined ? SNAKE_RISE[headTile] : 1;
-      drawSnakeFromHole(hp.x, hp.y + snakeSz * 0.2, snakeSz * 0.72, headTile, true, rise);
-    }
 
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(left, top, bw, bh);
+  }
+
+  // 🎨 a watercolour ladder from foot a to top b; w = 0 (asleep, faded) … 1 (awake: full colour and a glow)
+  function drawWatercolourLadder(a, b, w, cell) {
+    const alpha = 0.25 + 0.75 * w;
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len < 2) return;
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, px = -uy, py = ux;
+    const half = Math.max(4, Math.min(cell.w, cell.h) * 0.13);
+    const rungs = Math.max(3, Math.round(len / (half * 2.6)));
+    const path = () => {
+      ctx.beginPath();
+      for (const sd of [1, -1]) {
+        ctx.moveTo(a.x + px * half * sd - ux * half * 0.4, a.y + py * half * sd - uy * half * 0.4);
+        ctx.lineTo(b.x + px * half * sd + ux * half * 0.4, b.y + py * half * sd + uy * half * 0.4);
+      }
+      for (let r = 1; r <= rungs; r++) {
+        const t = (r - 0.5) / rungs, rx = a.x + (b.x - a.x) * t, ry = a.y + (b.y - a.y) * t;
+        ctx.moveTo(rx + px * half, ry + py * half);
+        ctx.lineTo(rx - px * half, ry - py * half);
+      }
+    };
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (!lowFx) {   // the colour bleeding softly into the paper
+      ctx.globalAlpha = alpha * 0.35;
+      ctx.strokeStyle = 'hsl(32, 70%, 62%)';
+      ctx.lineWidth = Math.max(4, half * 0.75);
+      path(); ctx.stroke();
+    }
+    if (w > 0.05 && !lowFx) { ctx.shadowBlur = 18 * w; ctx.shadowColor = '#fde68a'; }
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = w > 0.05 ? `hsl(36, ${60 + 30 * w}%, ${58 + 8 * w}%)` : 'hsl(32, 55%, 60%)';
+    ctx.lineWidth = Math.max(2, half * 0.32);
+    path(); ctx.stroke();
+    ctx.restore();
+  }
+  // gentle watercolour hues for the board snakes (picked by the head square, so a snake keeps its colour)
+  const SNAKE_HUES = [145, 28, 275, 195, 340, 85, 220, 10, 300];
+  // 🎨 a watercolour snake, full body from head to tail; w = 0 (asleep, faded) … 1 (awake); rise = 0 … 1 while it appears
+  function drawWatercolourSnake(headTile, tailTile, w, rise, cell) {
+    const h = getTileCenter(headTile), t = getTileCenter(tailTile);
+    let pts = snakeBodyPath(h.x, h.y, t.x, t.y, headTile, 24);
+    if (rise < 1) pts = pts.slice(0, Math.max(2, Math.ceil(pts.length * rise)));   // a moved snake grows out from its head
+    const hue = SNAKE_HUES[headTile % SNAKE_HUES.length];
+    const alpha = 0.25 + 0.75 * w;
+    const W = Math.max(5, Math.min(cell.w, cell.h) * 0.24);
+    const n = pts.length;
+    const outline = (k) => {   // the body as one tapered shape: thick at the head, thin at the tail
+      const L = [], R = [];
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], q = pts[Math.min(n - 1, i + 1)], o = pts[Math.max(0, i - 1)];
+        let dx = q.x - o.x, dy = q.y - o.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+        const tt = i / 24;
+        const half = W * k * 0.5 * (1 - 0.78 * tt) * (tt < 0.06 ? 1.15 : 1);
+        L.push([p.x - dy * half, p.y + dx * half]);
+        R.push([p.x + dy * half, p.y - dx * half]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(L[0][0], L[0][1]);
+      for (const [x, y] of L) ctx.lineTo(x, y);
+      for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
+      ctx.closePath();
+    };
+    ctx.save();
+    ctx.lineJoin = 'round';
+    if (!lowFx) {   // soft edge: the paint bleeding into the paper
+      ctx.globalAlpha = alpha * 0.3;
+      ctx.fillStyle = `hsl(${hue}, 55%, 62%)`;
+      outline(1.55); ctx.fill();
+    }
+    if (w > 0.05 && !lowFx) { ctx.shadowBlur = 20 * w; ctx.shadowColor = `hsl(${hue}, 90%, 62%)`; }
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = `hsl(${hue}, ${50 + 35 * w}%, ${56 + 4 * w}%)`;
+    outline(1); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (!lowFx) {
+      ctx.globalAlpha = alpha * 0.55;   // the darker rim watercolour leaves when it dries
+      ctx.strokeStyle = `hsl(${hue}, 50%, 34%)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.globalAlpha = alpha * 0.45;   // light dabs along the back
+      ctx.fillStyle = `hsl(${hue}, 80%, 82%)`;
+      for (let i = 3; i < n - 2; i += 3) {
+        const r = W * 0.13 * (1 - 0.7 * i / 24);
+        ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // the head: eyes looking along the body, a little tongue when awake
+    const p0 = pts[0], p1 = pts[1];
+    const ang = Math.atan2(p0.y - p1.y, p0.x - p1.x);
+    ctx.globalAlpha = Math.min(1, alpha + 0.15);
+    ctx.translate(p0.x, p0.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = `hsl(${hue}, ${50 + 35 * w}%, ${50 + 4 * w}%)`;
+    ctx.beginPath(); ctx.ellipse(W * 0.12, 0, W * 0.62, W * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fffbea';
+    ctx.beginPath(); ctx.arc(W * 0.3, -W * 0.22, W * 0.14, 0, Math.PI * 2); ctx.arc(W * 0.3, W * 0.22, W * 0.14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath(); ctx.arc(W * 0.35, -W * 0.22, W * 0.07, 0, Math.PI * 2); ctx.arc(W * 0.35, W * 0.22, W * 0.07, 0, Math.PI * 2); ctx.fill();
+    if (w > 0.3) {
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = Math.max(1, W * 0.08); ctx.lineCap = 'round';
+      const tl = W * (0.45 + 0.15 * Math.sin(timeElapsed * 14));
+      ctx.beginPath(); ctx.moveTo(W * 0.7, 0); ctx.lineTo(W * 0.7 + tl, 0);
+      ctx.moveTo(W * 0.7 + tl, 0); ctx.lineTo(W * 0.85 + tl, -W * 0.12);
+      ctx.moveTo(W * 0.7 + tl, 0); ctx.lineTo(W * 0.85 + tl, W * 0.12); ctx.stroke();
+    }
+    ctx.restore();
   }
 
   // ⭐ Bonus stars: a glowing 5-point star in its own colour with its value (1-6) in the middle;
@@ -3686,6 +3805,7 @@
       case 'shake': triggerShake(ev[1], ev[2]); break;
       case 'tone': playTone(ev[1], ev[2], ev[3], ev[4], ev[5]); break;
       case 'coach': coach(ev[1], ev[2]); break;
+      case 'wake': if (typeof ev[1] === 'string' && /^[sl]\d{1,3}$/.test(ev[1])) wakeFeature(ev[1], Math.min(10, Number(ev[2]) || 0)); break;
       case 'bigdice': if (Array.isArray(ev[1])) startBigDice(ev[1].map((v) => Math.max(1, Math.min(6, v | 0))), ev[2], null, null); break;
       case 'lap': if (ev[1] && Array.isArray(ev[1].rows) && ev[1].rows.length === 2 && ev[1].rows.every(Array.isArray)) showLapCard(ev[1]); break;
     }
@@ -3694,6 +3814,7 @@
   function guestUpdate(dt) {
     timeElapsed += dt;
     updateBigDice(dt);
+    updateAwake(dt);
     const k = Math.min(1, dt * 16);
     for (const f of frogs) {
       if (f.tx === undefined) continue;
