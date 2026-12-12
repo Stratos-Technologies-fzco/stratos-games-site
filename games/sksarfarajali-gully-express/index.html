@@ -6,8 +6,8 @@
     <title>Gully Express</title>
     <style>#loading{z-index:9;color:#fff;text-align:center;background:#1e1440;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;font:600 15px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}#loading b{font-size:30px}#loading i{background:linear-gradient(90deg,#ffc83d 40%,#3b1c8c 40%) 0 0/200% 100%;border-radius:4px;width:180px;height:8px;animation:1s linear infinite loading}@keyframes loading{0%{background-position:100% 0}to{background-position:-100% 0}}</style>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-Cqy4Aknl.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CbDdW_-U.css">
+    <script type="module" crossorigin src="./assets/index-BWHMT4DY.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-uDaFUZ93.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -18,7 +18,7 @@
       <div class="hud" data-show="running paused">
         <div class="pill score"><b id="multiplier">x1</b><span id="score">000000</span></div>
         <div class="pill" aria-label="Chillar"><i class="coin" aria-hidden="true"></i><span id="collected">0</span></div>
-        <div id="letters" class="letters" role="img" aria-label="Letter hunt: 0 of 7" hidden></div>
+        <div id="letters" class="letters" role="img" aria-label="Letter hunt" hidden></div>
       </div>
       <div id="clock" class="clock" role="timer" aria-label="Event time left" hidden></div>
       <div id="effects" class="effects" data-show="running paused"></div>
@@ -145,6 +145,10 @@
         </div>
         <p id="result-compare" class="rv-compare"></p>
         <p id="result-won" class="won rv-letters" hidden></p>
+        <div id="result-gift-box" class="gift-box" hidden>
+          <button id="result-gift" class="gift-open" type="button"><span aria-hidden="true">🎁</span> <b id="result-gift-text">Surprise gift! Tap to open</b></button>
+          <small id="result-gift-odds"></small>
+        </div>
         </div>
         <div class="rv-right">
         <div class="rv-pick"><b>Pick your next city</b><span id="result-selected"></span></div>
