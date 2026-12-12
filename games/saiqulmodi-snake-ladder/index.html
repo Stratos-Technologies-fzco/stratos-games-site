@@ -383,8 +383,8 @@
 <body>
   <div id="hud">
     <div class="hud-group">
-      <div class="pill team p0 turn" id="hud-p0">🔴🐸 <span class="val" id="hud-t0">1</span> ⭐ <span class="val" id="hud-s0">0</span></div>
-      <div class="pill team p1" id="hud-p1">🔵🐸 <span class="val" id="hud-t1">1</span> ⭐ <span class="val" id="hud-s1">0</span></div>
+      <div class="pill team p0 turn" id="hud-p0">🔴🐭 <span class="val" id="hud-t0">1</span> ⭐ <span class="val" id="hud-s0">0</span></div>
+      <div class="pill team p1" id="hud-p1">🔵🐭 <span class="val" id="hud-t1">1</span> ⭐ <span class="val" id="hud-s1">0</span></div>
       <div class="pill dice-pill">🎲 <span class="val" id="hud-dice">-</span></div>
       <div class="pill">🏆 <span class="val" id="hud-best">0</span></div>
       <div class="pill combo" id="hud-combo">🔗 <span class="val" id="hud-combo-val">x2</span></div>
@@ -393,9 +393,9 @@
       <button class="btn-action" id="btn-roll" title="R / Space">🔴 🎲 R</button>
       <div class="pill" id="flute-pill" style="display:none; border-color:#c084fc">🎶 <span class="val">1</span></div>
       <button class="btn-icon" id="btn-flute" style="display:none" title="Flute">🎶+</button>
-      <button class="btn-icon" id="btn-shield" style="display:none" title="Shield for the frog whose turn it is (Stratos Coins)">🛡+</button>
-      <button class="btn-icon" id="btn-swap" style="display:none" title="Steer the next live snake (Q)">🐍⇄</button>
-      <button class="btn-icon" id="btn-reset" title="Reset: both frogs to 1 on a new board, scores kept">🔄</button>
+      <button class="btn-icon" id="btn-shield" style="display:none" title="Shield for the mouse whose turn it is (Stratos Coins)">🛡+</button>
+      <button class="btn-icon" id="btn-swap" style="display:none" title="Steer the next cat (Q)">🐱⇄</button>
+      <button class="btn-icon" id="btn-reset" title="Reset: both mice to 1 on a new board, scores kept">🔄</button>
       <button class="btn-icon" id="btn-home" title="Home (H)">🏠</button>
       <button class="btn-icon" id="btn-mute" title="Toggle Audio & Haptics (M)">🔊</button>
       <button class="btn-icon" id="btn-pause" title="Pause (P)">⏸</button>
@@ -423,15 +423,15 @@
       <div id="final-stats"></div>
       <div class="controls-grid">
         <div class="ctrl-card"><strong>🎲 Your turn</strong><span id="how-roll">Tap the dice to hop</span></div>
-        <div class="ctrl-card"><strong>🐍 Their turn</strong><span id="how-steer">Steer your snake with a finger to catch them</span></div>
+        <div class="ctrl-card"><strong>🐱 Their turn</strong><span id="how-steer">Steer your cat with a finger to catch them</span></div>
         <div class="ctrl-card"><strong>🪜 Ladder up</strong>Land on one: +200 points</div>
         <div class="ctrl-card"><strong>🐍 Snake down</strong>Land on a head: you slide</div>
         <div class="ctrl-card"><strong>⭐ Stars</strong>100 to 600 points each</div>
-        <div class="ctrl-card"><strong>🪷 Lily pad</strong>A shield against one snake</div>
+        <div class="ctrl-card"><strong>🪷 Lily pad</strong>Stops one snake or cat</div>
       </div>
       <div id="daily-box"></div>
       <div class="lb-box">
-        <div class="lb-title"><span>🏆 Top 5</span><span>⭐ points • 🐸 square</span></div>
+        <div class="lb-title"><span>🏆 Top 5</span><span>⭐ points • 🐭 square</span></div>
         <div id="lb-list"></div>
       </div>
       <div class="actions">
@@ -468,7 +468,7 @@
   </div></div>
 
   <div class="mobile-controls">
-    <button id="mobile-swap" style="display:none" title="Steer the next live snake">🐍⇄</button>
+    <button id="mobile-swap" style="display:none" title="Steer the next cat">🐱⇄</button>
     <button id="mobile-dice" style="font-size:24px">🎲</button>
   </div>
   <canvas id="game"></canvas>
@@ -722,7 +722,7 @@
       return;
     }
     lbList.innerHTML = list.map((item, idx) =>
-      `<div class="lb-row"><span>${idx + 1}. ${item.date}</span><span>⭐ <strong>${item.score}</strong> • 🐸 ${item.tile}</span></div>`
+      `<div class="lb-row"><span>${idx + 1}. ${item.date}</span><span>⭐ <strong>${item.score}</strong> • 🐭 ${item.tile}</span></div>`
     ).join('');
   }
 
@@ -790,7 +790,7 @@
     { id: 'stars', n: 6, text: 'Collect 6 stars ⭐' },
     { id: 'ladders', n: 3, text: 'Climb 3 ladders 🪜' },
     { id: 'dodged', n: 8, text: 'Hop over 8 snake heads 🐍' },
-    { id: 'catches', n: 2, text: 'Catch a frog 2 times with your snake 🐍' },
+    { id: 'catches', n: 2, text: 'Catch a mouse 2 times with your cat 🐱' },
     { id: 'pads', n: 2, text: 'Pick up 2 lily-pad shields 🪷' }
   ];
   const dailyBox = document.getElementById('daily-box');
@@ -853,7 +853,7 @@
     const lead = rows[0][0] - rows[1][0], L = TEAMS[lead >= 0 ? 0 : 1];
     document.getElementById('lap-title').textContent = `🏁 ${T.icon} ${T.name} reached ${num(c.done)}!`;
     document.getElementById('lap-lead').textContent = lead === 0 ? 'Side by side!' : `${L.icon} ${L.name} leads by ${Math.abs(lead)} ${Math.abs(lead) === 1 ? 'square' : 'squares'}`;
-    document.getElementById('lap-rows').innerHTML = ['🐸 Square', '🎯 Points', '⭐ Stars collected', '🐍 Snakes dodged', '💥 Times caught']
+    document.getElementById('lap-rows').innerHTML = ['🐭 Square', '🎯 Points', '⭐ Stars collected', '🐍 Snakes dodged', '💥 Times caught']
       .map((n, k) => `<tr><td>${n}</td><td>${rows[0][k]}</td><td>${rows[1][k]}</td></tr>`).join('')
       + `<tr><td>🏆 Best to beat</td><td colspan="2">${num(c.best)}</td></tr>`;
     document.getElementById('lap-h1').textContent = `${TEAMS[1].icon} ${TEAMS[1].name}`;
@@ -872,7 +872,7 @@
     document.getElementById('lap-title').textContent = `🏆 ${T.icon} ${T.name} wins!`;
     document.getElementById('lap-lead').textContent = isCpu() && i === 1 ? '🤖 The computer got there first. Try again!' : `${T.icon} ${T.name} landed exactly on 100 🎉`;
     document.getElementById('lap-h1').textContent = `${TEAMS[1].icon} ${TEAMS[1].name}`;
-    document.getElementById('lap-rows').innerHTML = [['🐸 Square', (f) => f.tile], ['🎯 Points', (f) => f.score], ['🐍 Snakes dodged', (f) => f.st.dodged]]
+    document.getElementById('lap-rows').innerHTML = [['🐭 Square', (f) => f.tile], ['🎯 Points', (f) => f.score], ['🐍 Snakes dodged', (f) => f.st.dodged]]
       .map(([n, v]) => `<tr><td>${n}</td><td>${Number(v(frogs[0])) || 0}</td><td>${Number(v(frogs[1])) || 0}</td></tr>`).join('');
     btnLapGo.textContent = '▶ Play again';
     btnWinHome.style.display = '';
@@ -908,7 +908,7 @@
   btnRulesClassic.addEventListener('click', () => pickRules(!(sidewaysMq.matches && classicPick)));
   if (!isTouch) {
     document.getElementById('how-roll').textContent = 'Press Space to roll and hop';
-    document.getElementById('how-steer').textContent = 'Steer your snake: arrow keys or mouse';
+    document.getElementById('how-steer').textContent = 'Steer your cat: arrow keys or mouse';
   }
 
   const btnTop5 = document.getElementById('btn-top5');
@@ -1101,7 +1101,7 @@
   // the two lines under the dice: who rolls (and who steers, in Stratos rules)
   function turnLine() {
     const T = TEAMS[turn], R = TEAMS[1 - turn];
-    return classic ? `${T.icon} ${T.name} rolls 🎲\nOne die · a 6 rolls again` : `${T.icon} ${T.name} rolls\n${R.icon} ${R.name} steers 🐍`;
+    return classic ? `${T.icon} ${T.name} rolls 🎲\nOne die · a 6 rolls again` : `${T.icon} ${T.name} rolls\n${R.icon} ${R.name} steers 🐱`;
   }
   function switchTurn() {
     storeTurn();
@@ -1109,10 +1109,10 @@
     const T = TEAMS[turn];
     paintTurnUi();
     diceSubEl.textContent = turnLine();
-    showToast(classic ? `${T.icon} ${T.name} rolls 🎲` : `${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐍`);
+    showToast(classic ? `${T.icon} ${T.name} rolls 🎲` : `${T.icon} ${T.name} rolls 🎲   ${TEAMS[1 - turn].icon} ${TEAMS[1 - turn].name} steers 🐱`);
     if (!classic) turnEvents();   // 👑🐍 boss moves, 🟣⭐ swap star comes and goes
     spawnHunterBehind();
-    if (!isCpu() && !classic) coach('turns', 'Take turns: one rolls for the frog, the other steers the snake. Then you swap.');
+    if (!isCpu() && !classic) coach('turns', 'Take turns: one rolls for the mouse, the other steers the cat. Then you swap.');
     saveActiveRun();
     updateHud();
   }
@@ -1219,11 +1219,11 @@
     if (n > huntersShown[owner]) {
       const T = TEAMS[owner];
       const more = n - huntersShown[owner];
-      showToast(more > 1 ? `${T.icon}🐍 ${T.name} got ${more} new live snakes!  🐍×${n}` : `${T.icon}🐍 ${T.name} got a new live snake!  🐍×${n}`);
+      showToast(more > 1 ? `${T.icon}🐱 ${T.name} got ${more} new cats!  🐱×${n}` : `${T.icon}🐱 ${T.name} got a new cat!  🐱×${n}`);
       const h = hunters[n - 1];
-      addPopup(h.x, h.y - 14, `${T.icon}🐍 ➕`, T.light);
+      addPopup(h.x, h.y - 14, `${T.icon}🐱 ➕`, T.light);
       sfxLadderBoost();
-      if (!(isCpu() && owner === 1)) coach('morehunters', `Every ${LIVE_SNAKE_EVERY} points brings one more snake after you. Switch snakes with ${isTouch ? '' : 'Q or '}🐍⇄`);
+      if (!(isCpu() && owner === 1)) coach('morehunters', `Every ${LIVE_SNAKE_EVERY} points brings one more cat after you. Switch cats with ${isTouch ? '' : 'Q or '}🐱⇄`);
     }
     huntersShown[owner] = n;
   }
@@ -1240,7 +1240,7 @@
     for (const b of [btnSwap, mobileSwap]) {
       if (!b) continue;
       b.style.display = show;
-      b.textContent = `${T.icon}🐍⇄ ${hunters.length}`;
+      b.textContent = `${T.icon}🐱⇄ ${hunters.length}`;
     }
     if (mobileSwap) { mobileSwap.style.borderColor = T.light; mobileSwap.style.background = T.tint; }
   }
@@ -1348,7 +1348,7 @@
     addPopup(pos.x, pos.y - 14, '🪷 🛡 +1', '#bbf7d0');
     showToast(`${TEAMS[i].icon} ${TEAMS[i].name} got a shield 🛡`);
     [523.25, 783.99].forEach((n, k) => setTimeout(() => playTone(n, 0.16, 'sine', 0.08), k * 100));
-    coach('shield', 'Lily pad 🪷: a shield that stops the next snake.');
+    coach('shield', 'Lily pad 🪷: a shield that stops the next snake or cat.');
   }
 
   // 👑🐍 the boss meets frog i: it goes to square BOSS_SEND_TO (−25 points per square), unless a shield blocks it
@@ -1412,8 +1412,8 @@
     });
     [523.25, 392, 659.25].forEach((n, k) => setTimeout(() => playTone(n, 0.14, 'triangle', 0.08), k * 90));
     haptic([15, 25]);
-    showToast(`🟣⭐ 🔴🐸 ⇄ 🔵🐸  Swap!  🔴 ${frogAt(a)} · 🔵 ${frogAt(b)}`);
-    coach('swap', 'Purple star: touch it and the two frogs swap places!');
+    showToast(`🟣⭐ 🔴🐭 ⇄ 🔵🐭  Swap!  🔴 ${frogAt(a)} · 🔵 ${frogAt(b)}`);
+    coach('swap', 'Purple star: touch it and the two mice swap places!');
   }
   // at each change of turn: the boss moves, the swap star counts down, and every SWAP_STAR_EVERY turns a new one appears
   function turnEvents() {
@@ -1433,7 +1433,7 @@
         const p = getTileCenter(tile);
         spawnBurst(p.x, p.y, '#c084fc', 16);
         addPopup(p.x, p.y - 14, '🟣⭐ ⇄', '#e9d5ff');
-        coach('swapstar', 'Purple star: touch it and the two frogs swap places!');
+        coach('swapstar', 'Purple star: touch it and the two mice swap places!');
       }
     }
     moveBoss();
@@ -1710,7 +1710,7 @@
     if (classic) {   // 🎲 one die; a 6 rolls again
       const d = 1 + Math.floor(Math.random() * 6);
       startBigDice([d], turn, () => {   // landed: show the number
-        showToast(`${T.icon} ${DICE_FACES[d - 1]} ${d}  ➜  🐸 +${d}${d === 6 ? '   🎲 6: roll again!' : ''}`);
+        showToast(`${T.icon} ${DICE_FACES[d - 1]} ${d}  ➜  🐭 +${d}${d === 6 ? '   🎲 6: roll again!' : ''}`);
       }, () => {                        // in the dice box: now the move starts
         lastDice = [d];
         stepQueue = d;
@@ -1718,7 +1718,7 @@
         score += d * 25;
         extraRoll = d === 6;
         diceNumEl.textContent = diceText(lastDice);
-        diceSubEl.textContent = `${T.icon} 🎲 ${d} = 🐸 +${d} ➜${extraRoll ? '\n🎲 6: roll again!' : ''}`;
+        diceSubEl.textContent = `${T.icon} 🎲 ${d} = 🐭 +${d} ➜${extraRoll ? '\n🎲 6: roll again!' : ''}`;
         updateHud();
       });
       return;
@@ -1727,14 +1727,14 @@
     const d2 = 1 + Math.floor(Math.random() * 6);
     const rolled = d1 + d2;
     startBigDice([d1, d2], turn, () => {
-      showToast(`${T.icon} ${DICE_FACES[d1 - 1]} ${d1} + ${DICE_FACES[d2 - 1]} ${d2}  ➜  🐸 +${rolled}`);
+      showToast(`${T.icon} ${DICE_FACES[d1 - 1]} ${d1} + ${DICE_FACES[d2 - 1]} ${d2}  ➜  🐭 +${rolled}`);
     }, () => {
       lastDice = [d1, d2];
       stepQueue = rolled;
       stepTimer = 0.04;
       score += rolled * 25;
       diceNumEl.textContent = diceText(lastDice);
-      diceSubEl.textContent = `${T.icon} ${d1} + ${d2} = 🐸 +${rolled} ➜`;
+      diceSubEl.textContent = `${T.icon} ${d1} + ${d2} = 🐭 +${rolled} ➜`;
       updateHud();
     });
   }
@@ -2102,7 +2102,7 @@
       animateFrogTo(pos.x, pos.y, 0.5, null, f);
       spawnBurst(pos.x, pos.y, '#6ee7b7', 18);
       sfxLadderBoost();
-      showToast(`↩ ${TEAMS[r.idx].icon}🐸 ${f.lap * 100 + r.tile}`);
+      showToast(`↩ ${TEAMS[r.idx].icon}🐭 ${f.lap * 100 + r.tile}`);
       saveActiveRun();
       trackEvent('reward_taken', { item: 'continue', tile: r.tile });
       resume();
@@ -2111,7 +2111,7 @@
     const coins = SC();
     try {
       if (coins && typeof coins.offer === 'function') {
-        coins.offer('continue', done, { title: 'Second chance?', what: `${TEAMS[r.idx].name} frog back to ${r.tile}`, onCancel: () => { clearTimeout(fallback); resume(); } });
+        coins.offer('continue', done, { title: 'Second chance?', what: `${TEAMS[r.idx].name} mouse back to ${r.tile}`, onCancel: () => { clearTimeout(fallback); resume(); } });
         return;
       }
     } catch {}
@@ -2180,7 +2180,7 @@
       updateHud();
     };
     try {
-      coins.offer('boost', done, { title: 'Get a shield?', what: `Stops the next snake for the ${TEAMS[i].name} frog`, onCancel: () => { clearTimeout(fallback); resume(); } });
+      coins.offer('boost', done, { title: 'Get a shield?', what: `Stops the next snake or cat for the ${TEAMS[i].name} mouse`, onCancel: () => { clearTimeout(fallback); resume(); } });
     } catch { clearTimeout(fallback); resume(); }
   });
 
@@ -2255,7 +2255,7 @@
     paintTurnUi();
     diceSubEl.textContent = turnLine();
     sfxLadderBoost();
-    showToast(`🔄 🔴🐸 1 · 🔵🐸 1   ⭐ ${frogs[0].score} · ${frogs[1].score}`);
+    showToast(`🔄 🔴🐭 1 · 🔵🐭 1   ⭐ ${frogs[0].score} · ${frogs[1].score}`);
     if (state === 'PAUSED') { state = 'PLAYING'; btnPause.textContent = '⏸'; }
     trackEvent('level_start', Object.assign({ level: 1, players: cpuMode ? 1 : 2, tile: 1, reset: true }, classic ? { mode: 'classic', cpu: cpuMode } : cpuMode ? { mode: 'cpu' } : {}));
     saveActiveRun();
@@ -2434,18 +2434,18 @@
       mobileDice.classList.add('pulse');
     }
     if (classic) {
-      coach(isCpu() ? 'classiccpu' : 'classic', `${isCpu() ? '🤖 The computer rolls for 🔵. ' : ''}Classic rules: one die 🎲, a 6 rolls again. First frog to land exactly on 100 wins.`);
+      coach(isCpu() ? 'classiccpu' : 'classic', `${isCpu() ? '🤖 The computer rolls for 🔵. ' : ''}Classic rules: one die 🎲, a 6 rolls again. First mouse to land exactly on 100 wins.`);
       return;
     }
     if (isCpu()) {
       coach('roll2p', isTouch ? '🔴 Your turn: tap the dice 🎲 to hop 2 to 12 squares.' : '🔴 Your turn: press Space or R to roll and hop 2 to 12 squares.');
-      coach('cpu', isTouch ? '🤖 The computer rolls for 🔵 and its snake hunts you. On its turn, hold a finger on the board to steer your snake and catch its frog.'
-        : '🤖 The computer rolls for 🔵 and its snake hunts you. On its turn, steer your snake with the arrow keys or the mouse and catch its frog.');
+      coach('cpu', isTouch ? '🤖 The computer rolls for 🔵 and its cat hunts your mouse. On its turn, hold a finger on the board to steer your cat and catch its mouse.'
+        : '🤖 The computer rolls for 🔵 and its cat hunts your mouse. On its turn, steer your cat with the arrow keys or the mouse and catch its mouse.');
       return;
     }
     const me = TEAMS[turn].icon, rival = TEAMS[1 - turn].icon;
     coach('roll2p', isTouch ? `${me} ${TEAMS[turn].name}: tap the dice 🎲 to hop 2 to 12 squares.` : `${me} ${TEAMS[turn].name}: press Space or R to roll and hop 2 to 12 squares.`);
-    coach('steer2p', isTouch ? `${rival} ${TEAMS[1 - turn].name}: hold a finger on the board to steer your snake and catch the frog.` : `${rival} ${TEAMS[1 - turn].name}: steer your snake with the arrow keys or the mouse and catch the frog.`);
+    coach('steer2p', isTouch ? `${rival} ${TEAMS[1 - turn].name}: hold a finger on the board to steer your cat and catch the mouse.` : `${rival} ${TEAMS[1 - turn].name}: steer your cat with the arrow keys or the mouse and catch the mouse.`);
   }
 
   btnStart.addEventListener('click', () => startGame(false, false));
@@ -2464,7 +2464,7 @@
     setTimeout(() => spawnBurst(top.x, top.y, '#fde68a', 30), 700);
     triggerShake(0.3, 3);
     addPopup(top.x, top.y + 10, `${T.icon} 🏁 ${done}  +1000`, '#fde68a');
-    showToast(`${T.icon}🐸 🏁 ${done} 🎉  ➜  ${done + 1}`);
+    showToast(`${T.icon}🐭 🏁 ${done} 🎉  ➜  ${done + 1}`);
     coach('hundreds', 'You reached 100: +1000 points! The race goes on to 200, 300 and more.');
     player.lap += 1;
     boardTile = 1;
@@ -2702,7 +2702,7 @@
     const catchR = Math.max(10, Math.min(getTileCellRect(1).w, getTileCellRect(1).h) * 0.3);
     const catcher = hunters.find((h) => h.segments.length && Math.hypot(player.x - h.x, player.y - h.y) < catchR);
     if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher && player.shield) {
-      useShield(turn, `${TEAMS[snakeOwner()].icon}🐍`);   // 🛡 blocks the live snake; the frog keeps moving
+      useShield(turn, `${TEAMS[snakeOwner()].icon}🐱`);   // 🛡 blocks the live snake; the frog keeps moving
       bumpCooldown = 2.5 * SLOW;
     } else if (bumpCooldown <= 0 && !turnEndPending && boardTile > 1 && catcher) {
       const owner = snakeOwner();
@@ -2722,13 +2722,13 @@
       sfxSnakeSlide();
       triggerShake(0.18, 3);
       spawnBurst(player.x, player.y, TEAMS[owner].light, 16);
-      addPopup(player.x, player.y - 12, `${TEAMS[owner].icon}🐍 ⬇${tilesDown}  -${penalty}`, TEAMS[owner].light);
+      addPopup(player.x, player.y - 12, `${TEAMS[owner].icon}🐱 ⬇${tilesDown}  -${penalty}`, TEAMS[owner].light);
       const pos = frogSpot(boardTile);
       animateFrogTo(pos.x, pos.y, 0.5);
       teamSnakeLen[owner] = Math.min(46, teamSnakeLen[owner] + 3);
-      addPopup(catcher.x, catcher.y - 14, '🐍 ➕', TEAMS[owner].light);
+      addPopup(catcher.x, catcher.y - 14, '🐱 ➕', TEAMS[owner].light);
       showToast(`${TEAMS[owner].icon} ${TEAMS[owner].name} caught ${TEAMS[turn].icon} ${TEAMS[turn].name}! ${player.lap * 100 + fromTile} ➜ ${player.lap * 100 + boardTile}  ⭐ -${penalty}`);
-      coach('grow', 'Caught! The frog drops 10 squares and the snake grows longer.');
+      coach('grow', 'Caught! The mouse drops 10 squares and the cat\'s tail grows longer.');
       saveActiveRun();
       offerSecondChance(fromTile, scoreBefore);
       if (swapPending) doSwap();   // a swap star it already passed still counts
@@ -3304,60 +3304,178 @@
   }
   function drawOneHunter(snake, marked) {
     if (!snake.segments.length) return;
-    const cellNow = getTileCellRect(1);
-    const sk = Math.max(1.2, Math.min(2.4, Math.min(cellNow.w, cellNow.h) / 26));   // grows with the squares
-    if (marked) {   // the snake you steer now: a pulsing ring around its head
+    const H = pawnSize();
+    const owner = snakeOwner();
+    // facing: the way it is going; a little trot while it moves
+    const moved = snake.lastX === undefined ? 0 : Math.hypot(snake.x - snake.lastX, snake.y - snake.lastY);
+    snake.lastX = snake.x; snake.lastY = snake.y;
+    if (moved > 0.2) snake.face = Math.cos(snake.angle) >= 0 ? 1 : -1;
+    snake.trot = moved > 0.2 ? (snake.trot || 0) + 0.35 : (snake.trot || 0) * 0.9;
+    const bob = moved > 0.2 ? Math.abs(Math.sin(snake.trot)) * H * 0.06 : 0;
+    const baseY = snake.y + H * 0.3;
+    if (marked) {   // the cat you steer now: a pulsing ring at its feet
       ctx.save();
-      ctx.strokeStyle = TEAMS[snakeOwner()].light;
+      ctx.strokeStyle = TEAMS[owner].light;
       ctx.lineWidth = 2;
       ctx.globalAlpha = 0.55 + 0.35 * Math.sin(timeElapsed * 6);
       ctx.beginPath();
-      ctx.arc(snake.x, snake.y, 10 * sk, 0, Math.PI * 2);
+      ctx.ellipse(snake.x, baseY - H * 0.05, H * 0.46, H * 0.15, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
+    // each catch makes the tail a little longer (the rule is the same: the team's snake length grows)
+    const tailK = Math.max(1, Math.min(2, snake.segments.length / 22));
+    drawRobotCat(snake.x, baseY - bob, H, owner, snake.face || 1, tailK);
+  }
+
+  // 🤖 Pieces: a game pawn with robot details. The size follows the squares, so they read on a phone and a laptop.
+  function pawnSize() {
+    const c = getTileCellRect(1);
+    return Math.max(24, Math.min(74, Math.min(c.w, c.h) * 0.98));
+  }
+  const PIECE_COLS = [
+    { main: '#ef4444', light: '#fecaca', dark: '#991b1b', cat: '#c62828', catLight: '#fca5a5' },   // 🔴
+    { main: '#3b82f6', light: '#dbeafe', dark: '#1e3a8a', cat: '#1d4ed8', catLight: '#93c5fd' }    // 🔵
+  ];
+  // the pawn: base, body, collar and a round head; (x, y) = the middle of its base; H = its height
+  function drawPawnBody(x, y, H, main, light, dark) {
     ctx.save();
-    for (let i = snake.segments.length - 1; i >= 0; i--) {
-      const seg = snake.segments[i];
-      const ratio = 1 - i / snake.segments.length;
-      const radius = (i === 0 ? 5.5 : Math.max(1.8, 4.2 * ratio)) * sk;
-
-      ctx.beginPath();
-      ctx.arc(seg.x, seg.y, radius, 0, Math.PI * 2);
-      const hue = getSnakeHue(i);
-      const light = i === 0 ? 64 : (i % 3 === 0 ? 54 : 44);
-      ctx.fillStyle = `hsl(${hue}, 86%, ${light}%)`;
-      ctx.shadowBlur = FX(i < 5 ? 12 : 6);
-      ctx.shadowColor = `hsl(${hue}, 90%, 58%)`;
-      ctx.fill();
-    }
-
-    const head = snake.segments[0];
-    ctx.translate(head.x, head.y);
-    ctx.rotate(snake.angle);
-    ctx.scale(sk, sk);
-
-    const tongueLen = 8 + Math.sin(timeElapsed * 18) * 3;
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(5.5, 0);
-    ctx.lineTo(5.5 + tongueLen * 0.7, 0);
-    ctx.lineTo(7.5 + tongueLen * 0.7, -1.6);
-    ctx.moveTo(5.5 + tongueLen * 0.7, 0);
-    ctx.lineTo(7.5 + tongueLen * 0.7, 1.6);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.shadowBlur = FX(14);
-    ctx.shadowColor = '#fef08a';
-    ctx.fillStyle = '#fffbeb';
-    ctx.beginPath();
-    ctx.arc(2.4, -2.4, 1.5, 0, Math.PI * 2);
-    ctx.arc(2.4, 2.4, 1.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.translate(x, y);
+    const g = lowFx ? main : (() => { const gr = ctx.createLinearGradient(-H * 0.3, 0, H * 0.3, 0); gr.addColorStop(0, light); gr.addColorStop(0.45, main); gr.addColorStop(1, dark); return gr; })();
+    ctx.fillStyle = g;
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = Math.max(1, H * 0.025);
+    ctx.beginPath(); ctx.ellipse(0, -H * 0.06, H * 0.3, H * 0.085, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();   // base
+    ctx.beginPath();                                                                                         // body
+    ctx.moveTo(-H * 0.25, -H * 0.09);
+    ctx.bezierCurveTo(-H * 0.21, -H * 0.27, -H * 0.1, -H * 0.34, -H * 0.1, -H * 0.47);
+    ctx.lineTo(H * 0.1, -H * 0.47);
+    ctx.bezierCurveTo(H * 0.1, -H * 0.34, H * 0.21, -H * 0.27, H * 0.25, -H * 0.09);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -H * 0.48, H * 0.16, H * 0.045, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();   // collar
+    // robot details: a panel line, two bolts and a little chest light
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.lineWidth = Math.max(0.8, H * 0.014);
+    ctx.beginPath(); ctx.moveTo(-H * 0.19, -H * 0.24); ctx.quadraticCurveTo(0, -H * 0.2, H * 0.19, -H * 0.24); ctx.stroke();
+    ctx.fillStyle = '#e5e7eb';
+    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * H * 0.14, -H * 0.15, Math.max(0.8, H * 0.02), 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = light;
+    ctx.beginPath(); ctx.arc(0, -H * 0.34, Math.max(1, H * 0.03), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-
+  }
+  function whiskers(x, y, H, len, spread) {
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.9)';
+    ctx.lineWidth = Math.max(0.7, H * 0.012);
+    ctx.beginPath();
+    for (const sx of [-1, 1]) for (const k of [-1, 0, 1]) {
+      ctx.moveTo(x + sx * H * 0.05, y + k * H * 0.012);
+      ctx.lineTo(x + sx * (H * 0.05 + len), y + k * spread);
+    }
+    ctx.stroke();
+  }
+  // 🐭 robot mouse: big round ears, whiskers, a thin tail, an antenna and LED eyes
+  function drawRobotMouse(x, y, H, team, face) {
+    const C = PIECE_COLS[team === 1 ? 1 : 0];
+    ctx.save();
+    // thin tail out of the back of the base, swishing
+    const sw = Math.sin(timeElapsed * 3 + team) * H * 0.05;
+    ctx.strokeStyle = C.dark;
+    ctx.lineWidth = Math.max(1, H * 0.03);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - face * H * 0.22, y - H * 0.08);
+    ctx.bezierCurveTo(x - face * H * 0.5, y - H * 0.02, x - face * H * 0.52, y - H * 0.3 + sw, x - face * H * 0.66, y - H * 0.34 + sw);
+    ctx.stroke();
+    drawPawnBody(x, y, H, C.main, C.light, C.dark);
+    const hy = y - H * 0.66;
+    // big round ears
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = C.main; ctx.strokeStyle = C.dark; ctx.lineWidth = Math.max(1, H * 0.02);
+      ctx.beginPath(); ctx.arc(x + sx * H * 0.17, hy - H * 0.15, H * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.arc(x + sx * H * 0.17, hy - H * 0.15, H * 0.072, 0, Math.PI * 2); ctx.fill();
+    }
+    // antenna with a blinking light
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(0.8, H * 0.018);
+    ctx.beginPath(); ctx.moveTo(x, hy - H * 0.18); ctx.lineTo(x, hy - H * 0.31); ctx.stroke();
+    ctx.fillStyle = Math.sin(timeElapsed * 4 + team * 2) > 0 ? '#fde047' : C.light;
+    ctx.beginPath(); ctx.arc(x, hy - H * 0.32, Math.max(1.2, H * 0.03), 0, Math.PI * 2); ctx.fill();
+    // head with a silver face plate
+    ctx.fillStyle = C.main; ctx.strokeStyle = C.dark; ctx.lineWidth = Math.max(1, H * 0.022);
+    ctx.beginPath(); ctx.arc(x, hy, H * 0.19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.ellipse(x, hy + H * 0.06, H * 0.12, H * 0.085, 0, 0, Math.PI * 2); ctx.fill();
+    // LED eyes looking the way it goes
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(x + sx * H * 0.075, hy - H * 0.04, H * 0.045, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(x + sx * H * 0.075 + face * H * 0.012, hy - H * 0.035, H * 0.024, 0, Math.PI * 2); ctx.fill();
+    }
+    // pink nose and whiskers
+    ctx.fillStyle = '#ec4899';
+    ctx.beginPath(); ctx.arc(x, hy + H * 0.04, Math.max(1, H * 0.03), 0, Math.PI * 2); ctx.fill();
+    whiskers(x, hy + H * 0.06, H, H * 0.2, H * 0.05);
+    ctx.restore();
+  }
+  // 🐱 robot cat: pointy ears, cat eyes with slit pupils, whiskers, a curly tail and bolts on its cheeks
+  function drawRobotCat(x, y, H, team, face, tailK = 1) {
+    const C = PIECE_COLS[team === 1 ? 1 : 0];
+    ctx.save();
+    // curly tail: out of the back, up, and curled at the tip
+    const sw = Math.sin(timeElapsed * 2.5 + team) * H * 0.04;
+    const tl = H * (0.85 + 0.25 * (tailK - 1));
+    ctx.strokeStyle = C.cat;
+    ctx.lineWidth = Math.max(1.5, H * 0.055);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    const tx = x - face * H * 0.22, ty = y - H * 0.1;
+    ctx.moveTo(tx, ty);
+    ctx.bezierCurveTo(tx - face * tl * 0.4, ty + H * 0.02, tx - face * tl * 0.5, ty - tl * 0.45 + sw, tx - face * tl * 0.32, ty - tl * 0.62 + sw);
+    ctx.stroke();
+    ctx.beginPath();   // the curl
+    ctx.arc(tx - face * tl * 0.22, ty - tl * 0.6 + sw, H * 0.08, face > 0 ? Math.PI : 0, face > 0 ? Math.PI * 2.6 : -Math.PI * 1.6, face < 0);
+    ctx.stroke();
+    drawPawnBody(x, y, H, C.cat, C.catLight, C.dark);
+    const hy = y - H * 0.66;
+    // pointy ears
+    for (const sx of [-1, 1]) {
+      ctx.fillStyle = C.cat; ctx.strokeStyle = C.dark; ctx.lineWidth = Math.max(1, H * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(x + sx * H * 0.2, hy - H * 0.05); ctx.lineTo(x + sx * H * 0.17, hy - H * 0.3); ctx.lineTo(x + sx * H * 0.04, hy - H * 0.17);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath();
+      ctx.moveTo(x + sx * H * 0.17, hy - H * 0.09); ctx.lineTo(x + sx * H * 0.16, hy - H * 0.23); ctx.lineTo(x + sx * H * 0.08, hy - H * 0.15);
+      ctx.closePath(); ctx.fill();
+    }
+    // head, a little wider than tall
+    ctx.fillStyle = C.cat; ctx.strokeStyle = C.dark; ctx.lineWidth = Math.max(1, H * 0.022);
+    ctx.beginPath(); ctx.ellipse(x, hy, H * 0.21, H * 0.18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // forehead panel lines (robot tabby stripes) and cheek bolts
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'; ctx.lineWidth = Math.max(0.8, H * 0.016);
+    ctx.beginPath();
+    for (const sx of [-1, 0, 1]) { ctx.moveTo(x + sx * H * 0.05, hy - H * 0.16); ctx.lineTo(x + sx * H * 0.04, hy - H * 0.1); }
+    ctx.stroke();
+    ctx.fillStyle = '#e5e7eb';
+    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(x + sx * H * 0.16, hy + H * 0.05, Math.max(0.8, H * 0.018), 0, Math.PI * 2); ctx.fill(); }
+    // cat eyes: glowing green-yellow almonds with slit pupils
+    for (const sx of [-1, 1]) {
+      ctx.save();
+      if (!lowFx) { ctx.shadowBlur = H * 0.12; ctx.shadowColor = '#bef264'; }
+      ctx.fillStyle = '#d9f99d';
+      ctx.beginPath(); ctx.ellipse(x + sx * H * 0.085, hy - H * 0.02, H * 0.06, H * 0.038, sx * 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(x + sx * H * 0.085 + face * H * 0.012, hy - H * 0.02, H * 0.013, H * 0.034, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // nose, mouth and whiskers
+    ctx.fillStyle = '#f472b6';
+    ctx.beginPath(); ctx.moveTo(x - H * 0.025, hy + H * 0.04); ctx.lineTo(x + H * 0.025, hy + H * 0.04); ctx.lineTo(x, hy + H * 0.07); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)'; ctx.lineWidth = Math.max(0.7, H * 0.012);
+    ctx.beginPath(); ctx.moveTo(x, hy + H * 0.07); ctx.quadraticCurveTo(x - H * 0.03, hy + H * 0.11, x - H * 0.055, hy + H * 0.08);
+    ctx.moveTo(x, hy + H * 0.07); ctx.quadraticCurveTo(x + H * 0.03, hy + H * 0.11, x + H * 0.055, hy + H * 0.08); ctx.stroke();
+    whiskers(x, hy + H * 0.06, H, H * 0.26, H * 0.06);
     ctx.restore();
   }
 
@@ -3373,8 +3491,6 @@
     const lift = player.lift || 0;
     const hopScale = 1 + Math.min(0.25, lift / Math.max(1, Math.min(liftCell.w, liftCell.h)) * 0.7);   // lifted = a little bigger
 
-    const climberHue = TEAMS[idx].hue;
-    const eyeGlowing = true;
 
     if (isTurn) {
       ctx.save();
@@ -3382,101 +3498,48 @@
       ctx.globalAlpha = 0.55 + Math.sin(timeElapsed * 6) * 0.35;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      const ringCell = getTileCellRect(1);
-      const ringR = Math.max(13, Math.min(ringCell.w, ringCell.h) * 0.36);
-      ctx.arc(player.x, player.y, ringR + Math.sin(timeElapsed * 6) * 1.5, 0, Math.PI * 2);
+      const PH = pawnSize(), pul = Math.sin(timeElapsed * 6) * 1.5;   // a pulsing ring at the pawn's feet
+      ctx.ellipse(player.x, player.y + PH * 0.25, PH * 0.42 + pul, PH * 0.14 + pul * 0.4, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
     if (player.shield) {   // 🛡 glowing green ring from a lily pad
       ctx.save();
-      const sc = getTileCellRect(1);
-      const sr = Math.max(11, Math.min(sc.w, sc.h) * 0.29);
+      const sr = pawnSize() * 0.55;   // a glowing bubble around the whole pawn
       ctx.strokeStyle = '#86efac';
       ctx.lineWidth = 3;
       ctx.shadowBlur = FX(16);
       ctx.shadowColor = '#22c55e';
       ctx.globalAlpha = 0.7 + Math.sin(timeElapsed * 5 + idx) * 0.25;
       ctx.beginPath();
-      ctx.arc(player.x, player.y, sr, 0, Math.PI * 2);
+      ctx.arc(player.x, player.y - (player.lift || 0) - sr * 0.15, sr, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    ctx.save();
-    for (let i = player.tailHistory.length - 1; i >= 1; i--) {
-      const pt = player.tailHistory[i];
-      const t = 1 - i / player.tailHistory.length;
-      const sway = Math.sin(timeElapsed * 12 + i * 0.45) * 4 * (1 - t);
-      const r = (1.6 + Math.sin(t * Math.PI) * 3.4) * hopScale;
-      const segHue = (climberHue + i * 4) % 360;
-
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y + sway, r, 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${segHue}, 92%, 58%, 0.42)`;
-      ctx.shadowBlur = FX(12);
-      ctx.shadowColor = `hsl(${segHue}, 95%, 60%)`;
-      ctx.fill();
-    }
-    ctx.restore();
-
+    // 🐭 the robot mouse pawn, standing on its spot; lifted by the hand and wobbling when it is put down
+    const H = pawnSize();
+    const baseY = player.y + H * 0.3;
     if (lift > 0.5) {   // its shadow stays on the board while the hand lifts it
       ctx.save();
       ctx.globalAlpha = 0.28;
       ctx.fillStyle = '#000';
       ctx.beginPath();
-      const sr = Math.min(liftCell.w, liftCell.h) * 0.22;
-      ctx.ellipse(player.x, player.y + sr * 0.5, sr, sr * 0.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(player.x, baseY - H * 0.05, H * 0.3, H * 0.09, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
+    if (Math.abs(Math.cos(player.angle)) > 0.3) player.face = Math.cos(player.angle) >= 0 ? 1 : -1;
     ctx.save();
-    ctx.translate(player.x, player.y - lift);
+    ctx.translate(player.x, baseY - lift);
     if (player.wobble > 0) {   // put down: a little wobble that settles
       const w = player.wobble / 0.35;
-      ctx.rotate(Math.sin(w * Math.PI * 4) * 0.22 * w);
-      ctx.scale(1 + 0.08 * w, 1 - 0.08 * w);
+      ctx.rotate(Math.sin(w * Math.PI * 4) * 0.18 * w);
+      ctx.scale(1 + 0.06 * w, 1 - 0.06 * w);
     }
-    // frogs grow with the square size so both are easy to spot on a phone and a laptop
-    const cellNow = getTileCellRect(1);
-    const sizeK = Math.max(1.3, Math.min(2.6, Math.min(cellNow.w, cellNow.h) / 26));
-    ctx.scale(hopScale * sizeK, hopScale * sizeK);
-
-    if (player.hopTimer > 0) {
-      ctx.beginPath();
-      ctx.arc(0, 0, 11 + Math.sin(timeElapsed * 12) * 1.5, 0, Math.PI * 2);
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 2;
-      ctx.shadowBlur = FX(14);
-      ctx.shadowColor = '#f59e0b';
-      ctx.stroke();
-    }
-
-    ctx.rotate(player.angle);
-    ctx.shadowBlur = FX(14);
-    ctx.shadowColor = `hsl(${climberHue}, 95%, 56%)`;
-    ctx.fillStyle = `hsl(${climberHue}, 92%, 54%)`;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 7.5, 5.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#fef3c7';
-    ctx.beginPath();
-    ctx.arc(2.4, -4.2, 1.9, 0, Math.PI * 2);
-    ctx.arc(2.4, 4.2, 1.9, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.save();
-    ctx.shadowBlur = FX(eyeGlowing ? 14 : 8);
-    ctx.shadowColor = '#fef08a';
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(4, -2, 1.6, 0, Math.PI * 2);
-    ctx.arc(4, 2, 1.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
+    ctx.scale(hopScale, hopScale);
+    drawRobotMouse(0, 0, H, idx, player.face || 1);
     ctx.restore();
   }
 
