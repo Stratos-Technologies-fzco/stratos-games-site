@@ -228,5 +228,8 @@
 | 12 Dec 2026 | `4e6ad871` | Wide screens: messages in the left column above the dice box; portrait phones: messages never overlap the tip box; this file updated for all three changes |
 | 12 Dec 2026 | `af166cf1` | 🔊 Sound (#121): master volume and soft compressor, effects about 5x louder, soft background music made in code, mute remembered |
 | 12 Dec 2026 | `23271887` | Sound and music added to this features file (section 13b) |
+| 12 Dec 2026 | `e9b3f031` | ❓ How to Play (#122): 4-page walkthrough with pictures drawn by the game, opens by itself on the first visit; rule cards always on the home screen, Top 5 in its own panel |
+| 12 Dec 2026 | `82cfce61` | How to Play page 3: looping animation of a cat catching a mouse; new hover clip (dice roll, hops, a cat catch) |
 | 12 Dec 2026 | `7e65247e` | Only the snake or ladder being used glows: a mouse climbing or sliding, 2 to 3 s, one at a time; hops and cats never cause a glow |
-| 12 Dec 2026 | (this commit) | The glow change added to this features file (section 4e, 5, 6) |
+| 12 Dec 2026 | `6ee49fcf` | The glow change added to this features file (section 4e, 5, 6) |
+| 12 Dec 2026 | (this commit) | History rows added for How to Play (`e9b3f031`, `82cfce61`) |
