@@ -8,8 +8,8 @@
     "why": "A crash is the lesson and the flight restarts at the runway for free; there is no one-use help to sell."
   },
   "one_line": "Shoot down 5 enemy jets before your fuel runs out, in a 3D fighter jet on real flight physics over real South India.",
-  "how_to_play": "Press Play: you start in the air. The bar at the top shows the nearest enemy jet and which way to turn. Point your nose at it and fire a missile; it locks on for you. When a missile comes at you, drop flares and turn hard. Phone: STEER stick, POWER, MISSILE, GUN and FLARES buttons. Computer: S/W nose up/down, A/D roll, Shift/Ctrl power, F missile, Space gun, U flares.",
-  "description": "SkyForge is a 3D fighter jet game built on real flight physics. Your goal is simple: shoot down 5 enemy jets before your fuel runs out. You start already flying, high above real South India terrain north of Bengaluru, with a full load of missiles and a gun.\n\nA round goes like this. The bar at the top of the screen shows how far away the nearest enemy jet is and whether to turn left or right. Turn until it says AHEAD, point your nose at the jet and fire a missile; it locks on for you. The enemy jets fight back: they turn hard, drop flares to fool your missiles and fire heat-seeking missiles at you. When you hear fast beeping, drop flares and turn hard to shake the missile off. Every jet you shoot down reloads your missiles, and the next jet appears a few seconds later.\n\nYou win when all 5 jets are down. You lose if you are shot down, fly into the ground or run out of fuel. Your score is 100 points for every jet, plus a bonus for the fuel and health you have left. The jet flies like a real aircraft: it stalls if you fly too slowly, has limits on speed and on how hard you can turn, and moves in wind and rain. How to Fly explains every control in words and pictures, for a phone and for a computer. On a phone you get an on-screen stick and labelled buttons; on a computer you fly with the keyboard or a game controller.",
+  "how_to_play": "Press Play: you start in the air. The bar at the top shows the nearest enemy jet and which way to turn. Point your nose at it and fire a missile; it locks on for you. When a missile comes at you, turn hard: your jet drops flares by itself. Phone: STEER stick, POWER, MISSILE, GUN and FLARES buttons. Computer: S/W nose up/down, A/D roll, Shift/Ctrl power, F missile, Space gun, U flares.",
+  "description": "SkyForge is a 3D fighter jet game built on real flight physics. Your goal is simple: shoot down 5 enemy jets before your fuel runs out. You start already flying, high above real South India terrain north of Bengaluru, with a full load of missiles and a gun.\n\nA round goes like this. The bar at the top of the screen shows how far away the nearest enemy jet is and whether to turn left or right. Turn until it says AHEAD, point your nose at the jet and fire a missile; it locks on for you. The enemy jets fight back: they turn hard, drop flares to fool your missiles and fire heat-seeking missiles at you. When you hear fast beeping, turn hard: your jet drops flares by itself to shake the missile off, and you can add more. Every jet you shoot down reloads your missiles, and the next jet appears a few seconds later.\n\nYou win when all 5 jets are down. You lose if you are shot down, fly into the ground or run out of fuel. Your score is 100 points for every jet, plus a bonus for the fuel and health you have left. The jet flies like a real aircraft: it stalls if you fly too slowly, has limits on speed and on how hard you can turn, and moves in wind and rain. How to Fly explains every control in words and pictures, for a phone and for a computer. On a phone you get an on-screen stick and labelled buttons; on a computer you fly with the keyboard or a game controller.",
   "controls": [
     "Phone: STEER stick, POWER + / POWER −, MISSILE, GUN and FLARES buttons",
     "Nose up / down: S / W",
@@ -18,12 +18,12 @@
     "Power: Shift / Ctrl",
     "Fire a missile (locks on for you): F",
     "Gun: hold Space",
-    "Flares: U"
+    "More flares: U (they also go off by themselves)"
   ],
   "tips": [
     "Follow the bar at the top: turn until it says AHEAD, then fire.",
     "Keep the power up in a fight; a slow jet is an easy target.",
-    "Fast beeping means a missile is coming: drop flares and turn hard.",
+    "Fast beeping means a missile is coming: turn hard while your flares pull it away.",
     "Every jet you shoot down reloads your missiles, so do not be afraid to fire.",
     "Do not dive too low while turning: hitting the ground ends the mission."
   ],
