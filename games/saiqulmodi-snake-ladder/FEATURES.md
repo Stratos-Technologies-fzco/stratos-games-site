@@ -195,7 +195,7 @@
 | 3 Dec 2026 | (#115) | Rules, tips and buttons in words, big bright board numbers, every button 44 px or more, Top 5 behind a 🏆 button; daily challenge with streak, result card after each 100, shield for Stratos Coins |
 | 11 Dec 2026 | `605ac81c` | 🤖 vs Computer mode: the computer rolls for 🔵 and steers its snake at your frog; fair-play rules; Continue remembers the mode |
 | 11 Dec 2026 | `9de9c8ef` | 🎲 Classic rules option: one die, fixed board, a 6 rolls again, exactly 100 wins, winner card; ✨ Stratos / 🎲 Classic switch on the home screen |
-| 12 Dec 2026 | (this commit) | Both modes added to this features file |
+| 12 Dec 2026 | `aa1ccdc0` | Both modes added to this features file |
 | 12 Dec 2026 | `fb07e87a` | New look 1: big dice in the middle of the board before every move (tap to skip) |
 | 12 Dec 2026 | `0fccbc5f` | New look 2: slow moves like a hand (0.45 s a square, lift, wobble, soft tap); slow climbs and slides; cats scaled so catching is unchanged |
 | 12 Dec 2026 | `f8bda450` | New look 3: watercolour snakes (full bodies) and ladders that wake up in full colour; numbers on top |
