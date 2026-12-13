@@ -888,7 +888,7 @@
     import { CrashSequence } from './src/fx/crashSequence.js';
     import { FighterFx } from './src/fx/fighterFx.js';
     import { newPilotG, stepPilotG } from './src/physics/pilotG.js';
-    import { drawFighterHud, screenLayout, drawPhoneFlightPathMarker } from './src/hud/fighterHud.js';
+    import { drawFighterHud, screenLayout, drawPhoneFlightPathMarker, drawPhoneHud, phoneHudLayout } from './src/hud/fighterHud.js';
     import { ManeuverPilot, ManeuverScore, predictPath, MANEUVERS } from './src/flight/maneuvers.js';
     import { FlightPathFx } from './src/fx/flightPath.js';
     import { ReturnPilot } from './src/flight/returnToBase.js';
@@ -1289,6 +1289,7 @@
     let career = null;     // web edition: pilot career (src/game/career.js), set up next to the dogfight
     let practice = null;   // web edition: landing practice (src/game/landingPractice.js), set up next to the dogfight
     let dogfight = null;   // web edition: the 5-jet dogfight mission (src/game/dogfight.js), set up at the end of this script
+    let dogfightFuelKg = 0; // web edition: the fuel a dogfight starts with (DF_FUEL_KG); the HUD fuel reading counts from it in a round
     let lastHitMsg = '';
     // the player's aircraft as a target for enemy missiles (and the owner of the player's flares and chaff)
     const ownTarget = {
@@ -2295,12 +2296,14 @@
     const hudCanvas = document.getElementById('hud-canvas');
     const ctx = hudCanvas.getContext('2d');
     // Phones (13-Dec-2026, user: "yes 1, show the flight path marker on phones"): the HUD canvas stays hidden on phones
-    // (clean screen, user 03-Nov-2026); this canvas shows only the flight path marker (drawPhoneMarker below)
+    // (clean screen, user 03-Nov-2026); this canvas shows the flight path marker and, from 13-Dec-2026 (user: "yes, make
+    // the HUD clearer on phones"), the small phone HUD in the free middle of the screen (drawPhoneMarker below)
     const phoneFpm = document.createElement('canvas');
     phoneFpm.id = 'phone-fpm';
     phoneFpm.style.cssText = 'position:absolute;top:0;left:0;width:100%;pointer-events:none;display:none';
     hudCanvas.after(phoneFpm);
     const pctx = phoneFpm.getContext('2d');
+    let phoneDpr = 1;
 
     // Computer: the control bar sits under the 3D view, which gets the rest of the window
     const deckEl = document.getElementById('control-deck');
@@ -2313,7 +2316,8 @@
       hudCanvas.width = window.innerWidth;
       hudCanvas.height = h;
       hudCanvas.style.height = h + 'px';
-      phoneFpm.width = window.innerWidth; phoneFpm.height = h; phoneFpm.style.height = h + 'px';
+      phoneDpr = Math.min(2, window.devicePixelRatio || 1);   // sharp phone HUD on high-density screens
+      phoneFpm.width = Math.round(window.innerWidth * phoneDpr); phoneFpm.height = Math.round(h * phoneDpr); phoneFpm.style.height = h + 'px';
       if (window.skyforgeVisuals && visuals.state) visuals.setQuality(visuals.state.quality, false);
       if (typeof pathMini !== 'undefined' && pathMini) pathMini.place(h);
     }
@@ -2455,6 +2459,9 @@
         gLoad, maxG: state.maxG || 1, aoaDeg: (state.aoa || 0) * 180 / Math.PI, power: state.power,
         isAfterburner: state.isAfterburner, limiterOff: state.limiterOff, stalled: !state.onGround && !!state.stalled,
         overspeed: !!state.overspeed, fuelPct: cockpit.fuelKg / FIGHTER_FUEL_KG * 100, onGround: state.onGround,
+        // HUD fuel reading (13-Dec-2026, user: "yes, add the fuel reading to the HUD"): in a dogfight round it counts
+        // from the round's fuel, so it matches the top bar
+        fuelReadPct: cockpit.fuelKg / (dogfight && dogfight.active && dogfightFuelKg ? dogfightFuelKg : FIGHTER_FUEL_KG) * 100,
         nav: lastNav, nowMs: performance.now(), dim: !!(visuals.state && visuals.state.time === 'dusk'),
         mnv: mnvMsg && performance.now() < mnvMsg.until ? mnvMsg : null,
         aoaBracket: gearDownNow() ? approachAoaDeg() : null,
@@ -2476,13 +2483,22 @@
     };
     let hudLayout = null, hudLayoutKey = '';
 
-    let phoneLayout = null, phoneLayoutKey = '';
+    let phoneLayout = null, phoneLayoutKey = '', phoneHudL = null;
     function drawPhoneMarker() {
+      // the canvas holds phoneDpr pixels per screen pixel (sharp text); everything is drawn in screen pixels
+      pctx.setTransform(1, 0, 0, 1, 0, 0);
       pctx.clearRect(0, 0, phoneFpm.width, phoneFpm.height);
       if (extCamShowing || currentAircraft !== 'fighter' || twoPlayer || crashFx.active) return;
-      const key = `${phoneFpm.width}x${phoneFpm.height}`;
-      if (key !== phoneLayoutKey) { phoneLayout = screenLayout(phoneFpm.width, phoneFpm.height, true, '#46ff8c'); phoneLayoutKey = key; }
-      drawPhoneFlightPathMarker(pctx, phoneLayout, fighterHudData(), projectToScreen);
+      pctx.setTransform(phoneDpr, 0, 0, phoneDpr, 0, 0);
+      const pw = hudCanvas.width, ph = hudCanvas.height, key = `${pw}x${ph}`;
+      if (key !== phoneLayoutKey) {
+        phoneLayout = screenLayout(pw, ph, true, '#46ff8c');
+        phoneHudL = phoneHudLayout(pw, ph, '#46ff8c');
+        phoneLayoutKey = key;
+      }
+      const hd = fighterHudData();
+      drawPhoneHud(pctx, phoneHudL, hd, projectToScreen);   // 13-Dec-2026, user: "yes, make the HUD clearer on phones"
+      drawPhoneFlightPathMarker(pctx, phoneLayout, hd, projectToScreen);
     }
 
     function drawAvionics() {
@@ -2558,6 +2574,12 @@
     const eyeLocal = new THREE.Vector3();
     const headShake = { x: 0, y: 0 };
     const chaseOffsetSmooth = new THREE.Vector3(); // chase camera offset (world axes), eased for rotation only
+    // chase camera feel (13-Dec-2026, user: "the ground spins and the jet looks frozen on screen"): the view takes only
+    // CHASE_ROLL_SHARE of the bank (up to 120 deg) and its look direction trails the nose by a little, at most CHASE_LAG_MAX
+    const CHASE_ROLL_SHARE = 0.2, CHASE_LAG_RATE = 5, CHASE_LAG_MAX = 6 * Math.PI / 180;
+    const chaseLook = new THREE.Vector3();          // eased look direction (world), empty = snap
+    const chaseLookWant = new THREE.Vector3();
+    const chasePartEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
     const fps = { n: 0, at: 0 };        // window.skyforgeFps: frames a second (console check)
     function animate() {
@@ -3005,12 +3027,15 @@
         if (chaseOffsetSmooth.lengthSq() === 0 || camera.position.distanceTo(state.pos) > 1000) chaseOffsetSmooth.copy(camOffset);
         else chaseOffsetSmooth.lerp(camOffset, 1 - Math.exp(-6 * dt));
         camera.position.copy(state.pos).add(chaseOffsetSmooth);
-        // Level flight keeps the horizon level. Near the vertical or inverted the camera goes with the airframe's own
-        // up, eased, so it follows through loops and rolls without flipping at the top.
+        // The view leans with the jet by only CHASE_ROLL_SHARE of its bank, so the horizon stays steady and the jet is
+        // seen leaning into a turn (13-Dec-2026; before, the view rolled fully with the jet past about 90 deg of bank and
+        // the jet looked frozen while the ground spun). Near the vertical, or banked past 120 deg on the way to inverted,
+        // the camera still goes with the airframe's own up, eased, so it follows loops and rolls without flipping at the top.
         const pitchShare = THREE.MathUtils.smoothstep(Math.abs(state.rot.x), 0.8, 1.25);
-        const invertShare = THREE.MathUtils.smoothstep(-Math.cos(state.rot.z), -0.45, 0.25);
+        const invertShare = THREE.MathUtils.smoothstep(-Math.cos(state.rot.z), 0.5, 0.85);   // 120 deg -> 148 deg of bank
         const share = Math.max(pitchShare, invertShare);
-        blendUp.set(0, 1 - share, 0).addScaledVector(tmpUp, share);
+        chasePartEuler.set(0, state.rot.y, state.rot.z * CHASE_ROLL_SHARE);
+        blendUp.set(0, 1, 0).applyEuler(chasePartEuler).multiplyScalar(1 - share).addScaledVector(tmpUp, share);
         if (blendUp.lengthSq() > 1e-4) {
           // Turn the camera's up towards it at a limited rate (never faster than 2 rad/s), whichever way it has to go
           upTurn.setFromUnitVectors(chaseUp, blendUp.normalize());
@@ -3018,7 +3043,17 @@
           chaseUp.applyQuaternion(upStep).normalize();
         }
         camera.up.copy(chaseUp);
-        camera.lookAt(state.pos.clone().add(new THREE.Vector3(0, 1.0, -4.0).applyEuler(state.rot)));
+        // Look direction trails the nose a little (eased at CHASE_LAG_RATE, never more than CHASE_LAG_MAX), so in a turn the
+        // jet swings slightly off centre into the turn and the view catches up; it snaps after a jump. HUD marks are drawn
+        // through this camera (projectToScreen), so aiming marks stay on what they point at.
+        chaseLookWant.copy(state.pos).add(tmpFwd.set(0, 1.0, -4.0).applyEuler(state.rot)).sub(camera.position).normalize();
+        if (chaseLook.lengthSq() === 0 || camera.position.distanceTo(state.pos) > 1000) chaseLook.copy(chaseLookWant);
+        else {
+          chaseLook.lerp(chaseLookWant, 1 - Math.exp(-CHASE_LAG_RATE * dt)).normalize();
+          const off = chaseLook.angleTo(chaseLookWant);
+          if (off > CHASE_LAG_MAX) chaseLook.lerp(chaseLookWant, 1 - CHASE_LAG_MAX / off).normalize();
+        }
+        camera.lookAt(tmpFwd.copy(camera.position).addScaledVector(chaseLook, 100));
         camera.up.set(0, 1, 0);
       }
 
@@ -3106,6 +3141,7 @@
     // The full edition (all aircraft, never on Stratos) has none of this. ----
     if (WEB_EDITION) {
       const DF_FUEL_KG = 2400;   // of 8,200: about 9 min on afterburner, 25 min at full dry power
+      dogfightFuelKg = DF_FUEL_KG;
       // Beginner mission (12-Dec-2026, user: "enemy jets do about half the damage they do now, and fire less often"):
       // enemy missiles do half damage to the player, and a jet waits 25 s before its first shot and 40 s between shots
       // (normal: 6 s and 12 s). Put back to normal when the mission ends.

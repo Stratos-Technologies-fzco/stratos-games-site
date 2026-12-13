@@ -6,7 +6,7 @@
 // drawFighterHud(ctx, L, d, proj)
 //   L: layout { W, H, clip: {x, y, w, h}, font, lw, color, compact, tapeLX, tapeRX, tapeHalf, midY, headY, bankY, bankR, outline }
 //   d: flight data { q (body quaternion), vel (world m/s), yaw (rot.y), bankDeg, headingDeg, iasKt, mach, altFt, radarAlt,
-//      vsiFpm, gLoad, maxG, aoaDeg, power, isAfterburner, limiterOff, stalled, overspeed, fuelPct, onGround, nav, nowMs,
+//      vsiFpm, gLoad, maxG, aoaDeg, power, isAfterburner, limiterOff, stalled, overspeed, fuelPct, fuelReadPct, onGround, nav, nowMs,
 //      mnv: { text, stars } manoeuvre line or null, aoaBracket: approach AoA in deg (gear down) or null,
 //      ils: { inRange, locDeviation, gsDeviation }, weapons: see src/hud/weaponsHud.js (or null) }
 //   proj(worldDir) -> [x, y] on the display, or null when the direction is behind the viewer
@@ -43,7 +43,7 @@ export function drawFighterHud(ctx, L, d, proj) {
   ctx.font = `bold ${font}px monospace`;
   // dark outline round every symbol so it reads on bright sky, horizon haze, sunset glow and ground (13-Dec-2026, user:
   // "I can't see the flight path clearly"); now on the glass HUD too (src/aircraft/cockpitInterior.js draws a dark copy under it)
-  if (L.outline) { ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; }
+  if (L.outline) { ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = L.blur || 4; }
 
   const P = (dir) => proj(dir);
   const line = (a, b) => { if (!a || !b) return; ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); };
@@ -66,7 +66,10 @@ export function drawFighterHud(ctx, L, d, proj) {
   // Pitch ladder: every 5 deg (10 on a phone), solid above the horizon, dashed below, ends bent towards the horizon,
   // the number at both ends. Only rungs within 40 deg of the nose are drawn.
   const step = L.compact ? 10 : 5;
-  const inner = 2.2 * DEG, outer = 7 * DEG, labelAt = 8.6 * DEG;
+  // L.ladder (cockpit glass, 13-Dec-2026): narrower rungs so the numbers fall inside the glass; before, they sat past its
+  // edge and were cut off
+  const lad = L.ladder || [2.2, 7, 8.6];
+  const inner = lad[0] * DEG, outer = lad[1] * DEG, labelAt = lad[2] * DEG;
   ctx.textBaseline = 'middle';
   for (let p = -85; p <= 85; p += step) {
     if (p === 0 || Math.abs(p - pitchDeg) > 40) continue;
@@ -164,6 +167,16 @@ export function drawFighterHud(ctx, L, d, proj) {
     ctx.fillText(d.isAfterburner ? 'AB' : `${Math.round(d.power)}%`, rx, midY - L.tapeHalf - big * 0.4);
     const vs = Math.round(d.vsiFpm / 10) * 10;
     ctx.fillText(`${vs > 0 ? '+' : ''}${vs}`, rx, midY + L.tapeHalf + big * 0.9);
+    // fuel left (13-Dec-2026, user: "yes, add the fuel reading to the HUD"): under the climb rate, amber under 25 %,
+    // red under 15 %; on the glass it is right-aligned so it stays on the glass
+    if (d.fuelReadPct !== undefined) {
+      const f = Math.max(0, Math.round(d.fuelReadPct));
+      ctx.save();
+      ctx.fillStyle = f < 15 ? '#ff5a4f' : f < 25 ? '#fbbf24' : col;
+      if (L.wpnLeft !== undefined) ctx.textAlign = 'right';
+      ctx.fillText(`FUEL ${f}%`, L.wpnLeft !== undefined ? W - L.wpnLeft : rx, midY + L.tapeHalf + big * 1.9);
+      ctx.restore();
+    }
   } else {
     ctx.fillText(`M ${d.mach.toFixed(2)}`, lx, midY + L.tapeHalf + big * 0.9);
   }
@@ -231,7 +244,10 @@ export function drawFighterHud(ctx, L, d, proj) {
   if (d.stalled) warn.push('STALL');
   if (d.overspeed) warn.push('OVSPD');
   if (d.limiterOff) warn.push('LIM OFF');
-  if (d.fuelPct !== undefined && d.fuelPct < 15) warn.push('FUEL');
+  // 13-Dec-2026 (user: "yes, make the FUEL warning count from the round's fuel"): the same percent as the HUD fuel
+  // reading (fuelReadPct: the round's fuel in a dogfight, else the full tank), so the warning and the red reading agree
+  const warnFuel = d.fuelReadPct !== undefined ? d.fuelReadPct : d.fuelPct;
+  if (warnFuel !== undefined && Math.round(warnFuel) < 15) warn.push('FUEL');   // rounded like the reading: on when it shows 14 % (red)
   if (warn.length && (flash(d.nowMs) || warn[0] === 'LIM OFF')) {
     ctx.font = `bold ${Math.round(font * 1.1)}px monospace`;
     ctx.fillStyle = d.stalled || d.overspeed ? '#ff5a4f' : col;
@@ -322,10 +338,131 @@ export function drawPhoneFlightPathMarker(ctx, L, d, proj) {
   ctx.lineWidth = L.lw;
   ctx.lineJoin = 'round';
   ctx.globalAlpha = d.dim ? 0.7 : 1;   // dimmer at dusk, as the full HUD
-  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = L.blur || 4;
   ctx.beginPath(); ctx.rect(L.clip.x, L.clip.y, L.clip.w, L.clip.h); ctx.clip();
   flightPathMarker(ctx, L, d, proj);
   ctx.restore();
+}
+
+// Phone HUD (13-Dec-2026, user: "yes, make the HUD clearer on phones"). Drawn on the phone canvas, which ignores
+// touches, and only in the free middle of the screen, never over the touch controls, the top bar, the map or the small
+// path view: horizon and pitch ladder every 10 deg with numbers, a heading strip and a bank arc with a sky pointer at
+// the top, speed (left) and altitude (right) in boxes. The flight path marker is still drawn by drawPhoneFlightPathMarker.
+export function drawPhoneHud(ctx, L, d, proj) {
+  const { W, font } = L;
+  const P = (dir) => proj(dir);
+  const line = (a, b) => { if (!a || !b) return; ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); };
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = L.color;
+  ctx.lineWidth = L.lw;
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = d.dim ? 0.7 : 1;
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = L.blur;
+  ctx.font = `bold ${font}px monospace`;
+  const yaw = d.yaw;
+  const pitchDeg = Math.asin(Math.max(-1, Math.min(1, _n.set(0, 0, -1).applyQuaternion(d.q).y))) / DEG;
+
+  // horizon and ladder, clipped to the free middle
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L.clip.x, L.clip.y, L.clip.w, L.clip.h); ctx.clip();
+  ctx.beginPath();
+  line(P(dirAt(_c, yaw, 0, -30 * DEG)), P(dirAt(_p, yaw, 0, -3 * DEG)));
+  line(P(dirAt(_c, yaw, 0, 3 * DEG)), P(dirAt(_p, yaw, 0, 30 * DEG)));
+  ctx.stroke();
+  const [li, lo, la] = L.ladder, inner = li * DEG, outer = lo * DEG, labelAt = la * DEG;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let p = -80; p <= 80; p += 10) {
+    if (p === 0 || Math.abs(p - pitchDeg) > 35) continue;
+    const el = p * DEG, toward = (p > 0 ? -1.3 : 1.3) * DEG;
+    const a = P(dirAt(_c, yaw, el, -outer)), b = P(dirAt(_p, yaw, el, -inner));
+    const c = P(dirAt(_v, yaw, el, inner)), e = P(dirAt(_n, yaw, el, outer));
+    if (!a || !b || !c || !e) continue;
+    const ta = P(dirAt(_c, yaw, el + toward, -outer)), te = P(dirAt(_p, yaw, el + toward, outer));
+    ctx.setLineDash(p < 0 ? [font * 0.55, font * 0.4] : []);
+    ctx.beginPath();
+    if (ta) line(ta, a);
+    line(a, b); line(c, e);
+    if (te) line(e, te);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const lpa = P(dirAt(_c, yaw, el, -labelAt)), lpe = P(dirAt(_p, yaw, el, labelAt));
+    if (lpa) ctx.fillText(String(Math.abs(p)), lpa[0], lpa[1]);
+    if (lpe) ctx.fillText(String(Math.abs(p)), lpe[0], lpe[1]);
+  }
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
+
+  // heading strip (top centre): ticks every 5 deg, numbers every 10, caret under the centre
+  const hx = W / 2, hy = L.headY, span = L.headSpan, ppd = span / 17;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(hx - span, hy - font * 1.6, span * 2, font * 2.4); ctx.clip();
+  ctx.beginPath();
+  ctx.textAlign = 'center';
+  for (let h = Math.floor((d.headingDeg - 18) / 5) * 5; h <= d.headingDeg + 18; h += 5) {
+    const x = hx + (h - d.headingDeg) * ppd, major = ((h % 10) + 10) % 10 === 0;
+    ctx.moveTo(x, hy); ctx.lineTo(x, hy - (major ? font * 0.6 : font * 0.3));
+    if (major) ctx.fillText(String(((h % 360) + 360) % 360).padStart(3, '0'), x, hy - font * 0.8);
+  }
+  ctx.stroke();
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(hx, hy + 2); ctx.lineTo(hx - font * 0.4, hy + font * 0.6); ctx.lineTo(hx + font * 0.4, hy + font * 0.6); ctx.closePath(); ctx.stroke();
+
+  // bank arc under the heading strip: fixed ticks at 0, 10, 20, 30, 45, 60 deg from straight up; the pointer points to
+  // the sky, so it moves left in a right bank; the bank in degrees under it from 5 deg
+  const cx = W / 2, cy = L.bankCy, R = L.bankR;
+  ctx.beginPath();
+  [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].forEach((ang) => {
+    const t = ang * DEG, len = ang % 30 === 0 ? font * 0.7 : font * 0.4;
+    ctx.moveTo(cx + Math.sin(t) * R, cy - Math.cos(t) * R);
+    ctx.lineTo(cx + Math.sin(t) * (R + len), cy - Math.cos(t) * (R + len));
+  });
+  ctx.stroke();
+  const th = -d.bankDeg * DEG;
+  if (Math.abs(th) <= Math.PI * 0.6) {
+    const ux = Math.sin(th), uy = -Math.cos(th), wx = Math.cos(th), wy = Math.sin(th), sz = font * 0.5;
+    const tx = cx + ux * (R - 2), ty = cy + uy * (R - 2);
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx - ux * sz * 1.4 - wx * sz, ty - uy * sz * 1.4 - wy * sz);
+    ctx.lineTo(tx - ux * sz * 1.4 + wx * sz, ty - uy * sz * 1.4 + wy * sz);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (Math.abs(d.bankDeg) >= 5) { ctx.textAlign = 'center'; ctx.fillText(`${Math.round(Math.abs(d.bankDeg))}`, cx, cy - R + font * 2.1); }
+
+  // speed and altitude boxes, with KT / FT under them
+  tape(ctx, L, d.iasKt, 10, 50, L.boxLX, -1, L.midY, true);
+  tape(ctx, L, d.altFt, 100, 500, L.boxRX, 1, L.midY, true, d.radarAlt ? 'R' : '');
+  ctx.font = `bold ${Math.round(font * 0.75)}px monospace`;
+  ctx.textAlign = 'center';
+  ctx.fillText('KT', L.boxLX, L.midY + font * 1.9);
+  ctx.fillText('FT', L.boxRX, L.midY + font * 1.9);
+  ctx.restore();
+}
+
+// Layout for the phone HUD: the free middle of the screen, measured on 390x844 (upright) and 844x390 (sideways) with
+// the touch controls of src/core/touchControls.js. Upright: under the map and the path view (they end about 195 px
+// down), above the buttons (240 px from the bottom). Sideways: right of the path view (161 px), left of the fire
+// buttons (246 px from the right), under the top bar, above the left buttons (120 px from the bottom).
+export function phoneHudLayout(W, H, color) {
+  const up = H >= W;
+  const font = up ? 15 : 13;
+  const z = up ? { x: 6, y: 202, w: W - 12, h: H - 202 - 246 } : { x: 172, y: 58, w: W - 172 - 252, h: H - 58 - 126 };
+  const bw = font * 4.6;                      // value box width (tape())
+  const headY = z.y + font * 1.5;
+  const bankR = up ? 46 : 34;
+  const bankCy = headY + font * 1.8 + bankR;
+  const boxLX = z.x + bw / 2 + 4, boxRX = z.x + z.w - bw / 2 - 4;
+  // the ladder stays below the bank arc and between the speed and altitude boxes, so the rolling ladder never runs
+  // under them
+  const cx0 = boxLX + bw / 2 + 4, cx1 = boxRX - bw / 2 - 4, cy0 = bankCy - bankR * 0.5 + font;   // under the 60 deg ticks and the pointer
+  return {
+    W, H, font, lw: 2.5, blur: 5, color, compact: true,
+    clip: { x: cx0, y: cy0, w: cx1 - cx0, h: z.y + z.h - cy0 },
+    ladder: up ? [2, 6, 7.6] : [2.2, 7, 8.6],   // deg: rung gap, rung end, number (the screen has 12.8 / 5.9 px a deg)
+    headY, headSpan: Math.min(z.w * 0.32, font * 9),
+    bankCy, bankR, boxLX, boxRX, midY: H / 2, tapeHalf: 0
+  };
 }
 
 // Layout for the full-screen HUD in the chase view (compact on a phone)
@@ -345,10 +482,12 @@ export function screenLayout(W, H, compact, color) {
 }
 
 // Layout on the combiner glass (canvas W x H)
+// 13-Dec-2026 (user: "make it more prominent and clearly visible against bright sky, haze, sunset and ground"): larger
+// numbers (font 15 -> 20 on the 512 px glass), thicker lines (2.5 -> 3.5) and a wider dark outline (blur 4 -> 7)
 export function combinerLayout(W, H, color) {
-  const font = 15;
+  const font = 20;
   return {
-    W, H, font, lw: 2.5, color, compact: false, outline: true,   // the outline shows through the dark layer under the glass symbols
+    W, H, font, lw: 3.5, blur: 7, wpnLeft: 6, ladder: [1.6, 4.5, 5.8], color, compact: false, outline: true,   // the outline shows through the dark layer under the glass symbols
     clip: { x: W * 0.2, y: font * 2.2, w: W * 0.6, h: H - font * 4.4 },
     tapeLX: W * 0.1, tapeRX: W * 0.9, tapeHalf: H * 0.24, midY: H * 0.5,
     headY: font * 1.9, mnvY: font * 4.1, bankY: H - font * 6.4, bankR: font * 3
