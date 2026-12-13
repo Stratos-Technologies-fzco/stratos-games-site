@@ -3,14 +3,29 @@ import { isTouchPlay } from '../core/touchControls.js';
 
 // SkyForge visual pipeline (2026-10-31): physical sky + matching haze, sky reflections (PMREM),
 // soft sun shadows that follow the aircraft, procedural surface detail (farmland, asphalt, concrete),
-// animated sea normals, aircraft paint/panel detail, quality tiers (Low / Medium / High + bloom).
+// animated sea normals, aircraft paint/panel detail, quality tiers (Low / Medium / High + bloom / Ultra + film finish).
 // Add-ons come from the official three.js examples of the same pinned version (0.160.0).
 // No cloud layers on purpose: the user wants clear, unobstructed views.
 
-export const gfx = { aniso: 8, terrainRing: 3 }; // filled from the renderer; read by modules that make textures (terrainRing: src/world/terrain.js)
+export const gfx = { aniso: 8, terrainRing: 3, quality: null };
 
-// Sun azimuth matches the original light (2500, 3500, 1500)
-const SUN_AZ = Math.atan2(1500, 2500);
+// Graphics step 5 (13-Dec-2026): airframes with two bodies (old simple one for Low, smoother metal one for Medium and up).
+// registerDetail(simple, smooth): the pair is switched now and on every quality change. gfx.quality null = not set yet.
+const detailPairs = new Map();
+function applyDetail(simple, smooth) { const hi = gfx.quality !== 'low'; simple.visible = !hi; smooth.visible = hi; }
+export function registerDetail(simple, smooth) { detailPairs.set(simple, smooth); applyDetail(simple, smooth); }
+export function unregisterDetail(simple) { detailPairs.delete(simple); } // filled from the renderer; read by modules that make textures (terrainRing: src/world/terrain.js)
+
+// Graphics step 2 (12-Dec-2026, user: "a sun that slowly moves, sunset colours, stronger horizon haze"; clouds: "keep sky clear").
+// A clock runs at CLOCK_SPEED x real time from the chosen time of day and stops at dusk (no night). The sun rises in the
+// east (+x), stands in the south (+z) at noon (Bengaluru, 13 N) and sets in the west (-x); every colour is blended
+// between the key times below. The old fixed sun stood in the east-south-east at every time of day.
+const CLOCK_SPEED = 20;           // 1 real minute = 20 minutes of sun movement
+const CLOCK_END = 18.3;           // stops at dusk
+const TOD_HOUR = { morning: 8.5, noon: 12.5, golden: 17.0, dusk: 18.3 };
+// compass bearing of the sun (0 = N, 90 = E, 180 = S, 270 = W). World axes (src/environment/phase6/geo.js): north = -x,
+// east = -z. Fixed 13-Dec-2026 (step 4): step 2 had the axes swapped, so the sun rose in the south and set in the north.
+const sunBearingAt = (h) => THREE.MathUtils.degToRad(180 + (h - 12.5) * 15);
 
 const TIMES = {
   noon:    { elev: 62,  sun: 0xfff4e6, sunI: 2.6, hemi: 0.35, exposure: 0.62, fog: 0xa9c4d8, sky: 0.4,  sat: 2.2 },
@@ -18,6 +33,29 @@ const TIMES = {
   golden:  { elev: 7,   sun: 0xffb070, sunI: 2.0, hemi: 0.34, exposure: 0.95, fog: 0xd8b99a, sky: 0.5,  sat: 1.5 },
   dusk:    { elev: 0.8, sun: 0xff7a40, sunI: 0.6, hemi: 0.22, exposure: 1.1, fog: 0x6f6a78, sky: 0.7,  sat: 1.3 }
 };
+// key times of the moving sun (hour of day). glow = warm sun glow on the horizon (sunrise / sunset), lift = how much
+// of the Clear Sky's pale-blue haze applies (day only)
+const SUN_KEYS = [
+  { h: 6.6,  elev: 1.5, sun: 0xff9a55, sunI: 0.9, hemi: 0.24, exposure: 1.0,  fog: 0xc9a28e, sky: 0.6,  sat: 1.4, glow: 0.55, lift: 0 },
+  { h: 8.5,  ...TIMES.morning, glow: 0.12, lift: 1 },
+  { h: 12.5, ...TIMES.noon, glow: 0, lift: 1 },
+  { h: 15.2, elev: 35,  sun: 0xfff0dc, sunI: 2.4, hemi: 0.34, exposure: 0.65, fog: 0xb0c6d6, sky: 0.42, sat: 2.1, glow: 0.04, lift: 1 },
+  { h: 17.0, ...TIMES.golden, glow: 0.3, lift: 0 },
+  { h: 17.8, elev: 2.6, sun: 0xff8a3c, sunI: 1.25, hemi: 0.27, exposure: 1.05, fog: 0xcf8e6c, sky: 0.6, sat: 1.45, glow: 0.7, lift: 0 },
+  { h: 18.3, ...TIMES.dusk, glow: 0.45, lift: 0 }
+];
+const _ca = new THREE.Color(), _cb = new THREE.Color();
+// the blended look at hour h
+function lookAt(h) {
+  h = THREE.MathUtils.clamp(h, SUN_KEYS[0].h, SUN_KEYS[SUN_KEYS.length - 1].h);
+  let i = 0;
+  while (i < SUN_KEYS.length - 2 && h > SUN_KEYS[i + 1].h) i++;
+  const a = SUN_KEYS[i], b = SUN_KEYS[i + 1], f = (h - a.h) / (b.h - a.h);
+  const n = (k) => a[k] + (b[k] - a[k]) * f;
+  const c = (k) => _ca.setHex(a[k]).lerp(_cb.setHex(b[k]), f).getHex();
+  return { elev: n('elev'), sun: c('sun'), sunI: n('sunI'), hemi: n('hemi'), exposure: n('exposure'), fog: c('fog'), sky: n('sky'),
+    sat: n('sat'), glow: n('glow'), lift: n('lift'), dusk: THREE.MathUtils.smoothstep(h, 17.7, 18.3) };
+}
 
 // Existing weather presets (the user's own); none of them adds clouds
 const WEATHER = {
@@ -33,8 +71,11 @@ const WEATHER = {
 const QUALITY = {
   low:    { ratio: 1.5, shadows: false, shadowSize: 1024, bloom: false },   // sharp on a phone; the FPS guard lowers it if needed
   medium: { ratio: 1.5, shadows: true,  shadowSize: 2048, bloom: false },
-  high:   { ratio: 2.0, shadows: true,  shadowSize: 4096, bloom: true }
+  high:   { ratio: 2.0, shadows: true,  shadowSize: 4096, bloom: true },
+  // Ultra (graphics step 1, 12-Dec-2026): High + film finish (colour grade, soft vignette, speed blur at the screen edges)
+  ultra:  { ratio: 2.0, shadows: true,  shadowSize: 4096, bloom: true, finish: true }
 };
+export const QUALITY_ORDER = ['low', 'medium', 'high', 'ultra'];
 // Phones (27-Nov-2026, user): Low draws at 1.25 instead of 1.5; the FPS guard steps down below 30 FPS (computers: 24)
 const PHONE_LOW_RATIO = 1.25;
 const PHONE_MIN_FPS = 30;
@@ -58,6 +99,30 @@ float sfFbm(vec2 p) {
   return v / 0.9375;
 }
 `;
+
+// Ultra film finish, drawn after tone mapping (display colours): speed blur that grows towards the screen edges
+// (the centre, where the target is, stays sharp), a gentle S-curve and warm-highlight / cool-shadow grade, soft vignette.
+const FINISH_SHADER = {
+  uniforms: { tDiffuse: { value: null }, uBlur: { value: 0 } },
+  vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform float uBlur; varying vec2 vUv;
+    void main() {
+      vec2 d = vUv - 0.5; float r = length(d);
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float k = uBlur * 0.045 * smoothstep(0.18, 0.75, r);
+      if (k > 0.0005) { vec3 a = c; for (int i = 1; i < 8; i++) a += texture2D(tDiffuse, vUv - d * k * float(i) / 7.0).rgb; c = a / 8.0; }
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, 1.06);
+      c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
+      c *= mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.0, 0.965), smoothstep(0.25, 0.8, l));
+      c *= 1.0 - 0.2 * smoothstep(0.42, 0.85, r);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }`
+};
+
+// Graphics step 3 (13-Dec-2026, ground): Low = 0 keeps the old ground; Medium / High / Ultra = 1 add sunlit relief
+const GROUND_Q = { value: 1 };
 
 const DETAIL = {
   // Real terrain colours + broad tone change, farmland patchwork on plains/plateau, tree clumps, ground grain.
@@ -86,6 +151,12 @@ const DETAIL = {
     c *= 0.9 + 0.2 * mix(0.5, sfFbm(wp / 380.0 + 17.0), midF);
     float fineF = 1.0 - smoothstep(1.5, 6.0, px);
     c *= 0.92 + 0.16 * mix(0.5, sfNoise(wp / 9.0), fineF);
+    // step 3: steep ground shows bare red earth and granite (Western Ghats scarps, hill sides), all levels
+    float steep = smoothstep(0.008, 0.04, 1.0 - clamp(vSfUp, 0.0, 1.0)) * land;   // top ~10 % steepest ground (500 m mesh)
+    vec3 rockC = mix(vec3(0.46, 0.34, 0.25), vec3(0.50, 0.48, 0.44), sfNoise(wp / 1800.0));
+    c = mix(c, rockC * (0.8 + 0.4 * sfNoise(wp / 160.0)), steep * 0.7);
+    // river valleys and low wet ground a little greener, dry high plateau a little browner
+    c *= mix(vec3(0.94, 1.04, 0.92), vec3(1.05, 1.0, 0.9), smoothstep(150.0, 900.0, amsl) * land);
     diffuseColor.rgb = c;
   }`,
   // Runway asphalt (PlaneGeometry: x across, y along): grain, patch repairs, rubber in the touchdown zones
@@ -128,15 +199,34 @@ const DETAIL = {
   }`
 };
 
+// step 3: small hills and gullies lit by the sun (a bent normal from world-space noise), Medium and up.
+// Fades out where a 60 m bump would be under a few pixels, so nothing shimmers from altitude.
+const DETAIL_NORMAL = {
+  terrain: /* glsl */`
+  if (uGroundQ > 0.5) {
+    vec2 wp = vSfWorld.xz;
+    float f = (1.0 - smoothstep(10.0, 45.0, length(fwidth(wp)))) * smoothstep(1.0, 6.0, vSfWorld.y + 915.0);
+    if (f > 0.01) {
+      float n0 = sfNoise(wp / 260.0) + 0.5 * sfNoise(wp / 85.0 + 3.0);
+      float nx = sfNoise((wp + vec2(25.0, 0.0)) / 260.0) + 0.5 * sfNoise((wp + vec2(25.0, 0.0)) / 85.0 + 3.0);
+      float nz = sfNoise((wp + vec2(0.0, 25.0)) / 260.0) + 0.5 * sfNoise((wp + vec2(0.0, 25.0)) / 85.0 + 3.0);
+      vec3 g = vec3(n0 - nx, 0.0, n0 - nz) * 2.2 * f;
+      normal = normalize(normal + (viewMatrix * vec4(g, 0.0)).xyz);
+    }
+  }`
+};
+
 // Adds procedural detail to a MeshStandardMaterial (kind = terrain | runway | taxi | apron)
 export function addSurfaceDetail(mat, kind) {
   if (!DETAIL[kind]) return mat;
   mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uGroundQ = GROUND_Q;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSfLocal = position.xy;\nvSfHalf = abs(position.y);\nvSfWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;\nvarying float vSfUp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSfLocal = position.xy;\nvSfHalf = abs(position.y);\nvSfWorld = (modelMatrix * vec4(position, 1.0)).xyz;\nvSfUp = normalize(mat3(modelMatrix) * objectNormal).y;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;\n' + NOISE_GLSL)
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSfWorld;\nvarying vec2 vSfLocal;\nvarying float vSfHalf;\nvarying float vSfUp;\nuniform float uGroundQ;\n' + NOISE_GLSL)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (DETAIL_NORMAL[kind] || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat sfRough = 1.0;\n' + DETAIL[kind])
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * sfRough, 0.04, 1.0);');
   };
@@ -238,14 +328,22 @@ function patchSky(material) {
   material.uniforms.uHaze = { value: new THREE.Color(0xa9c4d8) };
   material.uniforms.uOvercast = { value: 0.0 };
   material.uniforms.uSat = { value: 1.0 };
+  material.uniforms.uGlow = { value: 0.0 };                          // step 2: sunrise / sunset glow strength
+  material.uniforms.uGlowColor = { value: new THREE.Color(0xff8a3c) };
   material.fragmentShader = material.fragmentShader
-    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float uSkyGain;\nuniform vec3 uHaze;\nuniform float uOvercast;\nuniform float uSat;')
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform float uSkyGain;\nuniform vec3 uHaze;\nuniform float uOvercast;\nuniform float uSat;\nuniform float uGlow;\nuniform vec3 uGlowColor;')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', [
       'retColor *= uSkyGain;',
       'float sfL = dot(retColor, vec3(0.2126, 0.7152, 0.0722));',
       'retColor = max(mix(vec3(sfL), retColor, uSat), 0.0);',
-      'float sfHz = 1.0 - smoothstep(-0.015, 0.16, direction.y);',
-      'retColor = mix(retColor, uHaze, max(sfHz * 0.85, uOvercast));',
+      // step 2: a wider, stronger haze band at the horizon (was up to 0.16 high at 85 %), tinted warm on the sun's side
+      'float sfSide = pow(max(dot(normalize(vec3(direction.x, 0.0, direction.z)), normalize(vec3(vSunDirection.x, 0.0, vSunDirection.z))), 0.0), 3.0);',
+      'vec3 sfHaze = mix(uHaze, uGlowColor, sfSide * uGlow * 0.6);',
+      'float sfHz = 1.0 - smoothstep(-0.015, 0.24, direction.y);',
+      'retColor = mix(retColor, sfHaze, max(sfHz * 0.92, uOvercast));',
+      // the sun's glow sitting on the horizon at sunrise and sunset
+      'float sfNear = pow(max(dot(direction, vSunDirection), 0.0), 8.0) * (1.0 - smoothstep(0.0, 0.35, direction.y));',
+      'retColor += uGlowColor * (sfNear * 0.9 + sfSide * sfHz * 0.25) * uGlow * (1.0 - uOvercast);',
       'gl_FragColor = vec4( retColor, 1.0 );'
     ].join('\n'));
   material.needsUpdate = true;
@@ -264,8 +362,9 @@ function detectQuality(renderer) {
   } catch (e) { /* no info */ }
   const mobile = isPhoneDevice();
   const discrete = /NVIDIA|GeForce|RTX|GTX|Radeon RX|Radeon Pro|Arc A/i.test(gpu);
-  // best picture first on every computer (user: best graphics); phones start light
-  return { tier: mobile ? 'low' : 'high', manual: false, gpu, discrete, mobile };
+  // best picture first on every computer (user: best graphics); phones start light.
+  // Graphics step 1 (12-Dec-2026): a computer with its own graphics card starts on Ultra, other computers on High.
+  return { tier: mobile ? 'low' : discrete ? 'ultra' : 'high', manual: false, gpu, discrete, mobile };
 }
 
 export async function createVisuals({ renderer, scene, camera, sunLight, hemiLight }) {
@@ -274,7 +373,9 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const st = { time: 'noon', weather: 'clear', quality: 'medium', manual: false, envDirty: true };
+  const st = { time: 'noon', hour: TOD_HOUR.noon, weather: 'clear', quality: 'medium', manual: false, envDirty: true };
+  let envElev = -99, lookAtMs = 0;
+  let glareK = 0, glareHex = 0xfff1d8;   // sun glare strength and colour (step 4), set by applyLook   // sun height when the sky reflections were last built; last colour update
   const phone = isPhoneDevice();
   let phoneLowRatio = PHONE_LOW_RATIO;   // the FPS guard lowers it to 1; kept when the screen turns or resizes
   const sunDir = new THREE.Vector3();
@@ -311,15 +412,16 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   }
 
   // ---- Bloom (High quality): official EffectComposer + UnrealBloomPass + OutputPass ----
-  let composer = null, bloomPass = null;
+  let composer = null, bloomPass = null, finishPass = null;
   async function ensureComposer() {
     if (composer) return true;
     try {
-      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { ShaderPass }] = await Promise.all([
         import('three/addons/postprocessing/EffectComposer.js'),
         import('three/addons/postprocessing/RenderPass.js'),
         import('three/addons/postprocessing/UnrealBloomPass.js'),
-        import('three/addons/postprocessing/OutputPass.js')
+        import('three/addons/postprocessing/OutputPass.js'),
+        import('three/addons/postprocessing/ShaderPass.js')
       ]);
       const size = renderer.getSize(new THREE.Vector2());
       const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
@@ -328,6 +430,9 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       bloomPass = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.22, 0.45, 0.92);
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
+      finishPass = new ShaderPass(FINISH_SHADER);   // Ultra only (switched in setQuality)
+      finishPass.enabled = false;
+      composer.addPass(finishPass);
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(size.x, size.y);
       return true;
@@ -358,14 +463,16 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     scene.environment = envRT.texture;
   }
 
-  function applyLook() {
-    const t = TIMES[st.time], w = WEATHER[st.weather];
-    const el = THREE.MathUtils.degToRad(t.elev);
-    sunDir.set(Math.cos(el) * Math.cos(SUN_AZ), Math.sin(el), Math.cos(el) * Math.sin(SUN_AZ)).normalize();
+  // rebuildEnv false: colours and sun only (the moving sun calls this every second; reflections follow every 0.75 deg)
+  function applyLook(rebuild = true) {
+    const t = lookAt(st.hour), w = WEATHER[st.weather];
+    st.time = st.hour >= 17.9 ? 'dusk' : st.hour >= 16.5 ? 'golden' : st.hour < 9.5 ? 'morning' : 'noon';   // HUD dims at dusk
+    const el = THREE.MathUtils.degToRad(t.elev), b = sunBearingAt(st.hour);
+    sunDir.set(-Math.cos(el) * Math.cos(b), Math.sin(el), -Math.cos(el) * Math.sin(b)).normalize();
 
     const haze = new THREE.Color(t.fog);
-    if (w.fogTint !== null) haze.lerp(new THREE.Color(w.fogTint), Math.min(1, w.overcast + 0.3)).multiplyScalar(st.time === 'dusk' ? 0.55 : 1);
-    if (w.hazeLift && (st.time === 'noon' || st.time === 'morning')) haze.lerp(new THREE.Color(CLEAR_HAZE), w.hazeLift);
+    if (w.fogTint !== null) haze.lerp(new THREE.Color(w.fogTint), Math.min(1, w.overcast + 0.3)).multiplyScalar(1 - 0.45 * t.dusk);
+    if (w.hazeLift && t.lift > 0) haze.lerp(new THREE.Color(CLEAR_HAZE), w.hazeLift * t.lift);
     scene.fog.color.copy(haze);
     scene.fog.density = fogDensity();
     if (!sky) {
@@ -376,7 +483,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     sunLight.color.setHex(t.sun);
     sunLight.intensity = t.sunI * w.sunK;
     hemiLight.intensity = t.hemi * (0.7 + 0.3 * w.sunK);
-    hemiLight.color.setHex(st.time === 'dusk' ? 0x8a8fb0 : 0xdfeeff);
+    hemiLight.color.setHex(0xdfeeff).lerp(_cb.setHex(0x8a8fb0), t.dusk);
     hemiLight.groundColor.setHex(0x4a4f3e);
     renderer.toneMappingExposure = t.exposure * (1 + w.overcast * 0.35);
 
@@ -392,12 +499,18 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       u.uHaze.value.copy(haze);
       u.uOvercast.value = w.overcast;
       u.uSat.value = 1 + (t.sat - 1) * (1 - w.overcast);
+      u.uGlow.value = t.glow;
+      glareHex = t.sun;
+      u.uGlowColor.value.setHex(t.sun);
     }
-    st.envDirty = true;
+    // a reflection rebuild costs ~16 ms on a laptop (more on a phone): phones and Low wait for 3 deg (~36 s), others 0.75 deg (~9 s)
+    const step = phone || st.quality === 'low' ? 3 : 0.75;
+    glareK = (1 - w.overcast) * Math.min(1, w.sunK) * THREE.MathUtils.smoothstep(t.elev, -0.5, 3);   // step 4: sun glare strength
+    if (rebuild || Math.abs(t.elev - envElev) > step) { envElev = t.elev; st.envDirty = true; }
   }
 
   // Desktop High (more terrain streamed) can see farther in Clear Sky; everything else uses the preset's density
-  const longView = () => !phone && st.quality === 'high';
+  const longView = () => !phone && (st.quality === 'high' || st.quality === 'ultra');
   function fogDensity() {
     const w = WEATHER[st.weather];
     return longView() && w.fogDensityHigh ? w.fogDensityHigh : w.fogDensity;
@@ -412,6 +525,9 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       try { localStorage.setItem('skyforge.quality', tier); } catch (e) { /* storage blocked */ }
     }
     gfx.terrainRing = longView() ? HIGH_RING : 3;   // phones and Low / Medium: never more ground than before
+    GROUND_Q.value = tier === 'low' ? 0 : 1;
+    gfx.quality = tier;
+    detailPairs.forEach((smooth, simple) => applyDetail(simple, smooth));   // step 5: jet bodies         // step 3: sunlit ground relief and the second swell layer
     scene.fog.density = fogDensity();
     const ratio = phone && tier === 'low' ? phoneLowRatio : q.ratio;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
@@ -425,15 +541,27 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     }
     if (shadowChange) scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); });
     st.bloom = q.bloom && await ensureComposer();
+    if (finishPass) finishPass.enabled = !!q.finish;
     if (composer) {
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(window.innerWidth, viewH());
     }
     document.querySelectorAll('[data-gfx]').forEach((b) => b.classList.toggle('active', b.dataset.gfx === tier));
+    document.querySelectorAll('[data-gfx-pick]').forEach((b) => b.classList.toggle('df-on', st.manual ? b.dataset.gfxPick === tier : b.dataset.gfxPick === 'auto'));
+    const now = document.getElementById('df-gfx-now');
+    if (now) now.textContent = st.manual ? '' : `Auto picked: ${tier[0].toUpperCase()}${tier.slice(1)}`;
+  }
+  // Auto again: forget the saved choice and let the device decide (the FPS guard steps down again when needed)
+  async function setAutoQuality() {
+    try { localStorage.removeItem('skyforge.quality'); } catch (e) { /* storage blocked */ }
+    const d = detectQuality(renderer);
+    st.manual = false;
+    await setQuality(d.tier, false);
   }
 
   // ---- Sea: glossy water with moving tileable wave normals and sky reflections ----
   let seaTex = null;
+  const SEA_T = { value: 0 };
   function attachSea(seaMesh, tileM = 200) {
     seaTex = seaNormalTexture();
     const size = seaMesh.geometry.parameters.width;
@@ -443,6 +571,28 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
       color: 0x0e4560, roughness: 0.12, metalness: 0.0,
       normalMap: seaTex, normalScale: new THREE.Vector2(0.55, 0.55), envMapIntensity: 1.1
     });
+    // step 3 (water): a second, larger swell layer moving the other way breaks up the repeating tile; waves calm with
+    // distance (no glitter noise at the horizon); broad patches of deep blue and lighter teal
+    seaMesh.material.onBeforeCompile = (sh) => {
+      sh.uniforms.uSeaT = SEA_T;
+      sh.uniforms.uGroundQ = GROUND_Q;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSeaW;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeaW = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSeaW;\nuniform float uSeaT;\nuniform float uGroundQ;\n' + NOISE_GLSL)
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.8, 0.92, 1.05), vec3(1.15, 1.22, 1.0), sfNoise(vSeaW.xz / 9000.0) * 0.7 + 0.3 * sfNoise(vSeaW.xz / 2300.0));')
+        .replace('#include <normal_fragment_maps>', [
+          'vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;',
+          'if (uGroundQ > 0.5) {',
+          '  vec3 mapN2 = texture2D(normalMap, vSeaW.xz / 730.0 + uSeaT * vec2(-0.0016, 0.0011)).xyz * 2.0 - 1.0;',
+          '  mapN = vec3(mapN.xy + mapN2.xy * 0.7, mapN.z);',
+          '}',
+          'mapN.xy *= normalScale * mix(1.0, 0.3, smoothstep(3.0, 40.0, length(fwidth(vSeaW.xz))));',
+          'normal = normalize(tbn * mapN);'
+        ].join('\n'));
+    };
+    seaMesh.material.customProgramCacheKey = () => 'sf-sea';
     old.dispose();
   }
 
@@ -473,7 +623,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
         if (inCockpit.has(o) || m.userData.sfDone) continue;
         m.userData.sfDone = true;
         const glass = m.roughness <= 0.2;
-        if (!glass && m.metalness < 0.7) m.metalness = Math.min(m.metalness, 0.3); // painted skin is not bare metal
+        if (!glass && m.metalness < 0.7 && !m.userData.sfMetal) m.metalness = Math.min(m.metalness, 0.3); // painted skin is not bare metal (step 5: metal paint kept)
         m.envMapIntensity = glass ? 1.3 : 0.9;
         if (!glass && !m.map && !m.flatShading) {
           m.map = panelTex;
@@ -500,7 +650,7 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     const floor = phone ? 'low' : 'medium';   // computers keep shadows
     const minFps = phone ? PHONE_MIN_FPS : DESKTOP_MIN_FPS;
     if (fps < minFps && st.quality !== 'low' && st.quality !== floor) {
-      const next = st.quality === 'high' ? 'medium' : 'low';
+      const next = QUALITY_ORDER[QUALITY_ORDER.indexOf(st.quality) - 1];   // one step: ultra > high > medium > low
       console.info(`[visuals] ${fps.toFixed(0)} FPS - graphics ${st.quality} -> ${next}`);
       setQuality(next, false);
     } else if (fps < minFps && st.quality === 'low' && renderer.getPixelRatio() > 1) {
@@ -511,16 +661,72 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   }
 
   let lastT = performance.now();
-  function update(pos) {
+  // pos: the aircraft; kt: its airspeed (Ultra's speed blur: none below 350 kt, full by 900 kt)
+  function update(pos, kt = 0) {
     const now = performance.now();
     const dt = Math.min(0.1, (now - lastT) / 1000);
     lastT = now;
+    // the sun moves: colours once a second, reflections when it has moved 0.75 deg (phones / Low: 3 deg)
+    if (st.hour < CLOCK_END) {
+      st.hour = Math.min(CLOCK_END, st.hour + dt * CLOCK_SPEED / 3600);
+      if (now - lookAtMs > 1000) { lookAtMs = now; applyLook(false); }
+    }
     if (st.envDirty) rebuildEnv();
     if (sky) sky.position.copy(camera.position);
     sunLight.target.position.copy(pos);
     sunLight.position.copy(pos).addScaledVector(sunDir, 1600);
-    if (seaTex) { seaTex.offset.x += dt * 0.004; seaTex.offset.y += dt * 0.0025; }
+    if (finishPass && finishPass.enabled) finishPass.uniforms.uBlur.value = THREE.MathUtils.smoothstep(kt, 350, 900);
+    updateGlare();
+    if (seaTex) { seaTex.offset.x += dt * 0.004; seaTex.offset.y += dt * 0.0025; SEA_T.value += dt; }
     fpsGuard(now);
+  }
+
+  // ---- Sun glare (graphics step 4, 13-Dec-2026): a soft halo round the sun (hidden by the ground and the jet) and
+  // faint lens rings on the line from the sun through the screen centre. High / Ultra, clear weather, sun on screen.
+  function glowTexture(ring) {
+    const c = makeCanvas(128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    if (ring) { gr.addColorStop(0, 'rgba(255,255,255,0.25)'); gr.addColorStop(0.72, 'rgba(255,255,255,0.35)'); gr.addColorStop(0.86, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+    else { gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.08, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); }
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  const glareOpts = { transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false };
+  const glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(false), color: 0xfff1d8, ...glareOpts }));
+  glare.frustumCulled = false; glare.visible = false; glare.renderOrder = 5;
+  scene.add(glare);
+  const ringTex = glowTexture(true);
+  // [place on the line: 0 = sun, 1 = screen centre, beyond 1 = past it, size (screen heights), colour, strength]
+  const ghosts = [[0.4, 0.06, 0x9fd0ff, 0.22], [0.7, 0.1, 0xffd59a, 0.16], [1.15, 0.04, 0xb8ffcf, 0.25], [1.5, 0.16, 0xffb38a, 0.12]].map(([k, size, col, a]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: col, depthTest: false, ...glareOpts }));
+    sp.frustumCulled = false; sp.visible = false; sp.renderOrder = 6;
+    sp.userData = { k, size, a };
+    scene.add(sp);
+    return sp;
+  });
+  const _gp = new THREE.Vector3(), _gn = new THREE.Vector3(), _gf = new THREE.Vector3();
+  function updateGlare() {
+    let vis = 0;
+    if ((st.quality === 'high' || st.quality === 'ultra') && glareK > 0.01) {
+      camera.getWorldDirection(_gf);
+      _gp.copy(camera.position).addScaledVector(sunDir, 5000);
+      _gn.copy(_gp).project(camera);
+      if (_gf.dot(sunDir) > 0) vis = 1 - THREE.MathUtils.smoothstep(Math.max(Math.abs(_gn.x), Math.abs(_gn.y)), 0.85, 1.3);
+    }
+    vis *= glareK;
+    glare.visible = vis > 0.01;
+    if (glare.visible) { glare.material.color.setHex(glareHex); glare.position.copy(_gp); glare.scale.setScalar(1500); glare.material.opacity = 0.5 * vis; }
+    const h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 10;   // screen height at 10 m
+    const centred = 1 - 0.6 * Math.min(1, Math.hypot(_gn.x, _gn.y));
+    for (const g of ghosts) {
+      g.visible = glare.visible;
+      if (!g.visible) continue;
+      const k = 1 - g.userData.k;
+      _gf.set(_gn.x * k, _gn.y * k, 0.5).unproject(camera).sub(camera.position).normalize();
+      g.position.copy(camera.position).addScaledVector(_gf, 10);
+      g.scale.setScalar(g.userData.size * h);
+      g.material.opacity = g.userData.a * vis * centred;
+    }
   }
 
   function render() {
@@ -539,9 +745,10 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
     renderer.setRenderTarget(prev);
   }
 
+  // the time buttons set the clock; the sun then moves on from there
   function setTime(name) {
-    if (!TIMES[name]) return;
-    st.time = name;
+    if (!TOD_HOUR[name]) return;
+    st.hour = TOD_HOUR[name];
     applyLook();
     document.querySelectorAll('[data-tod]').forEach((b) => b.classList.toggle('active', b.dataset.tod === name));
   }
@@ -558,5 +765,5 @@ export async function createVisuals({ renderer, scene, camera, sunLight, hemiLig
   st.manual = q.manual;
   console.info(`[visuals] graphics ${q.tier}${q.manual ? ' (saved choice)' : ''}${q.gpu ? ' - ' + q.gpu : ''}`);
 
-  return { update, render, precompile, setTime, setWeather, setQuality, attachSea, enhanceAircraft, state: st, sky };
+  return { update, render, precompile, setTime, setWeather, setQuality, setAutoQuality, attachSea, enhanceAircraft, state: st, sky };
 }
