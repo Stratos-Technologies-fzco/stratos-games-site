@@ -4049,6 +4049,7 @@
     conn.on('error', () => netLost());
     // once connected, the phones talk directly: a hiccup with the PeerJS lookup server does not end the game
     peer.on('error', () => {});
+    watchLink(net);
     hideNetPanel();
     btnPause.style.display = 'none';
     if (role === 'host') {
@@ -4220,6 +4221,21 @@
       netSend({ t: 'in', l: s.l ? 1 : 0, r: s.r ? 1 : 0, u: s.u ? 1 : 0, d: s.d ? 1 : 0, pa: s.pa ? 1 : 0, px: nX(s.px), py: nY(s.py) });
     }
   }
+  // a phone that closed the page or lost its network never says so: when the direct link stays down for 6 s, the game
+  // ends here too. A phone that only looks away (another app, screen off) keeps its link and is not thrown out.
+  function watchLink(n) {
+    let down = 0;
+    const timer = setInterval(() => {
+      if (net !== n) { clearInterval(timer); return; }
+      const pc = n.conn.peerConnection;
+      const st = pc && pc.iceConnectionState;
+      if (!n.conn.open || st === 'failed' || st === 'closed') { netLost(); return; }
+      if (st !== 'disconnected') { down = 0; return; }
+      down += 1;
+      if (down >= 6) netLost();
+    }, 1000);
+  }
+  window.addEventListener('pagehide', (e) => { if (!e.persisted) netSend({ t: 'bye' }); });
   // the other phone left or the link broke: back to the home screen (same-screen ▶ still there)
   function netLost() {
     if (!net) return;

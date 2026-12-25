@@ -233,3 +233,4 @@
 | 12 Dec 2026 | `7e65247e` | Only the snake or ladder being used glows: a mouse climbing or sliding, 2 to 3 s, one at a time; hops and cats never cause a glow |
 | 12 Dec 2026 | `6ee49fcf` | The glow change added to this features file (section 4e, 5, 6) |
 | 12 Dec 2026 | (this commit) | History rows added for How to Play (`e9b3f031`, `82cfce61`) |
+| 25 Dec 2026 | (this commit) | Online play: when the other phone closes the page or loses its network, the game goes back to the home screen (at once, or in about 13 s) instead of waiting for ever |
