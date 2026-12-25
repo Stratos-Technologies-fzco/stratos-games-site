@@ -449,6 +449,23 @@
   }, { passive: false });
 
   // ---------------- start screen ----------------
+  // ---------------- class screen tabs: ❓ questions / 🌉 bridge (a big window shows both side by side, no tabs) ----------------
+  function setTab(k) {
+    $("screen-class").dataset.tab = k;
+    for (const [id, on] of [["tab-q", k === "q"], ["tab-build", k === "b"]]) { $(id).classList.toggle("on", on); $(id).setAttribute("aria-selected", on); }
+    if (k === "q") fitCard(); else resizeBuild();
+  }
+  $("tab-q").onclick = () => setTab("q");
+  $("tab-build").onclick = () => setTab("b");
+  // the card always fits: once answered, wrong choices nobody picked make room for the explanation; then the text shrinks a little
+  function fitCard() {
+    const c = $("card"), kids = [...c.children], over = () => c.scrollHeight > c.clientHeight + 1;
+    const spare = [...c.querySelectorAll(".opts button")].filter(b => cur && cur.answered && !b.classList.contains("right") && !b.classList.contains("wrong"));
+    kids.forEach(e => { e.style.zoom = ""; }); spare.forEach(b => { b.style.display = ""; });
+    if (c.hidden || !c.clientHeight) return;
+    if (over()) spare.forEach(b => { b.style.display = "none"; });
+    for (let z = 0.95; over() && z >= 0.7; z -= 0.05) kids.forEach(e => { e.style.zoom = z.toFixed(2); });
+  }
   function buildStart() {
     const vp = $("viewpick"); vp.innerHTML = SYM ? "" : `<b>${esc(t("View:"))}</b>`;
     for (const [on, label] of [[false, "2D"], [true, "🧊 3D"]]) {
@@ -695,7 +712,7 @@
     $("toolbar").hidden = false;
     $("card").hidden = false; $("chips").hidden = false; $("btn-bank").hidden = false;
     $("card").innerHTML = `<div class="q">${SYM ? "⏳" : esc(t("Loading {name} questions…", { name: lname(info) }))}</div>`;
-    show("class");
+    show("class"); $("tabs").hidden = false; $("screen-class").classList.remove("weekly"); setTab("q");
     renderClassbar(); renderChips(); renderToolbar(); renderInfo();
     resumeSave();
     if (!isFull(level)) setMsg(openLine(level));
@@ -830,6 +847,7 @@
     $("c-read").onclick = readQuestion;
     if ($("c-auto")) $("c-auto").onchange = e => { S.autoRead = e.target.checked; save(); if (S.autoRead) readQuestion(); else stopSpeech(); };
     cur.answered = false;
+    fitCard();
     if (readsAloud() && S.autoRead) readQuestion();
   }
   function answer(k) {
@@ -856,6 +874,7 @@
     }
     $("exp").innerHTML = line + `<button class="primary" id="btn-next">${t("Next ▶")}</button>`;
     $("btn-next").onclick = nextQ;
+    fitCard();
     if (!UNLOCK_ALL) U.update(LV, S);          // right answers may open the next batch; saved below, never lowered
     announceOpenings(openBefore);
     checkBadges(); save(); hud(); renderInfo(); renderClassbar();
@@ -928,7 +947,8 @@
     }
     cur = newCur({ level: key, weekly: true, info: null, project: p, design: designs[key], mat: p.materials[0], size: p.sizes[1] || p.sizes[0] });
     $("card").hidden = true; $("chips").hidden = true; $("btn-bank").hidden = true; $("toolbar").hidden = false;
-    show("class"); renderClassbar(); renderChips(); renderToolbar();
+    show("class"); $("tabs").hidden = true; $("screen-class").classList.add("weekly"); setTab("b");
+    renderClassbar(); renderChips(); renderToolbar();
     setMsg(t("Weekly challenge: parts are free. Build with as few parts as you can, then Test."));
     track("level_start", { level: "weekly", week: w });
   }
@@ -1417,7 +1437,7 @@
     else if (e.key === "u" || e.key === "U") undo();
     else if (e.key === "Escape") { if (cur.sel !== null) cur.sel = null; else { save(); show("world"); } }
   });
-  window.addEventListener("resize", () => { hud(); if (view === "world") resizeWorld(); if (view === "class") resizeBuild(); });
+  window.addEventListener("resize", () => { hud(); if (view === "world") resizeWorld(); if (view === "class") { resizeBuild(); fitCard(); } });
   // the canvases change size when the question card or chips change, not only on window resize
   if ("ResizeObserver" in window) {
     new ResizeObserver(() => { if (view === "class") resizeBuild(); }).observe(bc);

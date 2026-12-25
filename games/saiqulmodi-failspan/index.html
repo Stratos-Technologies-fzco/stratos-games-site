@@ -181,6 +181,49 @@ input[type=search] { font: inherit; background: var(--panel); color: var(--text)
   #card .read button { min-height: 40px; min-width: 44px; }
 }
 @media (max-width: 560px) and (max-height: 700px) { #build { height: 180px; } }
+/* everything fits with no scrolling (25-Dec-2026): start screen sized to the window; class screen = two tabs (❓ questions / 🌉 bridge)
+   when there is no room for both, side by side on a big window */
+#screen-start p:empty, #screen-start p:has(> span:empty):not(:has(button)) { display: none; }
+#screen-start { padding: 10px 14px; justify-content: safe center; }
+#screen-start p { margin: 6px 0; }
+#screen-start h1 .logo { width: min(520px, 92vw, calc((100dvh - 350px) * 1.46)); min-width: 150px; }
+#hud button, .classbar button, #toolbar button, #chips button, #card .read button, #minimap button { min-height: 44px; min-width: 42px; }
+#tabs { display: flex; gap: 6px; }
+#tabs[hidden] { display: none; }
+#tabs button { font-size: 18px; padding: 4px 16px; }
+#card { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#card[hidden] { display: none; }
+#card > * { flex: 0 0 auto; }
+#screen-class { overflow: hidden; }
+@media (max-width: 999px), (max-height: 599px) {
+  #screen-class[data-tab=q] #buildwrap, #screen-class[data-tab=q] #toolbar, #screen-class[data-tab=q] #btn-guide, #screen-class[data-tab=q] #btn-3d { display: none; }
+  #screen-class[data-tab=b] #card, #screen-class[data-tab=b] #chips, #screen-class[data-tab=b] #btn-bank { display: none; }
+  #chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #chips button { flex: 0 0 auto; }
+  #buildwrap { flex: 1 1 auto; min-height: 0; }
+  #build { flex: 1 1 auto; height: auto; min-height: 0; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  #tabs { display: none; }
+  #screen-class.show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .classbar, #chips { grid-column: 1 / -1; }
+  #buildwrap { grid-column: 1; grid-row: 3; min-height: 0; }
+  #toolbar { grid-column: 1; grid-row: 4; }
+  #card { grid-column: 2; grid-row: 3 / 5; margin: 0 10px 10px 0; }
+  #card .opts { grid-template-columns: 1fr; }
+  #screen-class.weekly #buildwrap, #screen-class.weekly #toolbar { grid-column: 1 / -1; }
+}
+@media (max-height: 620px) { .classgrid { gap: 6px; margin-top: 4px; } .classgrid button { min-height: 46px; } #screen-start { padding: 6px 14px; } #screen-start p { margin: 4px 0; } }
+@media (max-width: 560px) {
+  #hud { flex-wrap: nowrap; }
+  #hud .stats { order: 0; flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
+  #hud .stats span:not(:first-child):not(.gold) { display: none; }   /* phone: score and streak; the rest is in 🏅 */
+  .classbar { flex-wrap: nowrap; gap: 5px; padding: 5px 8px; }
+  .classbar .title { min-width: 0; overflow: hidden; }
+  .classbar .title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .classbar .title .stars { font-size: 12px; letter-spacing: 0; }
+  #tabs button { padding: 4px 11px; }
+}
 </style>
   <style>
     /* report-print */
@@ -237,6 +280,7 @@ input[type=search] { font: inherit; background: var(--panel); color: var(--text)
       <button id="btn-3d" hidden></button>
       <button id="btn-guide" data-t="🧭 Guide">🧭 Guide</button>
       <button id="btn-bank" data-t="📋 Q&amp;A Bank">📋 Q&amp;A Bank</button>
+      <div id="tabs" role="tablist"><button id="tab-q" role="tab" aria-label="Questions" title="Questions">❓</button><button id="tab-build" role="tab" aria-label="Build the bridge" title="Build the bridge">🌉</button></div>
     </div>
     <div id="chips"></div>
     <div id="buildwrap"><canvas id="build"></canvas><canvas id="build3d"></canvas><div id="hud3d"><div class="g3 stress"><div class="lbl" data-t="STRESS">STRESS</div><div class="pct" id="h3pct">--</div><div class="bar"><i id="h3bar"></i></div><canvas id="h3graph" width="160" height="36"></canvas></div><div class="g3 warn" id="h3warn" hidden></div></div><div id="buildinfo"></div></div>
