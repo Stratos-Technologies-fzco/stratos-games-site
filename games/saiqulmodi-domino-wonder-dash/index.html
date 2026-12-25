@@ -116,9 +116,18 @@ asyncio.run( custom_site() )
 # do not alter that comment block it is separating python code from html code
 # =============================================================================
 # --></script><head>
+<script>if (!/[?&]open=/.test(location.search)) location.replace('town/' + location.hash);</script>
+<script>
+// "Ready to start, please touch": the tap itself starts the game. The engine waits for a short .ogg sound to play,
+// which never happens on a phone that cannot play .ogg (older iPhones), and the page stayed grey for ever.
+addEventListener('pointerdown', function () {
+    var n = 0, t = setInterval(function () { if (window.MM) window.MM.UME = true; if (++n > 600) clearInterval(t); }, 100);
+}, { once: true, capture: true });
+</script>
 <script>
 // Stratos box: fetch the bundled engine (gzip) and unpack it in the browser while the page loads
-window.__ssv_engine = (async function () {
+// (only when a 2D screen was asked for: the start page goes straight to the 3D town and needs no engine)
+window.__ssv_engine = !/[?&]open=/.test(location.search) ? new Promise(function () {}) : (async function () {
     async function gunzip(url) {
         const r = await fetch(url);
         if (!r.ok) throw new Error(url + " " + r.status);
@@ -295,24 +304,10 @@ function show_infobox() {
 
     
 
-    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4A90E2">
     <meta name="apple-mobile-web-app-title" content="Domino Game">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="icon-180.png">
-    <link rel="icon" type="image/png" href="icon-192.png" sizes="192x192">
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('sw.js').catch(function (e) {
-            console.warn('offline mode not available', e);
-          });
-        });
-      }
-    </script>
-    <script data-town-door>
-      if (!/[?&]open=/.test(location.search)) { location.replace('town/' + location.hash); }
-    </script>
+    <link rel="icon" type="image/png" href="favicon.png">
 </head>
 
 <body>
