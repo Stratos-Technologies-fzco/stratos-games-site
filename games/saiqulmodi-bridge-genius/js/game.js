@@ -1305,9 +1305,28 @@
   $("btn-back").onclick = () => { save(); show("world"); if (!cur.weekly) world.focus(cur.level); };
   $("btn-bank").onclick = openBank;
   // the other game (FAILSPAN 3D <-> BridgeWorks 2D) on the player's demand; each keeps its own progress
+  // hidden unless FAILSPAN is confirmed available: on stratos.games it can be held back, and the button led to a 404 (25-Dec-2026)
+  const onStratos = /stratos/.test(location.hostname);
+  const otherUrl = onStratos ? "/play/saiqulmodi-failspan/" : "https://saiqulmodi.github.io/FAILSPAN/";
+  const showOther = on => { $("btn-other").style.display = on ? "" : "none"; };
+  async function checkOther() {
+    showOther(false);
+    if (!navigator.onLine) return;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 5000);   // slow = stays hidden
+    const opts = { cache: "no-store", signal: ctl.signal };
+    try {
+      // the site's own game list first, so a held-back game never logs a 404 in the console
+      if (onStratos && !(await (await fetch("/games.json", opts)).json()).games.some(g => g.slug === "saiqulmodi-failspan")) return;
+      // HEAD goes past sw.js (it only answers GET), so a saved copy can never count as available
+      const r = await fetch(otherUrl, Object.assign({ method: "HEAD" }, opts));
+      showOther(r.ok && navigator.onLine);
+    } catch (e) { /* stays hidden */ } finally { clearTimeout(timer); }
+  }
+  checkOther();
+  window.addEventListener("online", checkOther);
+  window.addEventListener("offline", () => showOther(false));
   $("btn-other").onclick = () => {
-    const url = /stratos/.test(location.hostname) ? "/play/saiqulmodi-failspan/" : "https://saiqulmodi.github.io/FAILSPAN/";
-    try { window.top.location.href = url; } catch (e) { location.href = url; }
+    try { window.top.location.href = otherUrl; } catch (e) { location.href = otherUrl; }
   };
   $("btn-bankall").onclick = openBank;
   $("btn-guide").onclick = openGuide;
