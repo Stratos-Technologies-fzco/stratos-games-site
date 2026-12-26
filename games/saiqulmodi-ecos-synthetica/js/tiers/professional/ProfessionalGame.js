@@ -11,7 +11,7 @@ import './tracks/cases.js';
 import { RESEARCH } from './research/Research.js';
 import { track } from '../../app/hooks.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) => String((s != null ? s : '')).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const L = (obj) => (obj && typeof obj === 'object' ? obj[getLang()] || obj.en : obj) || '';
 const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
@@ -87,8 +87,8 @@ class ProfessionalGame {
     this.fit();
   }
 
-  // Stratos (#40): a screen a little taller than the window is shrunk just enough to fit (never below 70%),
-  // so there is no scrolling; one that is far taller keeps 70% and scrolls only for the rest.
+  // Stratos (#40): a screen a little taller than the window is shrunk just enough to fit (never below 70%);
+  // a case step that is far taller is shown as short pages ‹ 1 / 2 › (pages() below, 25-Dec).
   fit() {
     const m = this.$('proMain');
     if (!m) return;
@@ -96,8 +96,13 @@ class ProfessionalGame {
     m.querySelectorAll('.pg-bar').forEach((x) => x.remove());
     m.querySelectorAll('.pg-off').forEach((x) => x.classList.remove('pg-off'));
     const room = this.root.clientHeight - m.offsetTop - 12, need = m.scrollHeight;   // 12 px: rounding and bottom padding
-    if (room > 0 && need > room / 0.88 && this.pages(m, room)) return;
+    if (room > 0 && need > room / 0.88 && this.pages(m, room)) { this.trim(m); return; }
     if (room > 0 && need > room + 2) m.style.zoom = String(Math.max(0.7, room / need));
+    this.trim(m);
+  }
+  // smaller text can wrap differently: take off the last few pixels so the screen itself never scrolls
+  trim(m) {
+    for (let z = Number(m.style.zoom) || 1, k = 0; k < 6 && z > 0.65 && this.root.scrollHeight > this.root.clientHeight; k++) { z -= 0.01; m.style.zoom = String(z); }
   }
 
   // 25-Dec (#40): a case step too tall to stay readable on this screen is shown as short pages with ‹ 1 / 2 ›
@@ -214,7 +219,7 @@ class ProfessionalGame {
       </section></div>
       <div class="pro-step" data-s="3"><div id="proOut"></div>${next(4)}</div>
       <div class="pro-step" data-s="4"><div id="proDeb"></div></div>`;
-    main.querySelectorAll('[data-step], [data-next]').forEach((b) => { b.onclick = () => this.setStep(Number(b.dataset.step ?? b.dataset.next)); });
+    main.querySelectorAll('[data-step], [data-next]').forEach((b) => { b.onclick = () => this.setStep(Number((b.dataset.step != null ? b.dataset.step : b.dataset.next))); });
     const budget = () => decisions.reduce((s, d) => s + ((d.options.find((o) => o.id === this.choice[d.id]) || {}).cost || 0), 0);
     const showBudget = () => {
       if (!c.budget) { this.$('proBudget').hidden = true; return true; }
