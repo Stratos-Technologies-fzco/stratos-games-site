@@ -59,6 +59,8 @@
     box-shadow: 0 2px 5px rgba(0,0,0,0.15);
   }
   #menuBtn:active { transform: scale(0.96); }
+  #hudMuteBtn { min-width: 44px; min-height: 44px; font-size: 1.2rem; display: inline-flex; align-items: center; justify-content: center; }   /* big enough for a thumb */
+  #topbar, #lvBarWrap { flex-shrink: 0; }
   #lvBarWrap {
     width: min(420px, 96vw); height: 6px; background: var(--card);
     border: 1px solid var(--border); border-radius: 99px;
@@ -72,7 +74,7 @@
   #canvasWrap {
     position: relative;
     width: min(400px, 95vw);
-    height: min(600px, 80dvh);
+    height: min(600px, 80dvh); flex: 0 1 auto; min-height: 0;   /* gives way to the top bar, so the board is never cut off */
     display: flex; align-items: center; justify-content: center;
   }
   canvas#game {
@@ -184,6 +186,11 @@
   #howClip { width: 240px; max-width: 80%; height: auto; border-radius: 12px; background: #fff7e6; }
   #homeOverlay .howSteps { font-size: 0.76rem; line-height: 1.5; text-align: left; max-width: 300px; opacity: 0.95; }
   #homeOverlay .homeBtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  @media (max-height: 599px) {   /* short screens: Play stays in view, the text above it scrolls from its top */
+    #homeOverlay { justify-content: flex-start; }
+    #homeOverlay > * { flex-shrink: 0; }
+    #homeOverlay .homeBtns { position: sticky; bottom: -14px; align-self: stretch; margin: auto 0 -14px; padding: 8px 0 14px; background: #18100a; }
+  }
   #gameOverOverlay {
     position: absolute; inset: 0; background: rgba(24,16,10,0.84);
     border-radius: 18px; display: none; flex-direction: column;
